@@ -242,7 +242,7 @@ class DashboardTests(TestCase):
         self.assertContains(response, 'Start your free trial')
         self.assertContains(response, 'marketing/product-overview')
         self.assertContains(response, '/static/marketing/therapist-client-session')
-        self.assertContains(response, '/static/marketing/mental-health-clinic-team')
+        self.assertContains(response, '/static/marketing/therapists-collaborating')
         self.assertContains(response, 'marketing/product-scheduling')
         self.assertContains(response, 'marketing/product-forms')
 

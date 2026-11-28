@@ -436,6 +436,8 @@ class SupportContactView(PostRateLimitMixin, FormView):
         initial = super().get_initial()
         if self.request.user.is_authenticated:
             initial.update({'name': self.request.user.get_full_name(), 'email': self.request.user.email})
+        if self.request.GET.get('intent') == 'welcome':
+            initial.update(topic='setup', message='I would like a 20-minute founding therapist setup call.\nTime zone: \nSuitable days and times: \nWhat I would like help setting up (no client information): ')
         return initial
 
     def get_form(self, form_class=None):

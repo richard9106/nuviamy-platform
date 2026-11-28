@@ -43,7 +43,7 @@ Profile settings includes personal opt-in email alerts for session updates and c
 
 A separate founding therapist offer supports fifty personal email-bound codes, six calendar months for one internal user, redeemable at signup or by an ordinary-trial owner in Profile settings. It does not change the legacy twelve-month invitations, standard thirty-day trial or paid subscriptions. The public website banner and application form collect requests for the fifty-place campaign; production invitation codes are issued only after reviewing applications. See [offer behavior and issuance](docs/product/founding-therapist-offer.md).
 
-The dashboard links to a permission-aware **Getting started** checklist at `/getting-started/`. Clients → **Import contacts** offers a two-step CSV preview and confirmation (500 contacts / 512 KB), skips duplicate names or emails and sends no invitations or reminders. Founding therapists can request a 20-minute founder setup call through protected support; availability is arranged manually. See [guided start and contact import](docs/product/guided-start.md).
+The dashboard links to a permission-aware **Getting started** checklist at `/getting-started/`. Clients → **Import contacts** offers a two-step CSV preview and confirmation (500 contacts / 512 KB), skips duplicate names or emails and sends no invitations or reminders. Founding therapists can request a 20-minute personal setup call through protected support; availability is arranged manually. See [guided start and contact import](docs/product/guided-start.md).
 
 ### Initial consultation versus client forms
 

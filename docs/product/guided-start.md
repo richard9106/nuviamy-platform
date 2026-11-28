@@ -1,12 +1,12 @@
-# Guided start and founder support
+# Guided start and personal setup support
 
 Implemented 2026-11-28. Deployment follows the standard main/CI/AWS release workflow.
 
 ## Public offer
 
-The homepage highlights the existing $39 per active internal user/month plan, guided setup, contact CSV import, and complimentary 20-minute founder setup calls for founding therapists. Existing annual pricing, taxes, processing charges and the reviewed 50-place/up-to-six-month invitation program remain separate. No new billing exemption, unlimited migration service, response-time SLA or appointment availability is promised.
+The homepage highlights the existing $39 per active internal user/month plan, guided setup, contact CSV import, and complimentary 20-minute personal setup calls for founding therapists. Existing annual pricing, taxes, processing charges and the reviewed 50-place/up-to-six-month invitation program remain separate. No new billing exemption, unlimited migration service, response-time SLA or appointment availability is promised.
 
-`/help/contact/?intent=welcome` prefills the existing protected support form with topic **Practice setup**, time zone, availability and setup questions. It does not send a message on GET or create a calendar booking. Richard reviews requests in the existing support inbox and arranges a time. Use fictional examples during calls; do not request patient records, payment details or credentials through support.
+`/help/contact/?intent=welcome` prefills the existing protected support form with topic **Practice setup**, time zone, availability and setup questions. It does not send a message on GET or create a calendar booking. NuviaMy support reviews requests in the existing support inbox and arranges a time. Use fictional examples during calls; do not request patient records, payment details or credentials through support.
 
 ## Guided first session
 

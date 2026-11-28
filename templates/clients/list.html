@@ -15,7 +15,7 @@
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
       <section class="action-bar" aria-label="Workspace actions">
         <div class="quick-actions">
-           {% if workspace_permissions.clients.create %}<a class="btn btn-primary" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">+ New client</a>{% endif %}
+           {% if workspace_permissions.clients.create %}<a class="btn btn-primary" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">+ New client</a><a class="btn btn-secondary" href="{% url 'clients:import' %}">Import contacts</a>{% endif %}
            {% if workspace_permissions.appointments.create %}<a class="btn btn-secondary" href="{% url 'appointments:create' %}" data-modal-target="appointment-create-modal">+ New appointment</a>{% endif %}
            {% if workspace_permissions.appointments.view %}<a class="btn btn-soft" href="{% url 'appointments:list' %}">Practice calendar</a>{% endif %}
         </div>

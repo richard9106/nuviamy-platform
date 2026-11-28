@@ -4,9 +4,12 @@ from .views import ClientCreateView, ClientDeleteView, ClientDetailView, ClientL
 from .workspace import AdministrativeNoteCreateView, ClientFormsShareView
 from apps.portal.profile_views import ProfileSubmissionReviewView
 
+from .imports import ContactImportView
+
 app_name = 'clients'
 
 urlpatterns = [
+    path('import/', ContactImportView.as_view(), name='import'),
     path('', ClientListView.as_view(), name='list'),
     path('<int:pk>/', ClientDetailView.as_view(), name='detail'),
     path('new/', ClientCreateView.as_view(), name='create'),

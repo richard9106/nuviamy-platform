@@ -29,6 +29,7 @@ from apps.billing.urls import settings_patterns
 from apps.dashboard.support_views import (
     SupportTicketListView, SupportTicketDetailView, SupportInboxView, SupportInboxDetailView,
 )
+from apps.dashboard.getting_started import GettingStartedView
 from apps.dashboard.inbox import PendingInboxView, PendingInboxDetailView
 from apps.dashboard.founding_views import FoundingTherapistApplicationView
 from apps.dashboard.platform_views import (
@@ -68,6 +69,7 @@ urlpatterns = [
     path('change-temporary-password/', ForcePasswordChangeView.as_view(), name='force_password_change'),
     path('logout/', ConfirmLogoutView.as_view(), name='logout'),
     path('summernote/', include('django_summernote.urls')),
+    path('getting-started/', GettingStartedView.as_view(), name='getting_started'),
     path('dashboard/', DashboardView.as_view(), name='dashboard'),
     path('staff/monitoring/', StaffMonitoringView.as_view(), name='staff_monitoring'),
     path('staff/', PlatformOverviewView.as_view(), name='staff_overview'),

@@ -27,10 +27,10 @@
   <main>
     <section class="marketing-hero">
       <div class="hero-copy">
-        <p class="eyebrow coral-eyebrow">For your therapy practice</p>
+        <p class="eyebrow coral-eyebrow">For independent therapists & small teams</p>
         <h1>More time for care.
 Less time on admin.</h1>
-        <p>EHR and therapy practice management software: notes, scheduling, client forms and billing in one workspace.</p>
+        <p>Start your practice with less overwhelm. Scheduling, clinical notes, forms, billing and a client portal in one clear workspace—with a guided start and personal setup help for founding therapists.</p>
         <div class="hero-actions"><a class="btn btn-primary" href="{% url 'signup' %}">Start your free trial</a><a class="btn btn-secondary" href="{% url 'pricing' %}">View pricing</a></div>
         <p class="hero-trial">30 days free · No card required</p>
       </div>
@@ -45,6 +45,20 @@ Less time on admin.</h1>
       </ul>
       <a href="#security">About our safeguards <span aria-hidden="true">→</span></a>
     </aside>
+
+    <section class="marketing-section founder-start" id="a-clearer-start" aria-labelledby="clearer-start-title">
+      <div class="section-heading"><p class="eyebrow">A smaller learning curve. A more personal start.</p><h2 id="clearer-start-title">You care for people. We’ll help you get set up.</h2><p>Built for independent therapists starting a private practice and small teams who want their everyday essentials together.</p></div>
+      <div class="marketing-grid three start-benefits">
+        <article><span class="badge brand">One clear plan</span><h3>$39 per active user / month</h3><p>The same core workflow for your whole team. Client portal accounts are included. Annual billing is $421 per user.</p><p class="muted">Taxes and payment processing fees are separate. Active owners, admins and therapists count as users.</p><a class="inline-link" href="{% url 'pricing' %}">See what’s included →</a></article>
+        <article><span class="badge brand">A guided beginning</span><h3>Your first session, step by step</h3><p>Set availability, add a client, assign an intake form, schedule a session and write your first note. Follow your progress inside the app.</p><a class="inline-link" href="{% if user.is_authenticated %}{% url 'getting_started' %}{% else %}{% url 'signup' %}{% endif %}">Start your practice workspace →</a></article>
+        <article><span class="badge brand">Help from the founder</span><h3>Get set up with Richard</h3><p>Founding therapists can request a complimentary 20-minute setup call. Bring your questions about using NuviaMy; we’ll arrange a suitable time together.</p><a class="inline-link" href="{% url 'support_contact' %}?intent=welcome">Request a setup call →</a></article>
+      </div>
+      <p class="start-offer-note">50 founding therapist places · Apply for up to 6 months free. Invitations are reviewed individually. <a href="{% url 'founding_therapists' %}">See the offer and request an invitation →</a></p>
+    </section>
+    <section class="marketing-section care-story" aria-labelledby="care-story-title">
+      <figure><img src="{% static 'marketing/therapy-session-welcome.webp' %}" width="1200" height="800" loading="lazy" decoding="async" alt="Illustrative scene of a therapist listening attentively to an adult in a warm, welcoming office"><figcaption>AI-generated illustration of a therapy setting; not a NuviaMy client testimonial.</figcaption></figure>
+      <div><p class="eyebrow">Keep the focus on care</p><h2 id="care-story-title">Make room for the conversation.</h2><p>Find the client’s forms, appointments and session notes in a connected workspace. Less searching between tools, more clarity about what needs your attention.</p><h3>Bring your contacts. Keep control.</h3><p>Import a contact CSV, preview the results and skip duplicates before confirming. Existing records stay unchanged, and importing does not send messages to clients.</p><a class="inline-link" href="{% if user.is_authenticated %}{% url 'clients:import' %}{% else %}{% url 'signup' %}{% endif %}">Explore a simpler start →</a></div>
+    </section>
 
     {% include 'marketing/partials/product_tour.html' %}
 
@@ -84,8 +98,8 @@ Less time on admin.</h1>
 
     <section class="marketing-band team-operations" id="workflows">
       <figure class="operations-photo-card">
-        <img class="marketing-photo" src="{% static 'marketing/mental-health-clinic-team.webp' %}" alt="Mental health clinic team collaborating around practice workflows" width="1400" height="933" loading="lazy">
-        <figcaption>Team and operations workflows stay visible without feeling noisy.</figcaption>
+        <img class="marketing-photo" src="{% static 'marketing/therapists-collaborating.webp' %}" alt="Mental health clinic team collaborating around practice workflows" width="1200" height="800" loading="lazy">
+        <figcaption>AI-generated illustration of collaborating therapists; not a NuviaMy customer testimonial.</figcaption>
       </figure>
       <div>
         <p class="eyebrow">Built for Mental Health Teams</p>

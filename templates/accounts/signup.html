@@ -1,4 +1,4 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -7,6 +7,7 @@
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/dashboard.css">
   {% include 'partials/password_tools_assets.html' %}
+<script src="{% static 'marketing/source-links.js' %}" data-source="{{ request.marketing_source }}" defer></script>
 </head>
 <body class="signup-page">
   <main class="signup-shell">

@@ -27,4 +27,7 @@ class FoundingTherapistApplicationView(SupportContactView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        if response.status_code == 302:
+            from .website_metrics import record_metric
+            record_metric(self.request, "founding_request")
         return redirect(self.success_url) if response.status_code == 302 else response

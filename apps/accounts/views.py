@@ -481,6 +481,8 @@ class PracticeSignupView(FormView):
         except ValidationError as error:
             form.add_error(None, error)
             return self.form_invalid(form)
+        from apps.dashboard.website_metrics import record_metric
+        record_metric(self.request, "signup")
         from .notifications import notify_new_signup
         transaction.on_commit(lambda: notify_new_signup(user))
         login(self.request, user)

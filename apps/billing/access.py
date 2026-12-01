@@ -83,6 +83,8 @@ class SubscriptionAccessMiddleware(MiddlewareMixin):
             if name not in self.mutating_gets and not (cls and issubclass(cls, (CreateView, UpdateView, DeleteView))):
                 return None
         request._audit_denied_reason = 'subscription_' + state['mode']
+        if getattr(getattr(request.user, 'nuvia_profile', None), 'role', None) == UserProfile.Role.ASSISTANT:
+            return render(request, 'accounts/assistant_unavailable.html', status=403)
         if name == 'public_booking':
             return render(request, 'billing/booking_unavailable.html', status=403)
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):

@@ -455,10 +455,12 @@ class PracticeSubscription(models.Model):
 
     @classmethod
     def billable_user_count_for_practice(cls, practice, exclude_profile_id=None):
-        profiles = practice.user_profiles.filter(role__in=cls.BILLABLE_ROLES, user__is_active=True)
+        profiles = practice.user_profiles.filter(user__is_active=True)
         if exclude_profile_id:
             profiles = profiles.exclude(pk=exclude_profile_id)
-        return max(profiles.count(), 1)
+        clinical_seats = profiles.filter(role__in=cls.BILLABLE_ROLES).count()
+        assistants = profiles.filter(role="assistant").count()
+        return max(clinical_seats, 1) + max(assistants - 1, 0)
 
     def billable_user_count(self, exclude_profile_id=None):
         return self.billable_user_count_for_practice(self.practice, exclude_profile_id=exclude_profile_id)

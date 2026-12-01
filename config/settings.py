@@ -78,6 +78,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'apps.audit.middleware.AccessAuditMiddleware',
     'apps.accounts.security_middleware.SecuritySessionMiddleware',
+    'apps.accounts.assistant_access.AssistantBoundaryMiddleware',
     'apps.billing.access.SubscriptionAccessMiddleware',
     'apps.dashboard.form_drawers.WorkspaceFormDrawerMiddleware',
     'apps.dashboard.website_metrics.PublicWebsiteMetricsMiddleware',

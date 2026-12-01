@@ -16,11 +16,17 @@ def invitation_for(token, email=None, lock=False):
     return invitation
 
 
-def assert_free_seat_available(practice, exclude_user_id=None):
+def assert_free_seat_available(practice, exclude_user_id=None, role=None):
     from apps.billing.access import subscription_access
     access = subscription_access(practice)
     if access.get('free_access') != 'early_access':
         return
+    if role == 'assistant':
+        assistants = practice.user_profiles.filter(user__is_active=True, role='assistant')
+        if exclude_user_id:
+            assistants = assistants.exclude(user_id=exclude_user_id)
+        if not assistants.exists():
+            return
     profiles = practice.user_profiles.filter(user__is_active=True, role__in=['owner', 'admin', 'therapist'])
     if exclude_user_id:
         profiles = profiles.exclude(user_id=exclude_user_id)

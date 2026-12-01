@@ -5,6 +5,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from apps.accounts.access import is_client_user
 
 FORM_DRAWER_VIEWS = {
+    'assistant_contact', 'assistant_contact_create', 'assistant_appointment',
+    'assistant_appointment_create', 'assistant_payment',
     'clients:create', 'clients:edit',
     'appointments:create', 'appointments:edit', 'appointments:event_create', 'appointments:event_edit',
     'appointments:availability_create', 'appointments:availability_edit',

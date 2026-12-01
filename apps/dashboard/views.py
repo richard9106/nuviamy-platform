@@ -38,6 +38,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'dashboard/index.html'
 
     def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and getattr(getattr(request.user, 'nuvia_profile', None), 'role', None) == 'assistant':
+            return redirect('assistant_workspace')
         if request.user.is_authenticated and is_client_user(request.user):
             return redirect('portal:dashboard')
         return super().dispatch(request, *args, **kwargs)

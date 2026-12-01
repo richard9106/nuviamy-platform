@@ -9,6 +9,7 @@ class UserProfile(models.Model):
         OWNER = "owner", "Practice Owner"
         THERAPIST = "therapist", "Therapist"
         ADMIN = "admin", "Practice Admin"
+        ASSISTANT = "assistant", "Administrative assistant"
         CLIENT = "client", "Client"
 
     user = models.OneToOneField(

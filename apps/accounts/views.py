@@ -280,13 +280,15 @@ class TeamManagementView(LoginRequiredMixin, FormView):
             "profile_role_label": self.request.user.nuvia_profile.get_role_display() if hasattr(self.request.user, "nuvia_profile") else "Not assigned",
         })
         for member in context['team_members']:
-            permissions = member.permissions or DEFAULT_THERAPIST_PERMISSIONS
+            from .assistant_access import DEFAULT_ASSISTANT_PERMISSIONS, ASSISTANT_CEILING
+            assistant = member.role == UserProfile.Role.ASSISTANT
+            permissions = member.permissions or (DEFAULT_ASSISTANT_PERMISSIONS if assistant else DEFAULT_THERAPIST_PERMISSIONS)
             member.permission_rows = [
                 {
                     'key': resource_key,
                     'label': resource_label,
                     'actions': [
-                        {'key': action_key, 'label': action_label, 'enabled': permissions.get(resource_key, {}).get(action_key, False)}
+                        {'key': action_key, 'label': action_label, 'enabled': permissions.get(resource_key, {}).get(action_key, False), 'disabled': assistant and not ASSISTANT_CEILING.get(resource_key, {}).get(action_key, False)}
                         for action_key, action_label in PERMISSION_ACTIONS
                     ],
                 }
@@ -363,8 +365,8 @@ class TeamMemberActionView(LoginRequiredMixin, View):
             messages.success(request, f"{member_name} was permanently deleted.")
             return redirect("team_management")
         if action == 'update_permissions':
-            if target.role != UserProfile.Role.THERAPIST:
-                messages.error(request, 'Only therapist permissions can be customized.')
+            if target.role not in {UserProfile.Role.THERAPIST, UserProfile.Role.ASSISTANT}:
+                messages.error(request, 'Only therapist and assistant permissions can be customized.')
                 return redirect('team_management')
             target.permissions = {
                 resource_key: {
@@ -373,6 +375,10 @@ class TeamMemberActionView(LoginRequiredMixin, View):
                 }
                 for resource_key, _resource_label in PERMISSION_RESOURCES
             }
+            if target.role == UserProfile.Role.ASSISTANT:
+                from .assistant_access import ASSISTANT_CEILING
+                target.permissions = {resource: {action: allowed and target.permissions[resource][action]
+                    for action, allowed in actions.items()} for resource, actions in ASSISTANT_CEILING.items()}
             with db_transaction.atomic():
                 target.save(update_fields=['permissions', 'updated_at'])
                 log_audit_event(request, AuditLog.Action.UPDATE, 'accounts.UserProfile', target.pk,
@@ -403,7 +409,7 @@ class TeamMemberActionView(LoginRequiredMixin, View):
             with transaction.atomic():
                 locked_practice = Practice.objects.select_for_update().get(pk=practice.pk)
                 try:
-                    assert_free_seat_available(locked_practice, exclude_user_id=target.user_id)
+                    assert_free_seat_available(locked_practice, exclude_user_id=target.user_id, role=target.role)
                 except ValidationError as error:
                     messages.error(request, error.messages[0])
                     return redirect("team_management")

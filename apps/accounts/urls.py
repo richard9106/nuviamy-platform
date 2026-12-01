@@ -13,7 +13,18 @@ from .contract_views import ContractsView, ContractReviewView, ContractSignView,
 
 from .standard_agreement_views import StandardAgreementOfferView, StandardAgreementDownloadView
 
+from .assistant_views import (AssistantWorkspaceView, AssistantContactView, AssistantAppointmentView,
+    AssistantCancelView, AssistantPortalInviteView, AssistantPaymentView)
+
 urlpatterns = [
+    path('assistant/', AssistantWorkspaceView.as_view(), name='assistant_workspace'),
+    path('assistant/contacts/new/', AssistantContactView.as_view(), name='assistant_contact_create'),
+    path('assistant/contacts/<int:pk>/', AssistantContactView.as_view(), name='assistant_contact'),
+    path('assistant/appointments/new/', AssistantAppointmentView.as_view(), name='assistant_appointment_create'),
+    path('assistant/appointments/<int:pk>/', AssistantAppointmentView.as_view(), name='assistant_appointment'),
+    path('assistant/appointments/<int:pk>/cancel/', AssistantCancelView.as_view(), name='assistant_cancel'),
+    path('assistant/contacts/<int:pk>/invite/', AssistantPortalInviteView.as_view(), name='assistant_portal_invite'),
+    path('assistant/payments/new/', AssistantPaymentView.as_view(), name='assistant_payment'),
     path('appearance/', AppearancePreferencesView.as_view(), name='appearance_preferences'),
     path('offers/redeem/', RedeemFoundingOfferView.as_view(), name='redeem_founding_offer'),
     path('notifications/', NotificationPreferencesView.as_view(), name='notification_preferences'),

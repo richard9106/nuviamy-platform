@@ -210,7 +210,8 @@ class EmailAuthenticationForm(AuthenticationForm):
 class TeamMemberCreateForm(forms.Form):
     role = forms.ChoiceField(choices=(
         (UserProfile.Role.THERAPIST, "Therapist"),
-        (UserProfile.Role.ADMIN, "Practice Admin"),
+        (UserProfile.Role.ADMIN, "Practice Admin (full clinical access)"),
+        (UserProfile.Role.ASSISTANT, "Administrative assistant"),
     ))
     first_name = forms.CharField(max_length=150)
     last_name = forms.CharField(max_length=150)
@@ -244,7 +245,7 @@ class TeamMemberCreateForm(forms.Form):
     def clean(self):
         cleaned_data = super().clean()
         from apps.practices.early_access import assert_free_seat_available
-        assert_free_seat_available(self.practice)
+        assert_free_seat_available(self.practice, role=self.cleaned_data.get("role"))
         role = cleaned_data.get("role")
         license_number = cleaned_data.get("license_number")
         license_state = cleaned_data.get("license_state")
@@ -266,7 +267,7 @@ class TeamMemberCreateForm(forms.Form):
     def save(self):
         from apps.practices.early_access import assert_free_seat_available
         self.practice = Practice.objects.select_for_update().get(pk=self.practice.pk)
-        assert_free_seat_available(self.practice)
+        assert_free_seat_available(self.practice, role=self.cleaned_data.get("role"))
         User = get_user_model()
         user = User.objects.create_user(
             username=self.build_username(),
@@ -295,6 +296,10 @@ class TeamMemberCreateForm(forms.Form):
             from .access import DEFAULT_THERAPIST_PERMISSIONS
 
             profile.permissions = DEFAULT_THERAPIST_PERMISSIONS.copy()
+        if profile.role == UserProfile.Role.ASSISTANT:
+            from .assistant_access import DEFAULT_ASSISTANT_PERMISSIONS
+            from copy import deepcopy
+            profile.permissions = deepcopy(DEFAULT_ASSISTANT_PERMISSIONS)
         profile.full_clean()
         profile.save()
         return user

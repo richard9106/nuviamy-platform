@@ -1,6 +1,6 @@
 """Versioned preview and subscription terms; not clinical launch approval."""
-TERMS_VERSION = '2026-10-20-standard-v4'
-BILLING_TERMS_VERSION = '2026-10-15-commercial-v2'
+TERMS_VERSION = '2026-12-01-standard-v5'
+BILLING_TERMS_VERSION = '2026-12-01-commercial-v3'
 PRIVACY_VERSION = '2026-11-05-v7'
 
 

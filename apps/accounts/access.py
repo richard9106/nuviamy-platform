@@ -126,6 +126,9 @@ def permission_context(request):
         ),
     }
 
+    if profile and profile.role == UserProfile.Role.ASSISTANT:
+        return context
+
     if user and user.is_authenticated and not is_client_user(user):
         from apps.dashboard.activities import setup_steps
         activities = []

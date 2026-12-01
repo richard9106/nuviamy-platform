@@ -1,0 +1,4 @@
+
+.admin-workspace{max-width:1200px;margin:auto;padding:clamp(16px,4vw,48px)}.admin-nav,.admin-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.admin-nav{justify-content:space-between;margin-bottom:32px}.admin-workspace .panel{margin-top:24px;padding:24px;overflow:auto}.admin-workspace th,.admin-workspace td{padding:12px;text-align:left;border-bottom:1px solid #e0e8e1}.admin-workspace table{width:100%;border-collapse:collapse}.admin-workspace .field{margin-bottom:20px}.admin-workspace input,.admin-workspace select{max-width:100%}.admin-workspace .appointment-form{max-width:650px}.admin-workspace .helptext{display:block}
+
+.admin-workspace .topbar{display:block}.workspace-drawer-frame .admin-workspace .panel{margin:0;padding:0}

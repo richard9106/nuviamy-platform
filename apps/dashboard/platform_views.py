@@ -30,7 +30,7 @@ from .models import SupportTicket, WebsiteMetric
 from .support_views import SupportOperatorMixin
 
 
-INTERNAL_ROLES = (UserProfile.Role.OWNER, UserProfile.Role.ADMIN, UserProfile.Role.THERAPIST)
+INTERNAL_ROLES = (UserProfile.Role.OWNER, UserProfile.Role.ADMIN, UserProfile.Role.THERAPIST, UserProfile.Role.ASSISTANT)
 
 
 @method_decorator(never_cache, name='dispatch')

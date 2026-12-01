@@ -9,7 +9,10 @@ from .utils import log_audit_event
 SENSITIVE_NAMESPACES = {'clients', 'clinical', 'documents', 'appointments', 'billing',
                         'portal', 'portal_requests', 'intake', 'telehealth'}
 SENSITIVE_VIEWS = {'staff_support', 'staff_support_detail', 'support_requests', 'support_request_detail', 'standard_agreement_download','clinical_contracts', 'clinical_contract_review', 'clinical_contract_sign', 'clinical_contract_download', 'dashboard', 'tasks_list', 'practice_data_export',
-                   'team_management', 'team_member_action', 'profile_settings'}
+                   'team_management', 'team_member_action', 'profile_settings',
+                   'assistant_workspace', 'assistant_contact', 'assistant_contact_create',
+                   'assistant_appointment', 'assistant_appointment_create', 'assistant_cancel',
+                   'assistant_portal_invite', 'assistant_payment'}
 SENSITIVE_ADMIN_APPS = {'clients', 'clinical', 'documents', 'appointments', 'billing',
                         'portal', 'intake', 'accounts', 'practices', 'audit', 'dashboard', 'telehealth'}
 CONTEXT_KEYS = ('object', 'client', 'object_list', 'notes', 'session_notes',
@@ -40,7 +43,7 @@ class AccessAuditMiddleware(MiddlewareMixin):
         admin_model = getattr(getattr(match.func, 'model_admin', None), 'model', None)
         admin_sensitive = namespace == 'admin' and admin_model and admin_model._meta.app_label in SENSITIVE_ADMIN_APPS
         platform_view = match.view_name.startswith('staff_')
-        sensitive = namespace in SENSITIVE_NAMESPACES or match.view_name in SENSITIVE_VIEWS or admin_sensitive or platform_view
+        sensitive = getattr(request, '_audit_denied_reason', '') == 'assistant_nonclinical_boundary' or namespace in SENSITIVE_NAMESPACES or match.view_name in SENSITIVE_VIEWS or admin_sensitive or platform_view
         authentication = match.view_name in {'login', 'admin:login', 'password_reset'}
         reason = getattr(request, '_audit_denied_reason', '')
         denied = bool(reason or response.status_code in {401, 403, 404, 429})

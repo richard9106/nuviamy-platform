@@ -27,7 +27,7 @@
 
       <section class="profile-grid">
         <article class="panel">
-          <div class="panel-head compact"><div><h2>Internal team</h2><p>Owners, admins, and therapists for {{ practice.name }}.</p></div><span class="badge brand">{{ team_members|length }} users</span></div>
+          <div class="panel-head compact"><div><h2>Internal team</h2><p>Owners, admins, therapists, and assistants for {{ practice.name }}.</p></div><span class="badge brand">{{ team_members|length }} users</span></div>
           <div class="team-list">
             {% for member in team_members %}
               <article class="team-member-card">
@@ -40,7 +40,7 @@
                   {% if member.user.is_active %}<form method="post" action="{% url 'team_member_action' member.pk %}" data-confirm-message="Deactivate this team member? They will lose workspace access until reactivated.">{% csrf_token %}<input type="hidden" name="action" value="deactivate"><button class="inline-button" type="submit">Deactivate</button></form>{% else %}<form method="post" action="{% url 'team_member_action' member.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reactivate"><button class="inline-button" type="submit">Reactivate</button></form>{% if member.role != 'owner' %}<form method="post" action="{% url 'team_member_action' member.pk %}" data-confirm-message="Delete this inactive team member permanently? This cannot be undone.">{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="inline-button-danger" type="submit">Delete permanently</button></form>{% endif %}{% endif %}
                   {% if member.user.is_active and not member.user.has_usable_password %}<form method="post" action="{% url 'team_member_action' member.pk %}">{% csrf_token %}<input type="hidden" name="action" value="resend_invitation"><button class="inline-button" type="submit">Resend invitation</button></form>{% endif %}
                 </div>
-                {% if member.role == 'therapist' %}<details class="team-permissions"><summary>Permissions</summary><form method="post" action="{% url 'team_member_action' member.pk %}">{% csrf_token %}<input type="hidden" name="action" value="update_permissions"><div class="permission-matrix"><div class="permission-row permission-head"><span>Area</span><span>Read</span><span>Create</span><span>Edit</span><span>Delete</span></div>{% for row in member.permission_rows %}<div class="permission-row"><strong>{{ row.label }}</strong>{% for action in row.actions %}<label><input type="checkbox" name="perm_{{ row.key }}_{{ action.key }}" {% if action.enabled %}checked{% endif %}> <span class="sr-only">{{ action.label }}</span></label>{% endfor %}</div>{% endfor %}</div><button class="btn btn-secondary" type="submit">Save permissions</button></form></details>{% endif %}
+                {% if member.role == 'therapist' or member.role == 'assistant' %}<details class="team-permissions"><summary>Permissions</summary>{% if member.role == 'assistant' %}<p>Intake read: completion status only. Intake create: portal invitations. Billing read: invoice summary; create: record received payments. Clinical access cannot be granted.</p>{% endif %}<form method="post" action="{% url 'team_member_action' member.pk %}">{% csrf_token %}<input type="hidden" name="action" value="update_permissions"><div class="permission-matrix"><div class="permission-row permission-head"><span>Area</span><span>Read</span><span>Create</span><span>Edit</span><span>Delete</span></div>{% for row in member.permission_rows %}<div class="permission-row"><strong>{{ row.label }}</strong>{% for action in row.actions %}<label><input type="checkbox" name="perm_{{ row.key }}_{{ action.key }}" {% if action.enabled %}checked{% endif %} {% if action.disabled %}disabled{% endif %}> <span class="sr-only">{{ action.label }}</span></label>{% endfor %}</div>{% endfor %}</div><button class="btn btn-secondary" type="submit">Save permissions</button></form></details>{% endif %}
                 {% endif %}
               </article>
             {% empty %}
@@ -50,12 +50,12 @@
         </article>
 
         <aside class="panel subscription-panel">
-          <div class="panel-head compact"><div><h2>Billable users</h2><p>Active owners, admins, and therapists count. Client portal users do not.</p></div></div>
+          <div class="panel-head compact"><div><h2>Billable users</h2><p>Active owners, full-access admins, and therapists are billed. One active administrative assistant is included per practice; additional assistants use the standard seat price. Portal users are free.</p></div></div>
           {% if subscription %}
             <div class="subscription-summary">
               <span class="badge success">Per-user billing</span>
               <h3>{{ billable_user_count }} active user{{ billable_user_count|pluralize }}</h3>
-              <p>Deactivated staff are not counted. Stripe subscription quantity is based on active internal users with a minimum of one.</p>
+              <p>Deactivated staff are not counted. Minimum one paid seat. Assistants cannot access clinical records or video rooms; billing access is off until you grant it.</p>
             </div>
           {% else %}
             <p class="empty-state">No subscription is connected yet. Choose a plan to start per-user billing.</p>
@@ -69,19 +69,19 @@
             <div class="modal-head"><div><p class="eyebrow">Team</p><h2>Add team member</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
             <form class="appointment-form" method="post" enctype="multipart/form-data" action="{% url 'team_management' %}">
               {% csrf_token %}
-              {% if form.errors %}<div class="form-error" data-team-form-errors>Please fix the team member details below.</div>{% endif %}
+              {% if form.errors %}<div class="form-error" data-team-form-errors>Please fix the team member details below.{{ form.non_field_errors }}</div>{% endif %}
               <div class="field-grid two">
-                <div class="field"><label for="team-role">Role</label><select id="team-role" name="role" required><option value="therapist" {% if form.role.value == 'therapist' %}selected{% endif %}>Therapist</option><option value="admin" {% if form.role.value == 'admin' %}selected{% endif %}>Practice Admin</option></select>{{ form.role.errors }}</div>
+                <div class="field"><label for="team-role">Role</label><select id="team-role" name="role" required><option value="therapist" {% if form.role.value == 'therapist' %}selected{% endif %}>Therapist</option><option value="admin" {% if form.role.value == 'admin' %}selected{% endif %}>Practice Admin (full clinical access)</option><option value="assistant" {% if form.role.value == 'assistant' %}selected{% endif %}>Administrative assistant (one included)</option></select>{{ form.role.errors }}</div>
                 <div class="field"><label for="team-email">Email</label><input id="team-email" name="email" type="email" value="{{ form.email.value|default:'' }}" required>{{ form.email.errors }}</div>
                 <div class="field"><label for="team-first-name">First name</label><input id="team-first-name" name="first_name" value="{{ form.first_name.value|default:'' }}" required>{{ form.first_name.errors }}</div>
                 <div class="field"><label for="team-last-name">Last name</label><input id="team-last-name" name="last_name" value="{{ form.last_name.value|default:'' }}" required>{{ form.last_name.errors }}</div>
                 <div class="field"><label for="team-photo">Profile photo</label>{{ form.profile_photo }}{{ form.profile_photo.errors }}</div>
                 <div class="field"><label for="team-phone">Phone</label><input id="team-phone" name="phone" value="{{ form.phone.value|default:'' }}">{{ form.phone.errors }}</div>
-                <div class="field"><label for="team-specialty">Specialty</label><input id="team-specialty" name="specialty" value="{{ form.specialty.value|default:'' }}">{{ form.specialty.errors }}</div>
-                <div class="field"><label for="team-license-number">License number</label><input id="team-license-number" name="license_number" value="{{ form.license_number.value|default:'' }}">{{ form.license_number.errors }}</div>
-                <div class="field"><label for="team-license-state">License state</label><input id="team-license-state" name="license_state" value="{{ form.license_state.value|default:'' }}">{{ form.license_state.errors }}</div>
+                <div class="field"><label for="team-specialty">Specialty (therapists only)</label><input id="team-specialty" name="specialty" value="{{ form.specialty.value|default:'' }}">{{ form.specialty.errors }}</div>
+                <div class="field"><label for="team-license-number">License number (therapists only)</label><input id="team-license-number" name="license_number" value="{{ form.license_number.value|default:'' }}">{{ form.license_number.errors }}</div>
+                <div class="field"><label for="team-license-state">License state (therapists only)</label><input id="team-license-state" name="license_state" value="{{ form.license_state.value|default:'' }}">{{ form.license_state.errors }}</div>
               </div>
-              <p class="empty-state">We’ll email a one-time link so this team member can set their own password. Active internal accounts, including pending invitations, count toward per-user billing.</p>
+              <p class="empty-state">We’ll email a one-time link so this team member can set their own password. Active internal accounts, including pending invitations, count toward billing, except for one included administrative assistant per practice. Additional assistants use the standard seat price.</p>
               <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Send invitation</button></div>
             </form>
           </div>

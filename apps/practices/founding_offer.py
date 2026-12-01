@@ -63,8 +63,8 @@ def redeem_existing_offer(user, code):
     if (not practice.subscription_required or practice.free_access_kind != 'trial' or FoundingTherapistInvitation.objects.filter(practice=practice).exists()
             or PracticeSubscription.objects.filter(practice=practice).exists()):
         raise ValidationError('This offer is for a new practice or an ordinary trial without a subscription.')
-    if practice.user_profiles.filter(user__is_active=True,role__in=['owner','admin','therapist']).count() != 1:
-        raise ValidationError('This offer includes one internal user. Contact us about team access.')
+    if PracticeSubscription.billable_user_count_for_practice(practice) != 1:
+        raise ValidationError('This offer includes one paid seat and one administrative assistant. Contact us about additional team access.')
     invitation = offer_for(code,user.email,lock=True)
     redeem_for_practice(invitation,practice,timezone.now())
     return practice

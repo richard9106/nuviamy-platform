@@ -10,6 +10,7 @@ class MetadataParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.meta = {}; self.canonicals = []; self.h1_count = 0
+        self.icons = []
         self.in_schema = False; self.schema_text = ''; self.schemas = []
 
     def handle_starttag(self, tag, attrs):
@@ -18,6 +19,8 @@ class MetadataParser(HTMLParser):
             self.meta[attrs.get('name', attrs.get('property'))] = attrs.get('content')
         if tag == 'link' and attrs.get('rel') == 'canonical':
             self.canonicals.append(attrs['href'])
+        if tag == 'link' and attrs.get('rel') in ('icon', 'shortcut icon'):
+            self.icons.append(attrs)
         if tag == 'h1': self.h1_count += 1
         if tag == 'script' and attrs.get('type') == 'application/ld+json':
             self.in_schema = True; self.schema_text = ''
@@ -49,6 +52,13 @@ class MarketingSEOTests(SimpleTestCase):
                 self.assertTrue(parser.meta['og:image'].startswith('https://nuviamy.com/static/marketing/nuviamy-social'))
                 self.assertEqual(parser.meta['twitter:image'], parser.meta['og:image'])
                 self.assertNotIn('keywords', parser.meta)
+                self.assertIn({'rel': 'icon', 'href': '/static/favicon.png',
+                               'type': 'image/png', 'sizes': '512x512'}, parser.icons)
+
+    def test_conventional_favicon_redirects_to_ico(self):
+        response = self.client.get('/favicon.ico')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response['Location'], '/static/favicon.ico')
 
     def test_home_offer_is_priced_and_demo_images_identified(self):
         response = self.client.get(reverse('home'))

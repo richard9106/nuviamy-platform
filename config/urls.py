@@ -115,7 +115,7 @@ urlpatterns = [
     path('blog/<slug:slug>/', blog_article, name='blog_article'),
     path('robots.txt', TemplateView.as_view(template_name='marketing/robots.txt', content_type='text/plain'), name='robots_txt'),
     path('sitemap.xml', TemplateView.as_view(template_name='marketing/sitemap.xml', content_type='application/xml', extra_context={'blog_slugs': ARTICLES.keys()}), name='sitemap_xml'),
-    path('favicon.ico', RedirectView.as_view(url='/static/favicon.svg', permanent=True), name='favicon'),
+    path('favicon.ico', RedirectView.as_view(url='/static/favicon.ico', permanent=True), name='favicon'),
     path('', HomePageView.as_view(), name='home'),
 ] 
 

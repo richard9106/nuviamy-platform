@@ -123,3 +123,14 @@ class Task(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class WebsiteMetric(models.Model):
+    """No visitor IDs, IP addresses, URLs, user agents or personal records."""
+    day = models.DateField()
+    source = models.CharField(max_length=20)
+    event = models.CharField(max_length=20)
+    count = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['day', 'source', 'event'], name='unique_daily_website_metric')]

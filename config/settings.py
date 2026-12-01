@@ -80,6 +80,7 @@ MIDDLEWARE = [
     'apps.accounts.security_middleware.SecuritySessionMiddleware',
     'apps.billing.access.SubscriptionAccessMiddleware',
     'apps.dashboard.form_drawers.WorkspaceFormDrawerMiddleware',
+    'apps.dashboard.website_metrics.PublicWebsiteMetricsMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -253,3 +254,8 @@ EMAIL_TIMEOUT = 15
 
 # Trusted canonical origin for notification links (never derived from request Host).
 NOTIFICATION_SITE_URL = os.getenv('NOTIFICATION_SITE_URL', 'https://nuviamy.com').rstrip('/')
+
+# Aggregate public-site counters; disabled in development and automated tests.
+PUBLIC_WEBSITE_METRICS_ENABLED = os.getenv(
+    "PUBLIC_WEBSITE_METRICS_ENABLED", "true" if DJANGO_ENVIRONMENT == "production" else "false"
+).lower() == "true"

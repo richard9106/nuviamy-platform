@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef, Q, Subquery
+from django.db.models import Count, Exists, OuterRef, Q, Subquery, Sum
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -26,7 +26,7 @@ from apps.billing.models import PracticeSubscription
 from apps.practices.founding_offer import issue_founding_offer
 from apps.practices.models import FoundingTherapistInvitation, Practice
 from apps.rate_limit import PostRateLimitMixin
-from .models import SupportTicket
+from .models import SupportTicket, WebsiteMetric
 from .support_views import SupportOperatorMixin
 
 
@@ -75,6 +75,8 @@ class PlatformOverviewView(PlatformOperatorMixin, TemplateView):
             'support': SupportTicket.objects.filter(status='open').count(),
             'offers': FoundingTherapistInvitation.objects.filter(redeemed_at__isnull=False).count(),
         }
+        context['website_metrics'] = (WebsiteMetric.objects.filter(day__gte=timezone.localdate() - timedelta(days=29))
+            .values('source', 'event').annotate(total=Sum('count')).order_by('source', 'event'))
         context['recent_practices'] = practice_directory()[:5]
         return context
 

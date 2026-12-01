@@ -137,9 +137,9 @@ def run(image, parent):
         checked(['docker','exec','-i',pg,'pg_restore','-U','postgres','--no-owner','--exit-on-error','-d',compatibility],input=dump)
         checked(['docker','exec','-i',pg,'psql','-U','postgres','-d',compatibility,'-v','ON_ERROR_STOP=1'],
             # This fixture represents dashboard 0002, before support existed.
-            # Remove the support topic migration as well as its parent, so the
-            # synthetic history remains consistent when replaying migrations.
-            input=b"DROP TABLE dashboard_supportmessage; DROP TABLE dashboard_supportticket; DELETE FROM django_migrations WHERE app='dashboard' AND name IN ('0003_supportticket_supportmessage', '0004_early_access_support_topic');")
+            # Remove all later dashboard tables/history together, so the
+            # synthetic history stays consistent when replaying migrations.
+            input=b"DROP TABLE dashboard_websitemetric; DROP TABLE dashboard_supportmessage; DROP TABLE dashboard_supportticket; DELETE FROM django_migrations WHERE app='dashboard' AND name IN ('0003_supportticket_supportmessage', '0004_early_access_support_topic', '0005_websitemetric');")
         compatibility_env = root/'older-schema-application.env'
         save_env(compatibility_env,dict(config,POSTGRES_DB=compatibility))
         # Represent a valid pre-signature backup too. This is another disposable

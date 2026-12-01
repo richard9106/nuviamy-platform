@@ -50,6 +50,8 @@ class PublicWebsiteMetricsMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        if request.path not in TRACKED_PATHS and request.path != '/accounts/signup/':
+            return self.get_response(request)
         request.marketing_source = acquisition_source(request)
         response = self.get_response(request)
         if (request.method == 'GET' and response.status_code == 200

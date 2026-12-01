@@ -29,6 +29,11 @@ class WebsiteMetricTests(TestCase):
         PublicWebsiteMetricsMiddleware(lambda request: HttpResponse('ok'))(request)
         self.assertEqual(WebsiteMetric.objects.get().count, 2)
 
+    def test_clinical_requests_do_not_inspect_body_or_referrer(self):
+        request = self.request('/clients/1/')
+        with patch('apps.dashboard.website_metrics.acquisition_source', side_effect=AssertionError('must not inspect')):
+            self.assertEqual(PublicWebsiteMetricsMiddleware(lambda request: HttpResponse('ok'))(request).status_code, 200)
+
     def test_allowlisted_sources_and_referral_hosts_only(self):
         self.assertEqual(acquisition_source(self.request('/?utm_source=aws_showcase')), 'aws_showcase')
         self.assertEqual(acquisition_source(self.request('/', HTTP_REFERER='https://startups.aws.com/private?email=x')), 'aws_showcase')

@@ -334,11 +334,11 @@ class DashboardTests(TestCase):
         self.assertContains(sitemap, '<loc>https://nuviamy.com/client-portal-software-for-therapists/</loc>')
         self.assertContains(sitemap, '<loc>https://nuviamy.com/mental-health-billing-software/</loc>')
 
-    def test_favicon_redirects_to_svg_icon(self):
+    def test_favicon_redirects_to_ico_icon(self):
         response = self.client.get(reverse('favicon'))
 
         self.assertEqual(response.status_code, 301)
-        self.assertEqual(response.url, '/static/favicon.svg')
+        self.assertEqual(response.url, '/static/favicon.ico')
 
     def test_login_page_loads(self):
         response = self.client.get(reverse('login'))

@@ -77,8 +77,9 @@
       if (!Array.isArray(items)) return;
       items.forEach(item => {
         const row = element('div', undefined, 'ai-chat-result');
-        row.append(element('strong', item.label), element('p', item.value));
-        if (item.url) { const link = safeLink(item.url, 'Open record'); if (link) row.append(link); }
+        row.append(element('strong', item.label));
+        if (item.value) row.append(element('p', item.value));
+        if (item.url) { const link = safeLink(item.url, item.link_label || 'Open record'); if (link) row.append(link); }
         parent.append(row);
       });
     };
@@ -146,6 +147,7 @@
       const signature = JSON.stringify([state, message, choice]);
       const requestId = retry?.signature === signature ? retry.id : crypto.randomUUID();
       retry = { signature, id: requestId };
+      let reply = null;
       pending(true);
       try {
         const result = await post(chat.dataset.messageUrl, { message, choice, state, request_id: requestId });
@@ -156,6 +158,7 @@
         }
         if (typeof data.state === 'string') state = data.state;
         const node = bubble(data.text);
+        reply = node;
         rows(node, data.rows);
         if (data.empty) node.append(element('p', 'No matching records were found with your permissions.'));
         if (Array.isArray(data.choices)) data.choices.forEach(option => {
@@ -167,7 +170,12 @@
         if (data.plan) proposal(node, data);
         if (result.ok) retry = null;
       } catch (error) { if (epoch === generation) { bubble(error.message); input.value = message; } }
-      finally { if (epoch === generation) { pending(false); input.focus(); scroll(); } }
+      finally { if (epoch === generation) {
+        pending(false); input.focus({ preventScroll: true });
+        if (reply && reply.offsetHeight > thread.clientHeight) {
+          thread.scrollTop += reply.getBoundingClientRect().top - thread.getBoundingClientRect().top - 10;
+        } else scroll();
+      } }
     };
     form.addEventListener('submit', event => { event.preventDefault(); send(input.value); });
     input.addEventListener('keydown', event => {

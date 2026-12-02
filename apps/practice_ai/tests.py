@@ -610,10 +610,61 @@ class AssistantTests(TestCase):
         self.assertFalse(IntakePacketTemplate.objects.exists())
         self.confirm(plan)
         template = IntakePacketTemplate.objects.get()
+        self.assertEqual(template.name, "Welcome form 1")
         self.assertFalse(template.active)
         self.assertFalse(template.requires_signature)
         self.assertEqual(template.questions, self.questions)
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_form_names_continue_after_highest_number_not_total_count(self):
+        from .tools import next_form_name
+
+        for name in (
+            "Welcome form 1",
+            "Welcome form 3",
+            "Draft welcome 9d0da5",
+            "Welcome form notes",
+        ):
+            IntakePacketTemplate.objects.create(
+                practice=self.practice, name=name, questions=self.questions
+            )
+        self.assertEqual(next_form_name(self.practice, "welcome"), "Welcome form 4")
+
+    def test_form_names_are_scoped_to_practice_and_topic(self):
+        from .tools import next_form_name
+
+        IntakePacketTemplate.objects.create(
+            practice=self.other, name="Welcome form 99", questions=self.questions
+        )
+        IntakePacketTemplate.objects.create(
+            practice=self.practice,
+            name="Session feedback form 2",
+            questions=self.questions,
+        )
+        self.assertEqual(next_form_name(self.practice, "welcome"), "Welcome form 1")
+        self.assertEqual(
+            next_form_name(self.practice, "session_feedback"), "Session feedback form 3"
+        )
+        self.assertEqual(
+            next_form_name(self.practice, "practice_preferences"),
+            "Practice preferences form 1",
+        )
+
+    def test_two_pending_form_proposals_receive_distinct_names_when_saved(self):
+        self.prepare.return_value = ({"questions": self.questions}, 100, 20)
+        _, first = self.generate("form", topic="welcome")
+        _, second = self.generate("form", topic="welcome")
+        self.confirm(first)
+        self.confirm(second)
+        self.confirm(first)
+        self.assertEqual(
+            list(
+                IntakePacketTemplate.objects.order_by("pk").values_list(
+                    "name", flat=True
+                )
+            ),
+            ["Welcome form 1", "Welcome form 2"],
+        )
 
     def test_appointments_created_only_after_review_with_notifications_off(self):
         start = (timezone.localtime() + timedelta(days=2)).replace(hour=10, minute=0)

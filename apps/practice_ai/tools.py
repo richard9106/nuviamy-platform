@@ -1,5 +1,6 @@
 """Deterministic, local tool executor. Never sends records or results to the model."""
 
+import re
 from datetime import timedelta
 from django.core.exceptions import ValidationError
 from django.urls import reverse
@@ -9,6 +10,24 @@ from apps.billing.models import Invoice
 from apps.dashboard.models import Task
 from apps.portal.models import IntakePacketTemplate
 from .forms import ActionRequestForm
+
+
+def next_form_name(practice, topic):
+    """Friendly per-topic names; apply() holds the practice lock while saving."""
+    prefix = {
+        "welcome": "Welcome form",
+        "practice_preferences": "Practice preferences form",
+        "session_feedback": "Session feedback form",
+    }[topic]
+    pattern = re.compile(re.escape(prefix) + r" (\d+)$", re.IGNORECASE)
+    numbers = (
+        int(match[1])
+        for name in IntakePacketTemplate.objects.filter(
+            practice=practice, name__istartswith=prefix + " "
+        ).values_list("name", flat=True)
+        if (match := pattern.fullmatch(name))
+    )
+    return f"{prefix} {max(numbers, default=0) + 1}"
 
 
 def local_form(plan, user):
@@ -77,7 +96,7 @@ def objects_for(plan, user):
     elif plan.tool == "form":
         obj = IntakePacketTemplate(
             practice=practice,
-            name="Draft " + data["topic"].replace("_", " ") + " " + plan.pk.hex[:6],
+            name=next_form_name(practice, data["topic"]),
             questions=plan.proposal["questions"],
             active=False,
         )

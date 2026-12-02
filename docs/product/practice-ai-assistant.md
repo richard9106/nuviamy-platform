@@ -10,6 +10,8 @@ Chat history is held only in page memory, cleared on navigation/back restoration
 
 The caller reviews every proposal and explicitly confirms a CSRF-protected POST. Proposals expire after 15 minutes. A proposal is bound to the practice and user; confirmation rechecks authorization, selected records and conflicts. The entire batch is transactional and repeating confirmation does not duplicate records. New sessions have reminders/Google sync disabled. No outgoing email, signature, published invoice or payment is triggered.
 
+New assistant form templates use names such as `Welcome form 1`, `Welcome form 2`, `Practice preferences form 1` and `Session feedback form 1`. Numbering is scoped to the practice and topic, using the highest existing matching number rather than a total count. The final number is calculated under the existing practice lock at confirmation; the review explains that the name is finalized on save. Existing template names are preserved.
+
 The included allowance is 100 generation attempts per practice per calendar month UTC. The optional package is **1,000 total attempts**, not 1,000 extra, for **$9 USD per practice/month plus taxes**. Counters are shared by all eligible team members. Failed provider attempts count; review/confirmation/replay of the same request ID do not. Purchasing mid-month does not reset usage; unused requests do not roll over. No automatic overage purchase exists. The initial service-wide budget reserves $0.001 per attempted fixed-model call up to $20/month, conservatively including unknown timeout outcomes. This application bound is not an AWS invoice guarantee; verify current token pricing and configure AWS billing alerts before activation.
 
 ## Product guidance in chat

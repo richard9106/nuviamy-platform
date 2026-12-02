@@ -58,11 +58,18 @@ def prepare(tool, topic="welcome"):
     )
     content = response.get("output", {}).get("message", {}).get("content", [])
     calls = [block["toolUse"] for block in content if "toolUse" in block]
-    if len(calls) != 1 or calls[0].get("name") != tool:
+    if not calls or any(call.get("name") != tool for call in calls):
         raise ValidationError(
             "The assistant could not prepare a safe proposal. Try again."
         )
-    proposal = validate_proposal(tool, calls[0].get("input"))
+    # Nova can repeat an identical forced tool call. Treat repetitions as one
+    # proposal, never multiple actions; reject any conflicting or unsafe input.
+    proposals = [validate_proposal(tool, call.get("input")) for call in calls]
+    proposal = proposals[0]
+    if any(item != proposal for item in proposals[1:]):
+        raise ValidationError(
+            "The assistant returned conflicting proposals. Try again."
+        )
     usage = response.get("usage", {})
     return (
         proposal,

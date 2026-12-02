@@ -2,12 +2,14 @@ import stripe
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
+from apps.rate_limit import PostRateLimitMixin
 from . import billing
 from .access import TOOLS, require_access
 from .forms import ActionRequestForm
@@ -20,6 +22,15 @@ from .tools import destination, objects_for
 class WorkspaceView(LoginRequiredMixin, View):
     def get(self, request):
         practice = require_access(request.user)
+        if not request.GET.get("tool") and not request.GET.get("classic"):
+            return render(
+                request,
+                "practice_ai/chat.html",
+                {
+                    "practice_ai_chat_page": True,
+                    "usage": usage_for(practice),
+                },
+            )
         available = []
         for key, (title, _, _) in TOOLS.items():
             try:
@@ -204,3 +215,58 @@ class ClientQuestionView(LoginRequiredMixin, View):
         )
 
     get = post = handle
+
+
+@method_decorator(never_cache, name="dispatch")
+@method_decorator(
+    sensitive_post_parameters("message", "state", "choice"), name="dispatch"
+)
+class ChatMessageView(LoginRequiredMixin, PostRateLimitMixin, View):
+    rate_limit_scope = "practice-ai-chat"
+    rate_limit_count = 60
+    rate_limit_seconds = 300
+
+    def post(self, request):
+        from .chat import respond
+
+        require_access(request.user)
+        try:
+            result = respond(
+                request,
+                request.POST.get("message", ""),
+                request.POST.get("state", ""),
+                request.POST.get("choice", ""),
+                request.POST.get("request_id", ""),
+            )
+            result["usage"] = usage_for(require_access(request.user))
+        except ValidationError as error:
+            return JsonResponse(
+                {"text": " ".join(error.messages), "state": "", "error": True},
+                status=400,
+            )
+        return JsonResponse(result)
+
+
+@method_decorator(never_cache, name="dispatch")
+class ChatConfirmView(LoginRequiredMixin, PostRateLimitMixin, View):
+    rate_limit_scope = "practice-ai-chat-confirm"
+    rate_limit_count = 30
+    rate_limit_seconds = 300
+
+    def post(self, request, pk):
+        require_access(request.user, write=True)
+        if request.POST.get("confirm") != "yes":
+            raise PermissionDenied
+        try:
+            plan = apply(request, pk)
+        except ValidationError as error:
+            return JsonResponse(
+                {"text": " ".join(error.messages), "error": True}, status=400
+            )
+        return JsonResponse(
+            {
+                "text": f"Saved {plan.result_count} record(s). No messages, calendar sync, signatures or payments were triggered.",
+                "url": destination(plan.tool),
+                "saved": True,
+            }
+        )

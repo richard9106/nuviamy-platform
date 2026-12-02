@@ -226,6 +226,7 @@
   });
 </script>
 {% if chat_enabled %}{% include 'partials/chat_drawer.html' %}{% endif %}
+{% if practice_ai_available and not practice_ai_chat_page %}{% include 'practice_ai/chat_widget.html' %}{% endif %}
 
 {% include 'partials/security_session.html' %}
 

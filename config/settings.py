@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     'apps.audit',
     'apps.telehealth',
     'apps.notifications',
+    'apps.practice_ai',
 ]
 
 MIDDLEWARE = [
@@ -100,6 +101,7 @@ TEMPLATES = [
             'apps.accounts.access.permission_context',
             'apps.accounts.context_processors.security_context',
             'apps.accounts.context_processors.appearance_context',
+            'apps.practice_ai.access.context',
             'apps.accounts.legal.legal_context',
         ]},
     },
@@ -261,3 +263,11 @@ NOTIFICATION_SITE_URL = os.getenv('NOTIFICATION_SITE_URL', 'https://nuviamy.com'
 PUBLIC_WEBSITE_METRICS_ENABLED = os.getenv(
     "PUBLIC_WEBSITE_METRICS_ENABLED", "true" if DJANGO_ENVIRONMENT == "production" else "false"
 ).lower() == "true"
+
+# Administrative AI: opt-in pilot; no external inference or add-on purchases by default.
+PRACTICE_AI_ENABLED = os.getenv('PRACTICE_AI_ENABLED', 'false').lower() == 'true'
+PRACTICE_AI_GENERAL_AVAILABLE = os.getenv('PRACTICE_AI_GENERAL_AVAILABLE', 'false').lower() == 'true'
+PRACTICE_AI_PRACTICE_IDS = tuple(int(v.strip()) for v in os.getenv('PRACTICE_AI_PRACTICE_IDS', '').split(',') if v.strip())
+PRACTICE_AI_BUDGET_USD = os.getenv('PRACTICE_AI_BUDGET_USD', '20')
+PRACTICE_AI_BILLING_ENABLED = os.getenv('PRACTICE_AI_BILLING_ENABLED', 'false').lower() == 'true'
+STRIPE_AI_MONTHLY_PRICE_ID = os.getenv('STRIPE_AI_MONTHLY_PRICE_ID', '')

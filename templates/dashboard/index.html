@@ -38,12 +38,15 @@
         <div>
           <h2>{{ dashboard_greeting }}, <span class="serif">{{ dashboard_display_name }}</span></h2>
           <p>{{ dashboard_date_label }}</p>
+          {% include 'dashboard/partials_first_session_card.html' %}
         </div>
-         <a class="btn btn-secondary" href="{% url 'getting_started' %}">Getting started</a>
-         <button class="btn btn-secondary" type="button" data-tour-open>Start guided tour</button>
+        <div class="welcome-actions">
+          {% if first_session.steps %}<a class="btn {% if first_session.steps and not first_session.finished %}btn-primary{% else %}btn-secondary{% endif %}" href="{% url 'getting_started' %}">{% if first_session.finished %}First session guide{% elif first_session.prepared and first_session.ended %}Complete session follow-up{% elif first_session.prepared %}Review your first session{% elif first_session.completed %}Continue your first session{% else %}Start your first session{% endif %}</a>{% endif %}
+          <button class="btn btn-secondary" type="button" data-tour-open aria-label="Start guided tour">Quick tour</button>
+          {% if first_session.steps and not first_session.hidden and not first_session.finished %}<form method="post" action="{% url 'first_session_action' %}">{% csrf_token %}<button class="inline-link" name="action" value="pause">Remind me later</button></form>{% endif %}
+        </div>
       </section>
 
-      {% include 'dashboard/partials_first_session_card.html' %}
       <section class="stats dashboard-metrics" aria-label="Practice metrics" data-tour-target="metrics">
         {% if workspace_permissions.appointments.view %}<a class="stat-card dashboard-metric" href="{% url 'appointments:list' %}?view=agenda"><div class="dashboard-metric-head"><span>Today's sessions</span><span class="dashboard-metric-icon">{% include 'partials/nav_icon.html' with icon='appointments' %}</span></div><strong>{{ today_appointment_count }}</strong><small>Appointments on today's calendar</small></a>{% endif %}
         {% if workspace_permissions.tasks.view %}<a class="stat-card dashboard-metric" href="#dashboard-tasks-title"><div class="dashboard-metric-head"><span>Pending tasks</span><span class="dashboard-metric-icon aqua">{% include 'partials/nav_icon.html' with icon='intake' %}</span></div><strong>{{ task_count }}</strong><small>Follow-ups and alerts needing attention</small></a>{% endif %}
@@ -352,7 +355,7 @@
       renderTourStep();
       tourOverlay.hidden = false;
       document.body.classList.add('tour-active');
-      if (tourOpenButton) tourOpenButton.hidden = false;
+      if (tourOpenButton) tourOpenButton.hidden = true;
       positionTourStep();
       tourNext.focus();
     }

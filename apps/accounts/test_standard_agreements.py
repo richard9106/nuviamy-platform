@@ -159,7 +159,7 @@ class StandardAgreementTests(TestCase):
         self.assertIn('richard@nuviamy.com', texts['dpa'])
         response = self.client.get(reverse('privacy_policy'))
         self.assertContains(response, 'evaluation of the hosted EEA clinical-data flows remains pending')
-        self.assertContains(response, '2026-12-02-v8')
+        self.assertContains(response, '2026-12-02-v9')
         self.assertContains(response, 'Amazon Chime SDK')
 
     def test_trial_migration_extends_only_standard_fifteen_day_trials(self):

@@ -130,6 +130,10 @@ def permission_context(request):
     if profile and profile.role == UserProfile.Role.ASSISTANT:
         return context
 
+    # AI pages use explicit local projections; do not load clinical inbox counts.
+    if getattr(getattr(request, 'resolver_match', None), 'namespace', None) == 'practice_ai':
+        return context
+
     if user and user.is_authenticated and not is_client_user(user):
         from apps.dashboard.activities import setup_steps
         activities = []

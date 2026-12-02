@@ -7,7 +7,7 @@ from .utils import log_audit_event
 
 
 SENSITIVE_NAMESPACES = {'clients', 'clinical', 'documents', 'appointments', 'billing',
-                        'portal', 'portal_requests', 'intake', 'telehealth'}
+                        'portal', 'portal_requests', 'intake', 'telehealth', 'practice_ai'}
 SENSITIVE_VIEWS = {'staff_support', 'staff_support_detail', 'support_requests', 'support_request_detail', 'standard_agreement_download','clinical_contracts', 'clinical_contract_review', 'clinical_contract_sign', 'clinical_contract_download', 'dashboard', 'tasks_list', 'practice_data_export',
                    'team_management', 'team_member_action', 'profile_settings',
                    'getting_started', 'first_session_action', 'first_session_setup', 'first_session_demo', 'assistant_workspace', 'assistant_contact', 'assistant_contact_create',

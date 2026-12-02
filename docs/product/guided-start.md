@@ -45,3 +45,7 @@ Client directory → **Import contacts**, `/clients/import/`.
 ## Validation
 
 Relevant suites: `apps.clients.test_imports`, `apps.dashboard.test_getting_started`, `apps.dashboard.test_first_session`, existing appointment/clinical/billing/account suites. Desktop/mobile snapshots use an isolated in-memory database with fictional fixtures. Validate the existing production migration/check jobs before release.
+
+## Compact dashboard entry — 2026-12-02
+
+The greeting banner now contains the first-session status/progress and its single primary action. The redundant Getting started shortcut and separate setup card are removed. A compact Quick tour button sits beside the action; it is hidden while the tour is open and after completion/dismissal in the current visit. Existing optional cookie consent still governs remembering completion across visits. No browser storage is introduced without preference consent.

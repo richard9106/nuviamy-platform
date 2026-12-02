@@ -959,6 +959,9 @@ class StripeWebhookView(View):
 
         event_type = event.get('type')
         data_object = event.get('data', {}).get('object', {})
+        from apps.practice_ai.billing import handle_event, follow_base_cancellation
+        if handle_event(event):
+            return HttpResponse(status=200)
         if event_type in {'checkout.session.completed', 'checkout.session.async_payment_succeeded'}:
             subscription_id = data_object.get('subscription') or (
                 data_object.get('parent', {}).get('subscription_details', {}).get('subscription'))
@@ -1004,6 +1007,7 @@ class StripeWebhookView(View):
                 )
         elif event_type in {'customer.subscription.updated', 'customer.subscription.deleted'}:
             _sync_subscription_from_stripe(data_object)
+            follow_base_cancellation(data_object)
         elif event_type == 'invoice.payment_failed':
             subscription_id = data_object.get('subscription') or (
                 (data_object.get('parent') or {}).get('subscription_details', {}).get('subscription'))

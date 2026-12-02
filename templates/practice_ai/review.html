@@ -1,0 +1,19 @@
+{% extends 'support/private_base.html' %}{% load static %}
+{% block page_title %}Review assistant proposal{% endblock %}
+{% block support_eyebrow %}NuviaMy Assistant{% endblock %}
+{% block support_title %}Review before saving{% endblock %}
+{% block support_actions %}<a class="btn btn-secondary" href="{% url 'practice_ai:workspace' %}">Back to assistant</a>{% endblock %}
+{% block support_boundary %}Check these details carefully. NuviaMy will validate your permissions and any scheduling conflicts again when you confirm. No email, Google sync, signature or charge is triggered.{% endblock %}
+{% block support_content %}<link rel="stylesheet" href="{% static 'practice-assistant.css' %}">
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<section class="panel"><h2>{{ tool_title }}</h2>
+{% if plan.status == 'applied' %}<p role="status">Saved {{ plan.result_count }} record(s). This proposal cannot be applied twice.</p><a class="btn btn-primary" href="{{ destination }}">Open workspace</a>
+{% elif error %}<p role="alert">{{ error }}</p><a href="{% url 'practice_ai:workspace' %}">Prepare a new request</a>
+{% else %}<p>Proposal expires {{ plan.expires_at|date:'M j, g:i A' }} · {{ zone }}</p>
+<div class="ai-preview">{% for obj in objects %}<article>
+{% if plan.tool == 'appointments' %}<h3>{{ obj.client }}</h3><p>{{ obj.therapist }} · {{ obj.starts_at|date:'M j, Y · g:i A' }}–{{ obj.ends_at|date:'g:i A' }} · {{ obj.get_appointment_type_display }}</p><p>Reminders and Google sync: off.</p>
+{% elif plan.tool == 'form' %}<h3>{{ obj.name }}</h3><ol>{% for question in obj.questions %}<li>{{ question }}</li>{% endfor %}</ol><p>Inactive draft, not assigned to a client. Review and activate it in Client forms.</p>
+{% elif plan.tool == 'invoice' %}<h3>{{ obj.client }}</h3><p>{{ obj.appointment.starts_at|date:'M j, Y · g:i A' }} · ${{ obj.amount }} USD · Draft</p><p>Not sent or paid.</p>
+{% elif plan.tool == 'task' %}<h3>{{ obj.title }}</h3><p>Assigned to you{% if obj.due_date %} · Due {{ obj.due_date }}{% endif %}</p>
+{% else %}<h3>{{ obj.date }}</h3><p>Available {{ obj.starts_at }}–{{ obj.ends_at }} · {{ zone }}</p><p>Applies to the whole practice. Existing appointments are not moved.</p>{% endif %}</article>{% endfor %}</div>
+<form method="post">{% csrf_token %}<label class="ai-confirm"><input type="checkbox" name="confirm" value="yes" required> I have reviewed these details and want to save them.</label><div class="form-actions"><button class="btn btn-primary">Confirm and save</button><a class="btn btn-secondary" href="{% url 'practice_ai:workspace' %}">Discard</a></div></form>{% endif %}</section>{% endblock %}

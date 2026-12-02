@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
 
@@ -50,12 +50,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install dependencies
-        run: python -m pip install --requirement requirements.txt
-      - name: Validate AWS infrastructure template
-        run: |
-          python -m venv /tmp/nuviamy-cfn-validation
-          /tmp/nuviamy-cfn-validation/bin/pip install cfn-lint==1.57.2
-          /tmp/nuviamy-cfn-validation/bin/cfn-lint ops/aws/foundation.json ops/aws/deployment.json ops/aws/audit-logging.json ops/aws/transactional-email.json ops/aws/email-feedback.json ops/aws/telehealth.json ops/aws/practice-ai.json
+        run: python -m pip install --requirement requirements.txt --requirement requirements-ci.txt
       - name: Check AWS deployment command
         run: python -m unittest ops.aws.test_github_deploy
       - name: Check access log privacy
@@ -64,6 +59,8 @@ jobs:
         run: node ops/check_password_tools.cjs
       - name: Check guided practice registration
         run: node ops/check_signup_wizard.cjs
+      - name: Check public feature carousel
+        run: node ops/check_features_carousel.cjs
       - name: Check video waiting room and media lifecycle
         run: node ops/check_telehealth.cjs
       - name: Check live call activity and security deadlines
@@ -105,8 +102,42 @@ jobs:
         run: python manage.py collectstatic --noinput
       - name: Verify Compose credential isolation
         run: python -m ops.check_compose_roles
+      - name: Run test suite
+        run: python manage.py test --noinput --parallel 2
+      - name: Verify PostgreSQL role separation and backup restore
+        run: python -m ops.check_postgres_roles
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DJANGO_ENVIRONMENT: test
+      DJANGO_DEBUG: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install --requirement requirements.txt
+      - name: Validate AWS infrastructure template
+        run: |
+          python -m venv /tmp/nuviamy-cfn-validation
+          /tmp/nuviamy-cfn-validation/bin/pip install cfn-lint==1.57.2
+          /tmp/nuviamy-cfn-validation/bin/cfn-lint ops/aws/foundation.json ops/aws/deployment.json ops/aws/audit-logging.json ops/aws/transactional-email.json ops/aws/email-feedback.json ops/aws/telehealth.json ops/aws/practice-ai.json
+      - uses: docker/setup-buildx-action@v3
       - name: Build deployment image
-        run: docker build --pull --tag nuviamy-ci .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          pull: true
+          load: true
+          tags: nuviamy-ci
+          cache-from: type=gha,scope=nuviamy-ci
+          cache-to: type=gha,scope=nuviamy-ci,mode=max
       - name: Report packaged runtime versions
         run: >-
           docker run --rm nuviamy-ci python -c
@@ -118,16 +149,26 @@ jobs:
           -e DJANGO_DEBUG=false
           -e DJANGO_ALLOWED_HOSTS=testserver
           nuviamy-ci python -m ops.check_packaged_assets
-      - name: Run test suite
-        run: python manage.py test --noinput
       - name: Run isolated disposition and incident exercises
         run: |
           install -d -m 700 /tmp/nuviamy-operational-ci
           python -m ops.run_operational_drill --image nuviamy-ci --evidence-dir /tmp/nuviamy-operational-ci
-      - name: Verify PostgreSQL role separation and backup restore
-        run: python -m ops.check_postgres_roles
+
+  # Preserve the required "test" status and fail closed if either job is skipped,
+  # cancelled, or fails. Both deployment paths continue to depend on this gate.
+  test:
+    needs: [checks, package]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all release checks
         env:
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          PACKAGE_RESULT: ${{ needs.package.result }}
+        run: |
+          test "$CHECKS_RESULT" = success
+          test "$PACKAGE_RESULT" = success
 
   deploy:
     needs: test

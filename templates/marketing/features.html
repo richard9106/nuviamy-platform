@@ -6,8 +6,10 @@
   {% include "marketing/partials/seo.html" with seo_title="Therapy EHR & Practice Management Features | NuviaMy" seo_description="Explore NuviaMy EHR and practice management features: clinical notes, treatment plans, scheduling, intake forms, client portal and billing." seo_path="/features/" %}
 
   <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'marketing/features.css' %}">
+  <script src="{% static 'marketing/features.js' %}" defer></script>
 </head>
-<body id="top" class="marketing-page">
+<body id="top" class="marketing-page features-page">
   {% include 'marketing/partials/nav.html' %}
   <main>
     <section class="pricing-hero">
@@ -17,30 +19,47 @@
     </section>
 
     {% include 'marketing/partials/product_tour.html' %}
-    <section class="visual-band calm-banner" aria-label="NuviaMy feature workflow">
+    <section class="visual-band calm-banner features-workflow" aria-label="NuviaMy feature workflow">
+      <div class="features-workflow-inner">
       <div>
         <p class="eyebrow coral-eyebrow">Connected workflows</p>
         <h2>From first request to clinical follow-up.</h2>
         <p>Each feature is designed to reduce handoffs: public requests flow into scheduling, sessions connect to notes and billing, and clients use a dedicated portal for the right tasks.</p>
       </div>
       <div class="workflow-river" aria-hidden="true"><span>Booking</span><span>Calendar</span><span>Notes</span><span>Billing</span><span>Portal</span></div>
+      </div>
     </section>
 
-    <section class="marketing-section">
-      <p class="eyebrow">Core Features</p>
-      <h2>Feature areas built around real therapy operations.</h2>
-      <div class="marketing-grid three">
-        <article><h3><a href="{% url 'therapy_scheduling_software' %}">Scheduling and calendar</a></h3><p>Day, week, month, and year calendar views, availability rules, recurring appointments, conflict validation, drag-and-drop rescheduling, and Google Calendar sync.</p></article>
-        <article><h3>Public booking requests</h3><p>Share a public booking link, collect appointment requests, review them inside Requests, then approve to create the client and appointment.</p></article>
-        <article><h3><a href="{% url 'clinical_notes_software' %}">Clinical notes</a></h3><p>Progress notes, intake notes, general notes, diagnoses, treatment plan links, review workflows, and note locking for a stronger documentation routine.</p></article>
-        <article><h3>Treatment plans</h3><p>Build treatment plans with goals, objectives, interventions, target dates, statuses, and review dates that surface when follow-up is due.</p></article>
-        <article><h3><a href="{% url 'mental_health_billing_software' %}">Billing and superbills</a></h3><p>Invoices, printable invoices, superbills, service packages, usage tracking, insurance payer settings, and billing follow-up tasks.</p></article>
-        <article><h3><a href="{% url 'client_portal_software' %}">Client portal</a></h3><p>Client-only access for appointments, visible documents, invoices, intake packets, service packages, and appointment change requests.</p></article>
-        <article><h3>Documents</h3><p>Upload documents, control client visibility, download/delete files, export selected files to Google Drive.</p></article>
-        <article><h3>Reminders and Gmail</h3><p>Gmail-powered appointment reminders, reminder statuses, error tracking, and scheduled reminder delivery for upcoming sessions.</p></article>
-        <article><h3>Bring your administrative assistant</h3><p>One administrative assistant included per practice. Delegate scheduling, contacts and portal invitations while clinical notes and form answers stay with your clinical team. Billing access is optional and controlled by the owner.</p></article>
-        <article><h3>Google workspace</h3><p>OAuth-based Google connection for Gmail, Calendar, and Drive without storing Google passwords, with encrypted tokens at rest.</p></article>
+    <section class="marketing-section feature-carousel" data-feature-carousel role="region" aria-roledescription="carousel" aria-labelledby="core-features-title">
+      <div class="feature-carousel-heading">
+        <div><p class="eyebrow">Core Features</p><h2 id="core-features-title">Feature areas built around real therapy operations.</h2></div>
+        <div class="feature-carousel-controls" data-feature-controls hidden>
+          <button type="button" data-feature-previous aria-label="Previous features" aria-controls="core-features-track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+          <button type="button" data-feature-next aria-label="Next features" aria-controls="core-features-track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+        </div>
       </div>
+      <div class="marketing-grid three feature-carousel-track" data-feature-track id="core-features-track" aria-label="Practice management features">
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='appointments' %}</span><h3><a href="{% url 'therapy_scheduling_software' %}">Scheduling and calendar</a></h3><p>Day, week, month, and year calendar views, availability rules, recurring appointments, conflict validation, drag-and-drop rescheduling, and Google Calendar sync.</p></article>
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='requests' %}</span><h3>Public booking requests</h3><p>Share a public booking link, collect appointment requests, review them inside Requests, then approve to create the client and appointment.</p></article>
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='clinical' %}</span><h3><a href="{% url 'clinical_notes_software' %}">Clinical notes</a></h3><p>Progress notes, intake notes, general notes, diagnoses, treatment plan links, review workflows, and note locking for a stronger documentation routine.</p></article>
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='intake' %}</span><h3>Treatment plans</h3><p>Build treatment plans with goals, objectives, interventions, target dates, statuses, and review dates that surface when follow-up is due.</p></article>
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='billing' %}</span><h3><a href="{% url 'mental_health_billing_software' %}">Billing and superbills</a></h3><p>Invoices, printable invoices, superbills, service packages, usage tracking, insurance payer settings, and billing follow-up tasks.</p></article>
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='clients' %}</span><h3><a href="{% url 'client_portal_software' %}">Client portal</a></h3><p>Client-only access for appointments, visible documents, invoices, intake packets, service packages, and appointment change requests.</p></article>
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='documents' %}</span><h3>Documents</h3><p>Upload documents, control client visibility, download/delete files, export selected files to Google Drive.</p></article>
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='reminders' %}</span><h3>Reminders and Gmail</h3><p>Gmail-powered appointment reminders, reminder statuses, error tracking, and scheduled reminder delivery for upcoming sessions.</p></article>
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='team' %}</span><h3>Bring your administrative assistant</h3><p>One administrative assistant included per practice. Delegate scheduling, contacts and portal invitations while clinical notes and form answers stay with your clinical team. Billing access is optional and controlled by the owner.</p></article>
+        <article><span class="feature-symbol" aria-hidden="true">{% include 'marketing/partials/feature_icon.html' with icon='google' %}</span><h3>Google workspace</h3><p>OAuth-based Google connection for Gmail, Calendar, and Drive without storing Google passwords, with encrypted tokens at rest.</p></article>
+      </div>
+      <div class="feature-carousel-footer"><p>Explore the tools at your own pace.</p><p data-feature-status role="status" aria-live="polite" aria-atomic="true" hidden></p></div>
+    </section>
+
+    <section class="marketing-section therapy-photos" aria-labelledby="therapy-photo-title">
+      <div class="therapy-photo-heading"><p class="eyebrow">The people behind the practice</p><h2 id="therapy-photo-title">Make room for the conversations that matter.</h2><p>Keep the work around each session organized, whether you support individuals or couples.</p></div>
+      <div class="therapy-photo-grid">
+        <figure><img src="{% static 'marketing/individual-session-photo.webp' %}" alt="Therapist listening to a client during an individual counseling session" width="1200" height="900" loading="lazy" decoding="async"><figcaption><h3>One person. Your full attention.</h3><p>Bring appointments, intake forms and clinical notes into one practice workspace.</p></figcaption></figure>
+        <figure><img src="{% static 'marketing/couples-session-photo.webp' %}" alt="Therapist talking with two partners during a couples counseling session" width="1200" height="900" loading="lazy" decoding="async"><figcaption><h3>Space for connection.</h3><p>Less time switching between tools. More room to focus on the conversation.</p></figcaption></figure>
+      </div>
+      <p class="therapy-photo-note">Illustrative stock photography, not NuviaMy clients. Photos: <a href="https://www.pexels.com/photo/concentrated-female-psychologist-consulting-patient-in-office-7176320/" target="_blank" rel="noopener">SHVETS production</a> and <a href="https://www.pexels.com/photo/a-couple-in-a-psychotherapy-session-7579115/" target="_blank" rel="noopener">Antoni Shkraba</a> / Pexels.</p>
     </section>
 
     <section class="marketing-band">

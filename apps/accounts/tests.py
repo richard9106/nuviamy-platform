@@ -108,6 +108,26 @@ class PracticeSignupViewTests(TestCase):
         self.assertContains(response, "Back to home")
         self.assertNotContains(response, "Username")
 
+    def test_signup_groups_fields_into_four_progressive_steps(self):
+        from django.templatetags.static import static
+        response = self.client.get(reverse("signup"))
+        self.assertContains(response, 'data-signup-step=', count=4)
+        self.assertContains(response, 'data-signup-next hidden')
+        self.assertContains(response, 'data-signup-submit>')
+        self.assertContains(response, static('signup.js'))
+        self.assertContains(response, 'name="agreement_digest"')
+        self.assertContains(response, 'name="accept_terms"')
+        self.assertNotContains(response, '<section class="signup-step" hidden')
+
+    def test_signup_rejected_fields_remain_available_for_step_error_recovery(self):
+        response = self.client.post(reverse("signup"), data=self.valid_payload(
+            email="invalid-email", license_number="", accept_terms=False))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Passwords must be entered again')
+        self.assertContains(response, 'value="NuviaMy Wellness"')
+        self.assertNotContains(response, 'value="StrongPass123!"')
+        self.assertEqual(get_user_model().objects.filter(email="invalid-email").count(), 0)
+
     def test_signup_creates_practice_user_therapist_and_owner_profile(self):
         response = self.client.post(reverse("signup"), data=self.valid_payload(plan="group", period="yearly"))
 

@@ -8,12 +8,12 @@
   <a href="{% url 'staff_support' %}"><strong>{{ metrics.support }}</strong><span>Open support requests</span></a>
   <a href="{% url 'staff_offers' %}"><strong>{{ metrics.offers }}</strong><span>Founding offers redeemed</span></a>
 </div>
-<section class="panel platform-panel"><h2>Public website · last 30 days</h2>
+<section class="panel platform-panel"><h2 id="platform-website-metrics-title">Public website · last 30 days</h2>
 <p>Anonymous request counts, not unique visitors. Excludes signed-in users and known crawlers. Sources are approximate; counts begin when enabled.</p>
-<table><thead><tr><th>Source</th><th>Event</th><th>Count</th></tr></thead><tbody>
+<div class="platform-table-wrap" role="region" aria-labelledby="platform-website-metrics-title" tabindex="0"><table><thead><tr><th>Source</th><th>Event</th><th>Count</th></tr></thead><tbody>
 {% for row in website_metrics %}<tr><td>{{ row.source }}</td><td>{{ row.event }}</td><td>{{ row.total }}</td></tr>{% empty %}<tr><td colspan="3">No website activity recorded yet.</td></tr>{% endfor %}
-</tbody></table></section>
-<section class="panel platform-panel"><h2>First session guide · last 30 days</h2><p>Action counts, not unique people or conversion rates. No clinical content, record IDs or navigation URLs are stored in these counters.</p><table><thead><tr><th>Action</th><th>Count</th></tr></thead><tbody>{% for row in journey_metrics %}<tr><td>{{ row.event }}</td><td>{{ row.total }}</td></tr>{% empty %}<tr><td colspan="2">No guided actions recorded yet.</td></tr>{% endfor %}</tbody></table></section>
+</tbody></table></div></section>
+<section class="panel platform-panel"><h2 id="platform-guide-metrics-title">First session guide · last 30 days</h2><p>Action counts, not unique people or conversion rates. No clinical content, record IDs or navigation URLs are stored in these counters.</p><div class="platform-table-wrap" role="region" aria-labelledby="platform-guide-metrics-title" tabindex="0"><table><thead><tr><th>Action</th><th>Count</th></tr></thead><tbody>{% for row in journey_metrics %}<tr><td>{{ row.event }}</td><td>{{ row.total }}</td></tr>{% empty %}<tr><td colspan="2">No guided actions recorded yet.</td></tr>{% endfor %}</tbody></table></div></section>
 <section class="panel platform-panel"><h2>Recently registered practices</h2>
 {% for practice in recent_practices %}<a class="platform-summary-row" href="{% url 'staff_practice_detail' practice.pk %}"><div><strong>{{ practice.name }}</strong><small>{{ practice.get_practice_type_display }} · {{ practice.member_count }} internal user{{ practice.member_count|pluralize }}</small></div><span>{{ practice.created_at|date:'M j, Y' }} →</span></a>
 {% empty %}<p>No practices registered yet.</p>{% endfor %}

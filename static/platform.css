@@ -13,7 +13,8 @@
 .platform-filter label, .platform-form label { font-weight: 600; }
 .platform-filter input, .platform-filter select, .platform-form input[type="email"], .platform-issued input { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; background: #fff; min-width: 0; max-width: 100%; }
 .platform-filter input { flex: 1 1 180px; }
-.platform-table-wrap { overflow-x: auto; }
+.platform-table-wrap { min-width: 0; max-width: 100%; overflow-x: auto; }
+.platform-table-wrap:focus-visible { outline: 2px solid var(--brand-700); outline-offset: 3px; }
 .platform-table { border-collapse: collapse; width: 100%; text-align: left; font-size: .9rem; }
 .platform-table th { color: #66748b; font-size: .8rem; font-weight: 600; }
 .platform-table td, .platform-table th { padding: 16px 12px; border-bottom: 1px solid #fff3ea; vertical-align: top; overflow-wrap: anywhere; min-width: 110px; }

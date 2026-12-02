@@ -21,6 +21,11 @@ def main():
         assert rehearsal['networks']['default']['internal'] is True
         for service in ('web','migrate'):
             isolated = rehearsal['services'][service]['environment']
+            assert isolated['PRACTICE_AI_ENABLED'] == 'false'
+            assert isolated['PRACTICE_AI_GENERAL_AVAILABLE'] == 'false'
+            assert isolated['PRACTICE_AI_BILLING_ENABLED'] == 'false'
+            assert not isolated['PRACTICE_AI_PRACTICE_IDS']
+            assert not isolated['STRIPE_AI_MONTHLY_PRICE_ID']
             assert isolated['MIGRATION_REHEARSAL'] == 'true'
             assert isolated['TELEHEALTH_ENABLED'] == 'false'
             assert isolated['TELEHEALTH_GENERAL_AVAILABLE'] == 'false'

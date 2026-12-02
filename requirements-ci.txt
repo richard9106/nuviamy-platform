@@ -1,0 +1,2 @@
+# Preserve worker tracebacks when Django runs tests in parallel. CI only.
+tblib==3.2.2

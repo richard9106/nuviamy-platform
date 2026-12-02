@@ -1,0 +1,54 @@
+/* Keep the full-width background while sharing the tour's 1180px content edge. */
+.features-page .features-workflow { display: block; padding: 48px 0; }
+.features-page .features-workflow > .features-workflow-inner { width: min(1180px, calc(100% - 32px)); max-width: none; margin: 0 auto; display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 48px; align-items: center; }
+.features-workflow-inner h2 { max-width: 520px; }
+.features-workflow-inner .workflow-river { margin: 0; }
+.features-workflow-inner .workflow-river::before { background: radial-gradient(circle at 20% 30%, var(--brand-sage-soft), transparent 40%), radial-gradient(circle at 80% 65%, var(--brand-pink), transparent 45%); }
+.features-workflow-inner .workflow-river span { padding-inline: 8px; font-size: 13px; }
+.features-page .feature-carousel-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+.features-page .feature-carousel-heading h2 { margin-bottom: 0; }
+.feature-carousel-heading > div:first-child { max-width: 780px; }
+.feature-carousel-controls { display: flex; gap: 10px; flex-shrink: 0; }
+.feature-carousel-controls button { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--border); border-radius: 50%; background: #fff; color: var(--brand-700); cursor: pointer; }
+.feature-carousel-controls button:hover:not(:disabled) { background: var(--brand-sage-soft); border-color: var(--brand-600); }
+.feature-carousel-controls button:disabled { opacity: .4; cursor: default; }
+.feature-carousel-controls svg { width: 20px; height: 20px; }
+.feature-carousel-controls button:focus-visible, .feature-carousel-track:focus-visible { outline: 2px solid var(--brand-700); outline-offset: 4px; }
+.features-page [data-feature-controls][hidden], .features-page [data-feature-status][hidden] { display: none; }
+.features-page .feature-carousel-track { list-style: none; padding: 0; }
+.features-page .feature-carousel-track article { display: flex; flex-direction: column; min-width: 0; }
+.features-page .feature-carousel-track article:hover { transform: none; }
+.feature-symbol { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: var(--brand-sage-soft); color: var(--brand-700); margin-bottom: 22px; }
+.feature-symbol svg { width: 27px; height: 27px; }
+.feature-carousel-track article:nth-child(even) .feature-symbol { background: var(--brand-pink); }
+.features-page .feature-carousel-track h3 { font-size: 21px; line-height: 1.3; }
+.features-page .feature-carousel-track p { font-size: 15px; margin: 0; }
+.features-page .feature-carousel.is-ready .feature-carousel-track { position: relative; display: flex; align-items: stretch; gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; scrollbar-width: thin; scrollbar-color: var(--brand-sage) transparent; padding: 3px 2px 18px; }
+.features-page .feature-carousel.is-ready .feature-carousel-track article { flex: 0 0 calc((100% - 36px) / 3); box-sizing: border-box; scroll-snap-align: start; padding: 26px; }
+.feature-carousel-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; color: var(--slate-600); font-size: 13px; }
+.feature-carousel-footer p { margin: 0; }
+.feature-carousel-footer [data-feature-status] { font-weight: 800; color: var(--brand-700); }
+.therapy-photo-heading { max-width: 760px; }
+.therapy-photo-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 28px; }
+.therapy-photo-grid figure { margin: 0; min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 24px; overflow: hidden; }
+.therapy-photo-grid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; height: auto; }
+.therapy-photo-grid figcaption { padding: 24px; }
+.therapy-photo-grid h3 { margin: 0 0 10px; font-size: 22px; color: var(--slate-900); }
+.therapy-photo-grid p { margin: 0; line-height: 1.65; color: var(--slate-600); }
+.therapy-photo-note { font-size: 12px; color: var(--slate-600); margin-top: 14px; }
+.therapy-photo-note a { text-decoration: underline; }
+@media (max-width: 980px) {
+  .features-page .features-workflow > .features-workflow-inner { grid-template-columns: minmax(0,1fr); gap: 30px; }
+  .features-page .feature-carousel.is-ready .feature-carousel-track article { flex-basis: calc((100% - 18px) / 2); }
+}
+@media (max-width: 640px) {
+  .features-page .feature-carousel-heading { display: block; }
+  .feature-carousel-controls { margin-top: 22px; }
+  .features-page .feature-carousel.is-ready .feature-carousel-track article { flex-basis: calc(100% - 24px); padding: 24px; }
+  .features-page .features-workflow { padding: 32px 0; }
+  .features-workflow-inner .workflow-river { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; min-height: auto; }
+  .features-workflow-inner .workflow-river span:nth-child(n) { transform: none; min-height: 48px; }
+  .therapy-photo-grid { grid-template-columns: minmax(0,1fr); }
+  .therapy-photo-grid figcaption { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .feature-carousel-track { scroll-behavior: auto; } }

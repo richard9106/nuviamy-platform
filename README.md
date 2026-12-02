@@ -15,7 +15,7 @@ Last documentation review: **October 27, 2026**. The application is commercially
 - New practices receive **30 days without a card**. Paid billing starts only after an explicit checkout confirmation.
 - Email two-step sign-in is implemented and recorded as enabled in the October 20 operational evidence. It is independent of optional authenticator TOTP MFA (`DJANGO_MFA_REQUIRED=false` in the documented baseline). See [Email two-step sign-in](#email-two-step-sign-in).
 - Authenticated sessions expire after **one hour of inactivity** and have an **eight-hour absolute limit**.
-- Release CI runs the full PostgreSQL test suite, JavaScript interaction checks, migration/deployment checks and database role/backup-restore checks. Production verification confirmed the initial consultation defaults, migrations and enabled clinical immutability guards.
+- Release CI runs the full PostgreSQL test suite with two isolated workers, JavaScript interaction checks, migration/deployment checks and database role/backup-restore checks. Image validation and operational exercises run in parallel; the required `test` gate waits for both jobs. See [CI timing and release checks](docs/operations/continuous-integration.md). Production verification confirmed the initial consultation defaults, migrations and enabled clinical immutability guards.
 
 The AWS BAA is activated according to the operator; its four-page AWS Business Associate Addendum has also been reviewed locally. Account-specific acceptance is electronic through AWS Artifact; the PDF itself does not contain an account ID or acceptance timestamp. Keep the confidential agreement and acceptance evidence outside Git. This AWS agreement is distinct from the prepared customer BAA/DPA documents.
 

@@ -34,6 +34,22 @@ class MetadataParser(HTMLParser):
 
 
 class MarketingSEOTests(SimpleTestCase):
+    def test_features_carousel_preserves_content_and_credits_real_photography(self):
+        from django.templatetags.static import static
+        response = self.client.get(reverse('features'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="feature-symbol"', count=10)
+        self.assertContains(response, 'data-feature-controls hidden')
+        self.assertContains(response, 'features-workflow-inner')
+        self.assertContains(response, static('marketing/features.js'))
+        for name in ('individual-session-photo.webp', 'couples-session-photo.webp'):
+            self.assertContains(response, static('marketing/' + name))
+        self.assertContains(response, 'Illustrative stock photography, not NuviaMy clients.')
+        self.assertContains(response, 'SHVETS production')
+        self.assertContains(response, 'Antoni Shkraba')
+        self.assertContains(response, 'Bring your administrative assistant')
+        self.assertContains(response, 'Google workspace')
+
     def test_public_pages_have_consistent_metadata_and_one_heading(self):
         for name in ('home', 'features', 'pricing', 'therapy_practice_management',
                      'therapy_scheduling_software', 'clinical_notes_software',

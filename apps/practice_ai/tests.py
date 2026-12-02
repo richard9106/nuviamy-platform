@@ -577,6 +577,59 @@ class AssistantTests(TestCase):
             )
         base.assert_not_called()
 
+    @override_settings(
+        STRIPE_SECRET_KEY="rk_live_fake", STRIPE_AI_MONTHLY_PRICE_ID="price_ai"
+    )
+    def test_restricted_live_stripe_key_accepts_live_addon_events(self):
+        PracticeSubscription.objects.create(
+            practice=self.practice,
+            plan="solo",
+            billing_period="monthly",
+            status="active",
+            stripe_customer_id="cus_base",
+        )
+        addon = AssistantAddon.objects.create(
+            practice=self.practice, stripe_subscription_id="sub_ai"
+        )
+        sub = {
+            "id": "sub_ai",
+            "customer": "cus_base",
+            "status": "active",
+            "current_period_end": int(
+                (timezone.now() + timedelta(days=30)).timestamp()
+            ),
+            "metadata": {
+                "product": billing.PRODUCT,
+                "practice_id": str(self.practice.pk),
+            },
+            "items": {
+                "data": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "id": "price_ai",
+                            "active": True,
+                            "currency": "usd",
+                            "unit_amount": 900,
+                            "recurring": {"interval": "month"},
+                        },
+                    }
+                ]
+            },
+        }
+        event = {
+            "type": "customer.subscription.updated",
+            "livemode": True,
+            "data": {"object": sub},
+        }
+        with patch(
+            "apps.practice_ai.billing.stripe.Subscription.retrieve", return_value=sub
+        ) as retrieve:
+            self.assertTrue(billing.handle_event(event))
+        retrieve.assert_called_once_with("sub_ai")
+        addon.refresh_from_db()
+        self.assertEqual(addon.status, "active")
+
     def test_cancel_remains_available_when_feature_is_disabled_or_workspace_expired(
         self,
     ):

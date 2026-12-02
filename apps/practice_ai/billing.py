@@ -180,7 +180,7 @@ def handle_event(event):
     # Never let AI add-on events fall through to the base subscription synchronizer.
     if not settings.STRIPE_SECRET_KEY or bool(
         event.get("livemode")
-    ) != settings.STRIPE_SECRET_KEY.startswith("sk_live_"):
+    ) != settings.STRIPE_SECRET_KEY.startswith(("sk_live_", "rk_live_")):
         return True
     stripe.api_key = settings.STRIPE_SECRET_KEY
     if kind.startswith("checkout.session."):

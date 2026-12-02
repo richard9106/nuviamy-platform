@@ -391,6 +391,46 @@ class AssistantTests(TestCase):
         self.assertNotIn("PRIVATE", json.dumps(wire))
         self.assertEqual(wire["modelId"], "amazon.nova-micro-v1:0")
 
+    def test_provider_collapses_identical_calls_into_one_proposal(self):
+        self.spy.stop()
+        fake = Mock()
+        fake.converse.return_value = {
+            "output": {
+                "message": {
+                    "content": [
+                        {"toolUse": {"name": "task", "input": {}}} for _ in range(3)
+                    ]
+                }
+            },
+            "usage": {"inputTokens": 200, "outputTokens": 60},
+        }
+        with patch("apps.practice_ai.provider.boto3.client", return_value=fake):
+            self.assertEqual(provider.prepare("task"), ({}, 200, 60))
+        fake.converse.assert_called_once()
+
+    def test_provider_rejects_conflicting_or_different_tool_calls(self):
+        self.spy.stop()
+        for calls in (
+            [
+                {"name": "form", "input": {"questions": self.questions}},
+                {"name": "form", "input": {"questions": ["Different question?"] * 3}},
+            ],
+            [{"name": "task", "input": {}}, {"name": "invoice", "input": {}}],
+            [
+                {"name": "task", "input": {}},
+                {"name": "task", "input": {"title": "Injected"}},
+            ],
+        ):
+            fake = Mock()
+            fake.converse.return_value = {
+                "output": {
+                    "message": {"content": [{"toolUse": call} for call in calls]}
+                }
+            }
+            with patch("apps.practice_ai.provider.boto3.client", return_value=fake):
+                with self.assertRaises(ValidationError):
+                    provider.prepare(calls[0]["name"])
+
     def test_provider_rejects_escalation_and_html(self):
         for payload in (
             {"client_id": 123},

@@ -3,7 +3,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from apps.accounts.models import UserProfile
 from apps.clients.models import Client
-from apps.practices.models import Practice
+from apps.practices.models import Practice, TherapistProfile
 
 
 @override_settings(MFA_REQUIRED=False, MFA_PRIVILEGED_REQUIRED=False, EMAIL_TWO_STEP_REQUIRED=False)
@@ -12,15 +12,16 @@ class GettingStartedTests(TestCase):
         self.user = get_user_model().objects.create_user('setup-owner', email='setup@example.test')
         self.practice = Practice.objects.create(name='Setup practice')
         UserProfile.objects.create(user=self.user, practice=self.practice, role='owner')
+        self.therapist = TherapistProfile.objects.create(user=self.user, practice=self.practice, license_number='SETUP001', license_state='CA')
         self.client.force_login(self.user)
 
     def test_progress_only_uses_this_practice_and_updates_automatically(self):
         other = Practice.objects.create(name='Foreign')
         Client.objects.create(practice=other, first_name='Foreign', last_name='Client')
         r = self.client.get(reverse('getting_started'))
-        self.assertEqual(len(r.context['steps']), 5)
+        self.assertEqual(len(r.context['steps']), 6)
         self.assertEqual(r.context['completed'], 0)
-        Client.objects.create(practice=self.practice, first_name='Alex', last_name='Example')
+        Client.objects.create(practice=self.practice, first_name='Alex', last_name='Example', primary_therapist=self.therapist)
         r = self.client.get(reverse('getting_started'))
         self.assertEqual(r.context['completed'], 1)
         self.assertContains(r, 'Import contacts')

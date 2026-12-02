@@ -870,6 +870,9 @@ class IntakeTemplateCreateView(PracticePermissionMixin, PracticeContextMixin, Vi
         template = form.save()
         log_audit_event(request, AuditLog.Action.CREATE, 'portal.IntakePacketTemplate', template.pk, practice=practice, metadata={'name': template.name})
         messages.success(request, 'Form template created.')
+        from apps.dashboard.first_session import in_guide
+        if in_guide(request):
+            return redirect('getting_started')
         return redirect('intake:list')
 
 

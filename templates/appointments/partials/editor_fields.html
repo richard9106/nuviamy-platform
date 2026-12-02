@@ -2,7 +2,7 @@
   <section class="appointment-tab-panel" {% if not progressive %}data-editor-panel="appointment"{% endif %}>
   <div class="field">
     <label for="{{ editor_id }}-client">Client</label>
-    <input type="search" id="{{ editor_id }}-search" data-client-search {% if appointment_clients|length == 1 %}hidden{% endif %} placeholder="Find a client…" aria-label="Filter client choices" autocomplete="off">
+    <div class="client-combobox" data-client-combobox hidden><input type="text" id="{{ editor_id }}-search" data-client-search placeholder="Find a client…" role="combobox" aria-label="Client" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ editor_id }}-client-options" autocomplete="off"><div id="{{ editor_id }}-client-options" class="client-combobox-options" role="listbox" aria-label="Clients" hidden></div></div>
     <select id="{{ editor_id }}-client" name="client" required>
       {% if not appointment %}<option value="">Select a client</option>{% endif %}
       {% for client in appointment_clients %}<option value="{{ client.pk }}" {% if client.pk == appointment.client_id or not appointment and client.pk == preselected_client.pk %}selected{% endif %}>{{ client }}</option>{% endfor %}

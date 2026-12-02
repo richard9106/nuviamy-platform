@@ -75,6 +75,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'apps.practices.timezones.PracticeTimezoneMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'apps.audit.middleware.AccessAuditMiddleware',
     'apps.accounts.security_middleware.SecuritySessionMiddleware',

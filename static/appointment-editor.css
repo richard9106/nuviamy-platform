@@ -136,3 +136,15 @@ body:has(.appointment-drawer[open]) { overflow: hidden; }
 .recurrence-preview ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.8; }
 .recurrence-preview ol:empty { display: none; }
 @media(max-width:720px){.recurrence-weekdays label > span { padding: 13px 9px; }}
+
+/* One searchable client control; the underlying select remains the no-JS fallback. */
+.client-combobox { position: relative; }
+.client-combobox-options { position: absolute; z-index: 8; top: 100%; left: 0; right: 0; max-height: 220px; overflow-y: auto; background: white; border: 1px solid var(--slate-200); border-radius: 8px; box-shadow: 0 8px 24px #172c2420; }
+.client-combobox-options [role="option"] { padding: 12px; cursor: pointer; color: var(--slate-800); overflow-wrap: anywhere; }
+.client-combobox-options [role="option"]:hover, .client-combobox-options [aria-selected="true"] { background: var(--brand-50); color: var(--brand-700); }
+.availability-review-drawer.modal-dialog { width: min(680px, 100%); }
+.availability-review-body { padding: 20px; overflow-y: auto; min-height: 0; }
+.availability-review-body .table-wrap { overflow-x: auto; }
+.calendar-workspace .availability-review-drawer.modal-dialog { inset: 0 0 0 auto; margin: 0; width: min(680px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+.availability-review-drawer .modal-card { height: 100%; max-height: 100%; }
+.availability-review-drawer .modal-head { flex-shrink: 0; }

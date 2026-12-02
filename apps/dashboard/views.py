@@ -267,6 +267,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         })
         context.update(billing_summary)
         context['dashboard_onboarding_steps'] = self.get_onboarding_steps(practice)
+        from .first_session import journey_context
+        context['first_session'] = journey_context(self.request)
         context.update(self.get_dashboard_charts(practice, today, performance_months))
         return context
 

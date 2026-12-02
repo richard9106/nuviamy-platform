@@ -120,6 +120,9 @@ class ClientFormsShareView(ClientChartActionView):
             digest = hashlib.sha256(token.encode()).hexdigest()
             if ClientFormDelivery.objects.filter(token_digest=digest, practice=self.practice, client=self.client_record).exists():
                 messages.info(request, 'This request has already been processed; no duplicate forms or emails were sent.')
+                from apps.dashboard.first_session import in_guide
+                if in_guide(request):
+                    return redirect('getting_started')
                 return redirect(reverse('clients:detail', args=[pk]) + '?tab=forms')
             form = ClientFormsShareForm(data, practice=self.practice, client=self.client_record)
             if not form.is_valid():
@@ -176,4 +179,8 @@ class ClientFormsShareView(ClientChartActionView):
                         client=self.client_record).update(delivery_status='sent' if sent else 'failed')
                 transaction.on_commit(deliver, robust=True)
         messages.success(request, 'Forms assigned. Existing incomplete copies were kept. Check email delivery below.')
+        from apps.dashboard.first_session import in_guide, metric
+        if in_guide(request):
+            metric('done_forms')
+            return redirect('getting_started')
         return redirect(reverse('clients:detail', args=[pk]) + '?tab=forms')

@@ -67,18 +67,63 @@
     const choices = [...client.options];
     const revealDetails = () => form.querySelectorAll('[data-appointment-details]').forEach(el => { el.hidden = !client.value; });
     client.addEventListener('change', revealDetails);
+    const picker = search.closest('[data-client-combobox]');
+    const list = picker.querySelector('[role="listbox"]');
+    const status = form.querySelector('[data-client-search-status]');
+    let matches = [], active = -1;
+    const closeChoices = () => { list.hidden = true; search.setAttribute('aria-expanded', 'false'); search.removeAttribute('aria-activedescendant'); active = -1; };
+    const syncClient = () => {
+      search.value = client.value ? client.selectedOptions[0]?.textContent || '' : '';
+      search.setCustomValidity(client.value ? '' : 'Select a client from the list.');
+      closeChoices(); revealDetails();
+    };
+    const chooseClient = option => {
+      client.value = option.value;
+      client.dispatchEvent(new Event('change', { bubbles: true }));
+      syncClient(); search.focus();
+      status.hidden = true;
+    };
+    const highlight = index => {
+      active = index;
+      [...list.children].forEach((item, i) => item.setAttribute('aria-selected', String(i === active)));
+      if (active >= 0) { search.setAttribute('aria-activedescendant', list.children[active].id); list.children[active].scrollIntoView({block:'nearest'}); }
+    };
     const filterClients = () => {
       const query = search.value.trim().toLocaleLowerCase();
-      const selected = client.value;
-      const matches = choices.filter(option => !option.value || option.textContent.toLocaleLowerCase().includes(query));
-      client.replaceChildren(...choices.filter(option => matches.includes(option) || option.value === selected));
-      client.value = selected;
-      const status = form.querySelector('[data-client-search-status]');
-      status.hidden = !query;
-      const count = matches.filter(option => option.value).length;
-      status.textContent = count ? `${count} matching client${count === 1 ? '' : 's'}.` : 'No matching clients. Your current selection is unchanged.';
+      matches = choices.filter(option => option.value && option.textContent.toLocaleLowerCase().includes(query));
+      list.replaceChildren(); active = -1; search.removeAttribute('aria-activedescendant');
+      matches.forEach((option, index) => {
+        const item = document.createElement('div'); item.id = `${list.id}-${index}`;
+        item.setAttribute('role', 'option'); item.setAttribute('aria-selected', 'false');
+        item.textContent = option.textContent;
+        item.addEventListener('pointerdown', event => { event.preventDefault(); chooseClient(option); });
+        list.append(item);
+      });
+      list.hidden = !matches.length;
+      search.setAttribute('aria-expanded', String(Boolean(matches.length)));
+      status.hidden = Boolean(matches.length);
+      status.textContent = 'No matching clients.';
     };
-    search.addEventListener('input', filterClients);
+    client.hidden = true; client.required = false;
+    picker.hidden = false; search.required = true;
+    form.querySelector(`label[for="${client.id}"]`).htmlFor = search.id;
+    search.addEventListener('input', () => {
+      client.value = ''; client.dispatchEvent(new Event('change', {bubbles:true}));
+      search.setCustomValidity('Select a client from the list.'); filterClients();
+    });
+    search.addEventListener('focus', filterClients);
+    search.addEventListener('blur', () => { closeChoices(); status.hidden = true; });
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !list.hidden) { event.preventDefault(); event.stopPropagation(); closeChoices(); }
+      else if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault(); if (list.hidden) filterClients();
+        if (matches.length) highlight((active + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length);
+      } else if (event.key === 'Enter' && !list.hidden) {
+        event.preventDefault(); if (active >= 0) chooseClient(matches[active]);
+      }
+    });
+    dialog.addEventListener('appointment:restored', syncClient);
+    syncClient();
     new MutationObserver(() => {
       if (!dialog.open) return;
       requestAnimationFrame(() => {
@@ -98,7 +143,7 @@
           }
         });
         selectTab(trigger?.dataset.editorOpen || 'appointment');
-        revealDetails(); updateDuration();
+        syncClient(); updateDuration();
         snapshots.set(dialog, { fingerprint: fingerprint(dialog), client, options: [...client.options], values: [...dialog.querySelectorAll('input, select, textarea')].filter(el => el.name).map(el => [el, el.value, el.checked]) });
         if (window.innerWidth > 720) {
           const left = Math.max(16, Math.min((trigger?.getBoundingClientRect().left || window.innerWidth / 2) + 12, window.innerWidth - 496));
@@ -109,7 +154,7 @@
     dialog.addEventListener('cancel', event => { if (!mayDiscard(dialog)) event.preventDefault(); });
     dialog.addEventListener('close', () => {
       client.replaceChildren(...choices); restore(dialog); snapshots.delete(dialog);
-      search.value = ''; filterClients(); revealDetails(); selectTab('appointment');
+      syncClient(); status.hidden = true; selectTab('appointment');
       dialog.querySelectorAll('details').forEach(details => { details.open = false; });
       updateDuration();
     });

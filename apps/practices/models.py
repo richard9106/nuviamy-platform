@@ -3,6 +3,7 @@ from django.db import models
 from django.utils.text import slugify
 
 from .fields import EncryptedTextField
+from .timezones import validate_time_zone
 
 
 class Practice(models.Model):
@@ -13,6 +14,7 @@ class Practice(models.Model):
     practice_type = models.CharField(max_length=60, 
                                      default=PracticeType.SOLO,
                                      choices=PracticeType.choices)
+    time_zone = models.CharField(max_length=64, default='UTC', validators=[validate_time_zone])
     phone = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)
     address_line1 = models.CharField(max_length=140, blank=True)

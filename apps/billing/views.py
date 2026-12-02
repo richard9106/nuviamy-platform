@@ -1,3 +1,4 @@
+from apps.dashboard.first_session import FirstSessionCaptureMixin
 from datetime import datetime, timedelta, timezone as dt_timezone
 
 import stripe
@@ -222,7 +223,7 @@ class PaymentCreateView(LoginRequiredMixin, PracticePermissionMixin, PracticeCon
         return response
 
 
-class InvoiceCreateView(LoginRequiredMixin, PracticePermissionMixin, SessionWorkflowMixin, PracticeContextMixin, CreateView):
+class InvoiceCreateView(FirstSessionCaptureMixin, LoginRequiredMixin, PracticePermissionMixin, SessionWorkflowMixin, PracticeContextMixin, CreateView):
     permission_resource = 'billing'
     permission_action = 'create'
     model = Invoice

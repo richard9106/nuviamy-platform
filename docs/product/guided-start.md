@@ -10,7 +10,20 @@ The homepage highlights the existing $39 per active internal user/month plan, gu
 
 ## Guided first session
 
-`/getting-started/` is available from the dashboard. It shows only actions the user's role allows: availability, first client, intake assignment, appointment, first session note. Completion derives from existing tenant-scoped records rather than manual checkboxes. Appointment/note queries also use clinician scope. Completed actions link to the corresponding lists. Practice agreements remain a prerequisite for real records; the checklist is not a compliance certification.
+`/getting-started/` provides a permission-aware journey with two phases:
+
+1. Prepare: confirm practice details/time zone/availability → select or create a client and assign their clinician → assign forms through the existing review-and-send flow → schedule a session.
+2. Follow up: after the selected session ends (or is marked completed), save its note → create a draft invoice.
+
+Progress follows the **same client and appointment**, using tenant-scoped and clinician-scoped records. Each user has a persisted journey per practice, can select an existing client/session, pause/resume the dashboard card, and skip/restore optional forms or billing. Changing clients resets the selected session and optional skips. Lost access never substitutes another chart. Disabled or unavailable steps do not grant new permissions. Assistants retain their existing route boundary.
+
+The main Continue link opens supported editors in the shared side panel; saved records return to the guide. Forms retain their existing explicit review/send confirmation. The guide itself never sends invitations, signs notes, publishes invoices or charges clients. Guided invoices are forced to draft. Assigned forms and active portal access are shown separately; pending client responses remain visible. Agreements and subscription controls still apply. The guide is not a compliance certification.
+
+Practice setup adds a validated IANA time zone (default UTC) and requires active weekly hours or a future available override before confirmation. Request middleware uses the practice time zone for authenticated workspace rendering and form input, preserving stored appointment instants. Review availability after a zone change. Background workers/provider configuration are not automatically changed by this preference.
+
+`/getting-started/demo/` is a static fictional example: opening it creates no client, appointment or message. Selected journey references are private workflow preferences. Aggregate daily counters contain only day, a fixed event name and count; the platform overview shows action counts, **not unique users or conversion rates**. The privacy notice describes both uses. Normal authenticated audit records remain separate.
+
+Schema migrations: `practices.0015_practice_time_zone` and `dashboard.0006_journeymetric_firstsessionjourney`. Release through the standard CI/AWS migration workflow only.
 
 ## Contact CSV
 
@@ -31,4 +44,4 @@ Client directory → **Import contacts**, `/clients/import/`.
 
 ## Validation
 
-Relevant suites: `apps.clients.test_imports`, `apps.dashboard.test_getting_started`, existing client/dashboard/support suites. Validate responsive layouts and the existing production migration/check jobs before release. No schema migration is introduced.
+Relevant suites: `apps.clients.test_imports`, `apps.dashboard.test_getting_started`, `apps.dashboard.test_first_session`, existing appointment/clinical/billing/account suites. Desktop/mobile snapshots use an isolated in-memory database with fictional fixtures. Validate the existing production migration/check jobs before release.

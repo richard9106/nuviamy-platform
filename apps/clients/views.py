@@ -1,3 +1,4 @@
+from apps.dashboard.first_session import FirstSessionCaptureMixin
 from apps.appointments.access import scope_sessions
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
@@ -170,7 +171,7 @@ class ClientDetailView(LoginRequiredMixin, PracticePermissionMixin, PracticeCont
         return context
 
 
-class ClientCreateView(LoginRequiredMixin, PracticePermissionMixin, PracticeContextMixin, CreateView):
+class ClientCreateView(FirstSessionCaptureMixin, LoginRequiredMixin, PracticePermissionMixin, PracticeContextMixin, CreateView):
     permission_resource = 'clients'
     permission_action = 'create'
     model = Client
@@ -196,7 +197,7 @@ class ClientCreateView(LoginRequiredMixin, PracticePermissionMixin, PracticeCont
         return context
 
 
-class ClientUpdateView(LoginRequiredMixin, PracticePermissionMixin, PracticeContextMixin, UpdateView):
+class ClientUpdateView(FirstSessionCaptureMixin, LoginRequiredMixin, PracticePermissionMixin, PracticeContextMixin, UpdateView):
     permission_resource = 'clients'
     permission_action = 'edit'
     model = Client

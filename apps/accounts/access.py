@@ -107,6 +107,7 @@ def permission_context(request):
         needs_agreements = not acceptances.filter(version=AGREEMENT_VERSION).exists()
         has_previous_agreements = needs_agreements and acceptances.exists()
     context = {
+        'first_session_editor': request.GET.get('_first_session') == '1' or (request.method == 'POST' and request.POST.get('_first_session') == '1'),
         'needs_standard_agreements': needs_agreements,
         'workspace_permissions': {
             resource: {

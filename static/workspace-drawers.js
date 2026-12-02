@@ -157,6 +157,8 @@
     if (native) { upgrade(); return; }
     const url = safeURL(link.href);
     const editorPaths = [
+      /^\/getting-started\/practice\/$/,
+      /^\/clients\/\d+\/share-forms\/$/,
       /^\/accounts\/assistant\/(?:contacts\/(?:new|\d+)|appointments\/(?:new|\d+)|payments\/new)\/$/,
       /^\/clients\/(?:new|\d+\/edit)\/$/,
       /^\/appointments\/(?:new|\d+\/edit|events\/(?:new|\d+\/edit)|availability(?:\/\d+\/edit)?)\/$/,

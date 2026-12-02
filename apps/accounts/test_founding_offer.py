@@ -150,7 +150,7 @@ class FoundingOfferTests(TestCase):
         response=self.client.get(reverse('signup'),{'offer':data['code']})
         self.assertContains(response,'6 months free · one internal user')
         response=self.client.get(reverse('signup'),{'offer':'invalid'})
-        self.assertContains(response,'30 days free')
+        self.assertContains(response,'30-day free trial')
         self.assertNotContains(response,'6 months free · one internal user')
 
 

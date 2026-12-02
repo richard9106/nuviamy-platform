@@ -32,6 +32,7 @@ HELP = (
     "or prepare sessions, tasks, form templates, draft invoices and available hours. "
     "Try: ‘When is Keila’s next appointment?’ or ‘Create a task to review my forms’. "
     "I’ll ask for missing details and show a proposal before saving. "
+    "You can also ask how to use NuviaMy, or about privacy and practice agreements. "
     "I don’t read clinical notes, send messages, take payments or make clinical decisions."
 )
 
@@ -200,6 +201,11 @@ def respond(request, message, token="", choice="", request_id=""):
     }:
         return {"text": "Ready for a new request. " + HELP, "state": ""}
     state = unpack(request, practice, token) if token else None
+    from .product_help import help_reply
+
+    guidance = help_reply(normalized(message), request.user, practice, choice)
+    if guidance is not None:
+        return {**guidance, "state": token if state else ""}
     if not state:
         intent = detect(message)
         if not intent:

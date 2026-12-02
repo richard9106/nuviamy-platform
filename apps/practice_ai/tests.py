@@ -84,6 +84,80 @@ class AssistantTests(TestCase):
             reverse("practice_ai:chat_message"), {"message": message, **data}
         )
 
+    def test_product_help_how_to_questions_never_generate_or_create_records(self):
+        for message, topic in (
+            ("How do I create a client?", "clients"),
+            ("¿Cómo puedo crear formularios para mis clientes?", "forms"),
+            ("Can I create a form?", "forms"),
+            ("How do I assign a form?", "sharing"),
+            ("How do I create an appointment for a client?", "appointments"),
+            ("How do I create an invoice for a client?", "billing"),
+        ):
+            result = self.chat(message).json()
+            self.assertEqual(result["help_topic"], topic)
+            self.assertNotIn("plan", result)
+            self.assertTrue(result["rows"])
+        self.prepare.assert_not_called()
+        self.assertFalse(ActionPlan.objects.exists())
+        self.assertFalse(MonthlyUsage.objects.exists())
+
+    def test_product_help_links_resolve_and_privacy_uses_official_notice(self):
+        from .product_help import LINKS
+
+        for route, *_ in LINKS.values():
+            self.assertTrue(reverse(route).startswith("/"))
+        result = self.chat("¿Dónde está la política de privacidad?").json()
+        self.assertEqual(result["help_topic"], "privacy")
+        self.assertIn(reverse("privacy_policy"), [row["url"] for row in result["rows"]])
+        self.assertIn("no sustituye", result["text"])
+        self.prepare.assert_not_called()
+
+    def test_contract_help_does_not_assert_acceptance_or_offer_owner_links_to_admin(
+        self,
+    ):
+        result = self.chat("How do I accept the BAA and DPA agreements?").json()
+        self.assertIn(reverse("clinical_contracts"), [r["url"] for r in result["rows"]])
+        self.assertIn("does not check your acceptance status", result["text"])
+        self.profile.role = "admin"
+        self.profile.save(update_fields=["role"])
+        result = self.chat("Explain our contracts").json()
+        self.assertNotIn(
+            reverse("clinical_contracts"), [r["url"] for r in result["rows"]]
+        )
+        self.prepare.assert_not_called()
+
+    def test_product_help_preserves_pending_request_and_queries_no_client_records(self):
+        state = self.chat("Schedule a session for PRIVATE PATIENT").json()["state"]
+        with CaptureQueriesContext(connection) as queries:
+            result = self.chat("How do I create a form?", state=state).json()
+        self.assertEqual(result["state"], state)
+        self.assertFalse(any('"clients_client"' in q["sql"] for q in queries))
+        self.prepare.assert_not_called()
+        result = self.chat("tomorrow at 14:30", state=result["state"]).json()
+        self.assertIn("plan", result)
+
+    def test_product_help_overview_choices_and_readonly_links(self):
+        overview = self.chat("App help").json()
+        self.assertEqual(len(overview["choices"]), 8)
+        result = self.chat("Create a form template", choice="help:forms").json()
+        self.assertEqual(result["help_topic"], "forms")
+        self.practice.subscription_required = True
+        self.practice.free_trial_ends_at = timezone.now() - timedelta(days=1)
+        self.practice.save()
+        result = self.chat("How do I create a client?").json()
+        self.assertNotIn(reverse("clients:create"), [r["url"] for r in result["rows"]])
+        self.assertIn(reverse("clients:list"), [r["url"] for r in result["rows"]])
+        self.prepare.assert_not_called()
+
+    def test_product_help_does_not_intercept_live_data_questions_or_commands(self):
+        result = self.chat("How many forms are pending for PRIVATE PATIENT?").json()
+        self.assertIn("rows", result)
+        self.assertNotIn("help_topic", result)
+        self.assertNotIn(
+            "help_topic", self.chat("Create a task to review client forms").json()
+        )
+        self.prepare.assert_called_once_with("task", "welcome")
+
     def test_chat_page_and_floating_robot_are_available_only_to_pilot_users(self):
         response = self.client.get(self.url)
         self.assertContains(response, "Message NuviaMy Assistant")

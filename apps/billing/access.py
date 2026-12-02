@@ -46,7 +46,7 @@ class SubscriptionAccessMiddleware(MiddlewareMixin):
         'email_security_challenge', 'login', 'logout', 'force_password_change', 'profile_settings', 'notification_preferences', 'appearance_preferences', 'redeem_founding_offer', 'practice_data_export',
         'billing:subscription_access', 'billing:subscribe', 'billing:subscribe_success',
         'billing:subscribe_cancel', 'billing:customer_portal', 'billing:change_plan',
-        'billing:plan_preview', 'billing:stripe_webhook', 'signup', 'practice_ai:addon', 'practice_ai:consult',
+        'billing:plan_preview', 'billing:stripe_webhook', 'signup', 'practice_ai:addon', 'practice_ai:consult', 'practice_ai:chat_message',
     }
     # These GET endpoints can initiate external connections, rather than just read records.
     mutating_gets = {'practice_settings:google_connect', 'practice_settings:google_callback',

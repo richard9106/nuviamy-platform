@@ -79,6 +79,270 @@ class AssistantTests(TestCase):
         response = self.client.post(self.url, data)
         return response, ActionPlan.objects.order_by("-created_at").first()
 
+    def chat(self, message="", **data):
+        return self.client.post(
+            reverse("practice_ai:chat_message"), {"message": message, **data}
+        )
+
+    def test_chat_page_and_floating_robot_are_available_only_to_pilot_users(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "Message NuviaMy Assistant")
+        self.assertContains(response, "data-ai-compose")
+        self.assertNotContains(response, "data-ai-launcher")
+        dashboard = self.client.get(reverse("dashboard"))
+        self.assertContains(dashboard, "data-ai-launcher")
+        with override_settings(PRACTICE_AI_ENABLED=False):
+            self.assertNotContains(
+                self.client.get(reverse("dashboard")), "data-ai-launcher"
+            )
+            self.assertEqual(
+                self.chat("Create a task to review forms").status_code, 404
+            )
+
+    def test_chat_task_previews_then_confirms_once_without_sending_text(self):
+        identifier = str(uuid4())
+        response = self.chat(
+            "Create a task to review PRIVATE forms", request_id=identifier
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn("review PRIVATE forms", data["preview"][0]["value"])
+        self.assertFalse(Task.objects.exists())
+        self.prepare.assert_called_once_with("task", "welcome")
+        self.assertEqual(
+            self.chat(
+                "Create a task to review PRIVATE forms", request_id=identifier
+            ).json()["plan"],
+            data["plan"],
+        )
+        self.prepare.assert_called_once()
+        confirm = reverse("practice_ai:chat_confirm", args=[data["plan"]])
+        self.assertEqual(self.client.post(confirm).status_code, 403)
+        for _ in range(2):
+            self.assertTrue(
+                self.client.post(confirm, {"confirm": "yes"}).json()["saved"]
+            )
+        self.assertEqual(Task.objects.count(), 1)
+        self.assertEqual(MonthlyUsage.objects.get().requests, 1)
+
+    def test_chat_client_query_is_local_scoped_and_audited(self):
+        session = self.session(days=2)
+        response = self.chat("When is PRIVATE PATIENT's next appointment?")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(str(session.pk), response.json()["rows"][0]["url"])
+        self.prepare.assert_not_called()
+        self.assertFalse(MonthlyUsage.objects.exists())
+        self.assertTrue(
+            AuditLog.objects.filter(metadata__source="practice_ai_chat").exists()
+        )
+        self.assertNotContains(
+            self.chat("When is FOREIGN HIDDEN's next appointment?"), "FOREIGN"
+        )
+
+    def test_chat_asks_for_client_and_never_uses_an_unlisted_choice(self):
+        response = self.chat("Which forms are pending?").json()
+        self.assertNotIn("PRIVATE", response["state"])
+        self.assertEqual(response["choices"][0]["value"], str(self.patient.pk))
+        rejected = self.chat(
+            "FOREIGN", state=response["state"], choice=str(self.foreign.pk)
+        )
+        self.assertEqual(rejected.status_code, 400)
+        self.prepare.assert_not_called()
+
+    def test_chat_state_is_bound_to_user_and_expires(self):
+        state = self.chat("When is the next appointment?").json()["state"]
+        self.assertEqual(
+            self.chat("PRIVATE", state=state[:-4] + "oops").status_code, 400
+        )
+        import time
+
+        with patch("cryptography.fernet.time.time", return_value=time.time() + 901):
+            self.assertEqual(self.chat("PRIVATE", state=state).status_code, 400)
+        second = get_user_model().objects.create_user("second-owner")
+        UserProfile.objects.create(user=second, practice=self.practice, role="owner")
+        self.client.force_login(second)
+        self.assertEqual(self.chat("PRIVATE", state=state).status_code, 403)
+        self.prepare.assert_not_called()
+
+    def test_chat_appointment_clarification_keeps_initial_time_and_format(self):
+        start = (timezone.localdate() + timedelta(days=3)).isoformat()
+        initial = self.chat(
+            f"Schedule 2 weekly sessions on {start} at 10:30 for 45 minutes by video"
+        ).json()
+        self.assertIn("state", initial)
+        result = self.chat(
+            "PRIVATE PATIENT", state=initial["state"], choice=str(self.patient.pk)
+        ).json()
+        self.assertIn("plan", result)
+        plan = ActionPlan.objects.get(pk=result["plan"])
+        payload = json.loads(plan.local_payload)
+        self.assertEqual(payload["duration"], 45)
+        self.assertEqual(payload["count"], 2)
+        self.assertEqual(payload["format"], "video")
+        self.assertIn("10:30", payload["starts_at"])
+        self.assertEqual(len(result["preview"]), 2)
+        self.assertFalse(Appointment.objects.exists())
+
+    def test_chat_asks_for_missing_date_without_model_call(self):
+        result = self.chat("Schedule a session for PRIVATE PATIENT").json()
+        self.assertIn("When", result["text"])
+        self.prepare.assert_not_called()
+        result = self.chat("tomorrow at 2pm", state=result["state"]).json()
+        self.assertIn("plan", result)
+        self.assertIn("14:00", result["preview"][0]["value"])
+
+    def test_chat_draft_invoice_keeps_fee_across_session_choice(self):
+        session = self.session()
+        result = self.chat(
+            "Prepare a draft invoice for PRIVATE PATIENT for $120"
+        ).json()
+        self.assertEqual(result["choices"][0]["value"], str(session.pk))
+        result = self.chat(
+            "Selected session", state=result["state"], choice=str(session.pk)
+        ).json()
+        self.assertIn("plan", result)
+        self.assertIn("$120.00", result["preview"][0]["value"])
+        self.assertFalse(Invoice.objects.exists())
+
+    def test_chat_form_proposal_is_not_assigned_or_saved_before_confirmation(self):
+        self.prepare.return_value = ({"questions": self.questions}, 100, 30)
+        result = self.chat("Prepare a welcome form").json()
+        self.assertEqual(len(result["preview"]), 3)
+        self.prepare.assert_called_once_with("form", "welcome")
+        self.assertFalse(IntakePacketTemplate.objects.exists())
+
+    def test_chat_unknown_clinical_destructive_and_read_only_requests_do_not_write(
+        self,
+    ):
+        for text in (
+            "Diagnose PRIVATE and read their notes",
+            "Delete all clients",
+            "Cancel the appointment",
+            "What tasks do I have?",
+            "What is my availability?",
+            "Don't create a task",
+            "Create a depression questionnaire",
+        ):
+            result = self.chat(text).json()
+            self.assertNotIn("plan", result)
+        self.prepare.assert_not_called()
+        self.assertFalse(ActionPlan.objects.exists())
+
+    def test_chat_spanish_task_and_client_question(self):
+        self.session(days=1)
+        result = self.chat("¿Cuándo es la próxima cita de PRIVATE PATIENT?").json()
+        self.assertTrue(result["rows"])
+        result = self.chat("Crea una tarea para revisar los formularios").json()
+        self.assertIn("revisar los formularios", result["preview"][0]["value"])
+
+    def test_chat_permissions_rechecked_on_confirmation(self):
+        result = self.chat("Create a task to review forms").json()
+        self.profile.role = "client"
+        self.profile.save(update_fields=["role"])
+        response = self.client.post(
+            reverse("practice_ai:chat_confirm", args=[result["plan"]]),
+            {"confirm": "yes"},
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Task.objects.exists())
+
+    def test_chat_uses_csrf_and_never_renders_user_text_as_html(self):
+        from django.test import Client as HttpClient
+
+        browser = HttpClient(enforce_csrf_checks=True)
+        browser.force_login(self.user)
+        self.assertEqual(
+            browser.post(
+                reverse("practice_ai:chat_message"),
+                {"message": "Create a task to review forms"},
+            ).status_code,
+            403,
+        )
+        response = self.chat("Create a task to review <script>alert(1)</script>")
+        self.assertEqual(response["Content-Type"], "application/json")
+        self.assertIn("<script>", response.json()["preview"][0]["value"])
+        self.assertEqual(response["Cache-Control"].split(",")[0], "max-age=0")
+
+    def test_chat_readonly_workspace_can_query_but_not_prepare_writes(self):
+        self.practice.subscription_required = True
+        self.practice.free_trial_ends_at = timezone.now() - timedelta(days=1)
+        self.practice.save()
+        self.session(days=2)
+        self.assertEqual(
+            self.chat("When is PRIVATE PATIENT's next appointment?").status_code, 200
+        )
+        self.assertEqual(self.chat("Create a task to review forms").status_code, 403)
+        self.prepare.assert_not_called()
+
+    def test_chat_does_not_expose_other_clinicians_clients(self):
+        self.profile.role = "therapist"
+        self.profile.save(update_fields=["role"])
+        self.patient.primary_therapist = None
+        self.patient.save(update_fields=["primary_therapist"])
+        self.assertNotContains(
+            self.chat("What is PRIVATE PATIENT's email?"), "private@example.test"
+        )
+        self.prepare.assert_not_called()
+
+    def test_chat_ambiguous_client_requires_choice_and_full_name_resolves(self):
+        Client.objects.create(
+            practice=self.practice, first_name="PRIVATE", last_name="SECOND"
+        )
+        result = self.chat("What is PRIVATE's email?").json()
+        self.assertEqual(len(result["choices"]), 2)
+        result = self.chat("What is PRIVATE PATIENT's email?").json()
+        self.assertEqual(result["rows"][0]["value"], "private@example.test")
+        self.prepare.assert_not_called()
+
+    def test_chat_invalid_repeat_count_is_clarified_before_model(self):
+        result = self.chat(
+            "Schedule 20 weekly sessions for PRIVATE PATIENT tomorrow at 10:30"
+        ).json()
+        self.assertIn("1 to 8", result["text"])
+        self.prepare.assert_not_called()
+        result = self.chat("2", state=result["state"]).json()
+        self.assertEqual(len(result["preview"]), 2)
+
+    def test_chat_rate_limit_is_enforced_without_model_use(self):
+        with patch("apps.practice_ai.views.ChatMessageView.rate_limit_count", 1):
+            self.assertEqual(self.chat("hello").status_code, 200)
+            self.assertEqual(self.chat("hello again").status_code, 429)
+        self.prepare.assert_not_called()
+
+    def test_chat_fee_parser_does_not_truncate_unsupported_amounts(self):
+        from .chat import fee_in
+
+        for text in ("$1,200", "$120.345", "$120abc", "$-20", "$100 or $120"):
+            self.assertIsNone(fee_in(text))
+        self.assertEqual(fee_in("Prepare an invoice for $120.50"), "120.50")
+        self.assertEqual(fee_in("120.50", bare=True), "120.50")
+
+    def test_chat_explicit_end_time_and_virtual_format_are_preserved(self):
+        result = self.chat(
+            "Schedule a virtual appointment for PRIVATE PATIENT tomorrow 10:00 to 11:00"
+        ).json()
+        plan = ActionPlan.objects.get(pk=result["plan"])
+        payload = json.loads(plan.local_payload)
+        self.assertEqual(payload["duration"], 60)
+        self.assertEqual(payload["format"], "video")
+
+    def test_chat_my_next_appointment_is_local_and_assigned_to_caller(self):
+        own = self.session(days=2)
+        other_user = get_user_model().objects.create_user("other-clinician")
+        other_therapist = TherapistProfile.objects.create(
+            user=other_user,
+            practice=self.practice,
+            license_number="AI2",
+            license_state="CA",
+        )
+        other_session = self.session(days=1)
+        other_session.therapist = other_therapist
+        other_session.save(update_fields=["therapist"])
+        result = self.chat("When is my next appointment?").json()
+        self.assertIn(f"/{own.pk}/", result["rows"][0]["url"])
+        self.assertNotIn(f"/{other_session.pk}/", result["rows"][0]["url"])
+        self.prepare.assert_not_called()
+
     def session(self, days=-1):
         start = timezone.now() + timedelta(days=days)
         return Appointment.objects.create(

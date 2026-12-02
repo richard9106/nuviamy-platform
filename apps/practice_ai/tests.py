@@ -1,0 +1,645 @@
+import json
+from datetime import timedelta
+from decimal import Decimal
+from unittest.mock import patch, Mock
+from uuid import uuid4
+from django.contrib.auth import get_user_model
+from django.core import mail
+from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from django.db import connection
+from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
+from django.utils import timezone
+from apps.accounts.models import UserProfile
+from apps.appointments.models import Appointment
+from apps.audit.models import AuditLog
+from apps.billing.models import Invoice, PracticeSubscription
+from apps.clients.models import Client
+from apps.dashboard.models import Task
+from apps.portal.models import IntakePacketTemplate
+from apps.practices.models import Practice, TherapistProfile
+from . import billing, provider
+from .models import ActionPlan, AssistantAddon, MonthlyBudget, MonthlyUsage
+from .service import month_start
+
+
+@override_settings(
+    MFA_REQUIRED=False,
+    MFA_PRIVILEGED_REQUIRED=False,
+    EMAIL_TWO_STEP_REQUIRED=False,
+    PRACTICE_AI_ENABLED=True,
+    PRACTICE_AI_GENERAL_AVAILABLE=True,
+    PRACTICE_AI_BUDGET_USD="20",
+    FIELD_ENCRYPTION_KEY="MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=",
+)
+class AssistantTests(TestCase):
+    def setUp(self):
+        self.practice = Practice.objects.create(name="AI practice")
+        self.other = Practice.objects.create(name="Other practice")
+        self.user = get_user_model().objects.create_user(
+            "ai-owner", password="Test-password-284!"
+        )
+        self.profile = UserProfile.objects.create(
+            user=self.user, practice=self.practice, role="owner"
+        )
+        self.therapist = TherapistProfile.objects.create(
+            user=self.user,
+            practice=self.practice,
+            license_number="AI1",
+            license_state="CA",
+        )
+        self.patient = Client.objects.create(
+            practice=self.practice,
+            first_name="PRIVATE",
+            last_name="PATIENT",
+            email="private@example.test",
+            primary_therapist=self.therapist,
+        )
+        self.foreign = Client.objects.create(
+            practice=self.other, first_name="FOREIGN", last_name="HIDDEN"
+        )
+        self.client.force_login(self.user)
+        self.url = reverse("practice_ai:workspace")
+        self.questions = [
+            "How would you prefer to be contacted?",
+            "Which appointment format works best?",
+            "What time of day usually works for you?",
+        ]
+        self.spy = patch(
+            "apps.practice_ai.provider.prepare", return_value=({}, 100, 20)
+        )
+        self.prepare = self.spy.start()
+        self.addCleanup(self.spy.stop)
+
+    def generate(self, tool="task", **changes):
+        data = {"tool": tool, "request_id": str(uuid4()), "title": "PRIVATE local task"}
+        data.update(changes)
+        response = self.client.post(self.url, data)
+        return response, ActionPlan.objects.order_by("-created_at").first()
+
+    def session(self, days=-1):
+        start = timezone.now() + timedelta(days=days)
+        return Appointment.objects.create(
+            practice=self.practice,
+            client=self.patient,
+            therapist=self.therapist,
+            starts_at=start,
+            ends_at=start + timedelta(minutes=50),
+        )
+
+    def confirm(self, plan):
+        return self.client.post(
+            reverse("practice_ai:review", args=[plan.pk]), {"confirm": "yes"}
+        )
+
+    def test_feature_flag_and_pilot_allowlist_fail_closed(self):
+        for config in (
+            {"PRACTICE_AI_ENABLED": False},
+            {"PRACTICE_AI_GENERAL_AVAILABLE": False, "PRACTICE_AI_PRACTICE_IDS": ()},
+        ):
+            with self.settings(**config):
+                self.assertEqual(self.client.get(self.url).status_code, 404)
+                self.assertEqual(
+                    self.client.post(self.url, {"tool": "task"}).status_code, 404
+                )
+        self.prepare.assert_not_called()
+        self.assertFalse(ActionPlan.objects.exists())
+
+    def test_page_read_does_not_invoke_or_consume(self):
+        self.assertContains(self.client.get(self.url), "100")
+        self.prepare.assert_not_called()
+        self.assertFalse(MonthlyUsage.objects.exists())
+
+    def test_local_task_not_sent_to_provider_confirm_is_idempotent(self):
+        response, plan = self.generate()
+        self.assertEqual(response.status_code, 302)
+        self.prepare.assert_called_once_with("task", "welcome")
+        self.assertFalse(Task.objects.exists())
+        self.assertContains(self.client.get(response.url), "PRIVATE local task")
+        self.assertEqual(self.confirm(plan).status_code, 302)
+        self.confirm(plan)
+        self.assertEqual(Task.objects.count(), 1)
+        self.assertEqual(Task.objects.get().assignee, self.user)
+        plan.refresh_from_db()
+        self.assertEqual(plan.local_payload, "")
+        self.assertEqual(MonthlyUsage.objects.get().requests, 1)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertNotIn(
+            "PRIVATE",
+            json.dumps(list(AuditLog.objects.values_list("metadata", flat=True))),
+        )
+
+    def test_repeated_generation_id_does_not_invoke_or_charge_twice(self):
+        rid = str(uuid4())
+        self.generate(request_id=rid)
+        self.generate(request_id=rid)
+        self.assertEqual(self.prepare.call_count, 1)
+        self.assertEqual(MonthlyUsage.objects.get().requests, 1)
+
+    def test_confirmation_requires_explicit_checkbox(self):
+        _, plan = self.generate()
+        self.assertEqual(
+            self.client.post(
+                reverse("practice_ai:review", args=[plan.pk]), {}
+            ).status_code,
+            403,
+        )
+        self.assertFalse(Task.objects.exists())
+
+    def test_expired_proposal_cannot_write_and_cleanup_clears_private_payload(self):
+        _, plan = self.generate()
+        ActionPlan.objects.filter(pk=plan.pk).update(
+            expires_at=timezone.now() - timedelta(seconds=1)
+        )
+        self.confirm(plan)
+        self.assertFalse(Task.objects.exists())
+        call_command("expire_ai_plans", verbosity=0)
+        plan.refresh_from_db()
+        self.assertEqual(plan.local_payload, "")
+        self.assertEqual(plan.status, "failed")
+
+    def test_local_payload_is_encrypted_in_database(self):
+        _, plan = self.generate()
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT local_payload FROM practice_ai_actionplan WHERE id=%s",
+                [plan.pk.hex if connection.vendor == "sqlite" else plan.pk],
+            )
+            value = cursor.fetchone()[0]
+        self.assertTrue(value.startswith("fernet:"))
+        self.assertNotIn("PRIVATE", value)
+
+    def test_quota_shared_across_practice_users_and_monthly_reset(self):
+        MonthlyUsage.objects.create(
+            practice=self.practice, month=month_start(), requests=100
+        )
+        response, _ = self.generate()
+        self.assertContains(response, "monthly allowance")
+        self.prepare.assert_not_called()
+        second = get_user_model().objects.create_user("second-owner")
+        UserProfile.objects.create(user=second, practice=self.practice, role="admin")
+        self.client.force_login(second)
+        self.assertContains(self.generate()[0], "monthly allowance")
+        MonthlyUsage.objects.filter(practice=self.practice).update(
+            month=month_start() - timedelta(days=1)
+        )
+        self.assertEqual(self.generate()[0].status_code, 302)
+        self.assertEqual(
+            MonthlyUsage.objects.filter(practice=self.practice, month=month_start())
+            .get()
+            .requests,
+            1,
+        )
+
+    def test_paid_allowance_is_total_1000_and_expires_without_overage(self):
+        addon = AssistantAddon.objects.create(
+            practice=self.practice,
+            status="active",
+            access_until=timezone.now() + timedelta(days=2),
+        )
+        MonthlyUsage.objects.create(
+            practice=self.practice, month=month_start(), requests=999
+        )
+        self.assertEqual(self.generate()[0].status_code, 302)
+        self.assertContains(self.generate()[0], "monthly allowance")
+        addon.access_until = timezone.now() - timedelta(seconds=1)
+        addon.save()
+        self.assertContains(self.generate()[0], "monthly allowance")
+        self.assertEqual(MonthlyUsage.objects.get().requests, 1000)
+
+    def test_global_budget_blocks_provider_even_with_remaining_allowance(self):
+        with self.settings(PRACTICE_AI_BUDGET_USD="0"):
+            self.assertContains(self.generate()[0], "service budget")
+        self.prepare.assert_not_called()
+        self.assertFalse(ActionPlan.objects.exists())
+
+    def test_provider_failure_never_writes_or_leaks_exception(self):
+        self.prepare.side_effect = RuntimeError("PRIVATE provider details")
+        response, plan = self.generate()
+        self.assertContains(response, "assistant is unavailable")
+        self.assertNotContains(response, "PRIVATE provider details")
+        self.assertFalse(Task.objects.exists())
+        self.assertEqual(ActionPlan.objects.get().status, "failed")
+        self.assertEqual(MonthlyBudget.objects.get().reserved_usd, Decimal("0.001"))
+
+    def test_foreign_request_and_revoked_permission_cannot_apply(self):
+        _, plan = self.generate()
+        other = get_user_model().objects.create_user("another-owner")
+        UserProfile.objects.create(user=other, practice=self.practice, role="owner")
+        self.client.force_login(other)
+        self.assertEqual(
+            self.client.get(reverse("practice_ai:review", args=[plan.pk])).status_code,
+            404,
+        )
+        self.assertEqual(self.confirm(plan).status_code, 404)
+        self.client.force_login(self.user)
+        self.profile.role = "therapist"
+        self.profile.permissions = {"tasks": {"view": True, "create": False}}
+        self.profile.save()
+        self.assertEqual(self.confirm(plan).status_code, 403)
+        self.assertFalse(Task.objects.exists())
+
+    def test_client_and_administrative_assistant_roles_cannot_use_ai(self):
+        for role in ("assistant", "client"):
+            self.profile.role = role
+            self.profile.save()
+            self.assertIn(self.client.get(self.url).status_code, (403, 404))
+        self.prepare.assert_not_called()
+
+    def test_readonly_subscription_and_csrf_block_generation(self):
+        self.practice.subscription_required = True
+        self.practice.free_trial_ends_at = timezone.now() - timedelta(days=1)
+        self.practice.save()
+        self.assertEqual(self.generate()[0].status_code, 302)
+        self.prepare.assert_not_called()
+        from django.test import Client as HttpClient
+
+        browser = HttpClient(enforce_csrf_checks=True)
+        browser.force_login(self.user)
+        self.assertEqual(browser.post(self.url, {"tool": "task"}).status_code, 403)
+
+    def test_form_template_stays_inactive_and_is_not_assigned(self):
+        self.prepare.return_value = ({"questions": self.questions}, 100, 20)
+        response, plan = self.generate("form", topic="welcome")
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(IntakePacketTemplate.objects.exists())
+        self.confirm(plan)
+        template = IntakePacketTemplate.objects.get()
+        self.assertFalse(template.active)
+        self.assertFalse(template.requires_signature)
+        self.assertEqual(template.questions, self.questions)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_appointments_created_only_after_review_with_notifications_off(self):
+        start = (timezone.localtime() + timedelta(days=2)).replace(hour=10, minute=0)
+        response, plan = self.generate(
+            "appointments",
+            client=self.patient.pk,
+            therapist=self.therapist.pk,
+            starts_at=start.strftime("%Y-%m-%dT%H:%M"),
+            duration=50,
+            count=2,
+            format="video",
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Appointment.objects.exists())
+        self.assertContains(self.client.get(response.url), "PRIVATE PATIENT")
+        self.confirm(plan)
+        self.assertEqual(Appointment.objects.count(), 2)
+        self.assertFalse(Appointment.objects.filter(sync_enabled=True).exists())
+        self.assertFalse(Appointment.objects.filter(reminder_enabled=True).exists())
+        self.prepare.assert_called_once_with("appointments", "welcome")
+
+    def test_foreign_client_rejected_before_provider_request(self):
+        response, plan = self.generate(
+            "appointments",
+            client=self.foreign.pk,
+            therapist=self.therapist.pk,
+            starts_at="2030-01-02T10:00",
+            duration=50,
+            count=1,
+            format="video",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(plan)
+        self.prepare.assert_not_called()
+
+    def test_scheduling_conflict_after_preview_rolls_back_whole_batch(self):
+        start = timezone.localtime() + timedelta(days=2)
+        _, plan = self.generate(
+            "appointments",
+            client=self.patient.pk,
+            therapist=self.therapist.pk,
+            starts_at=start.strftime("%Y-%m-%dT%H:%M"),
+            duration=50,
+            count=2,
+            format="video",
+        )
+        actual = start.replace(second=0, microsecond=0) + timedelta(weeks=1)
+        Appointment.objects.create(
+            practice=self.practice,
+            client=self.patient,
+            therapist=self.therapist,
+            starts_at=actual,
+            ends_at=actual + timedelta(minutes=50),
+        )
+        self.confirm(plan)
+        self.assertEqual(Appointment.objects.count(), 1)
+        plan.refresh_from_db()
+        self.assertEqual(plan.status, "ready")
+
+    def test_invoice_is_draft_and_duplicate_session_invoice_is_rejected(self):
+        session = self.session()
+        _, plan = self.generate("invoice", appointment=session.pk, amount="125.00")
+        self.assertFalse(Invoice.objects.exists())
+        self.confirm(plan)
+        invoice = Invoice.objects.get()
+        self.assertEqual(invoice.status, "draft")
+        self.assertIsNone(invoice.published_at)
+        self.assertIsNone(invoice.paid_at)
+        _, other = self.generate("invoice", appointment=session.pk, amount="125.00")
+        self.confirm(other)
+        self.assertEqual(Invoice.objects.count(), 1)
+
+    def test_availability_is_explicit_and_never_reschedules(self):
+        session = self.session(days=2)
+        _, plan = self.generate(
+            "availability",
+            date=timezone.localdate() + timedelta(days=3),
+            starts_at="09:00",
+            ends_at="17:00",
+        )
+        self.confirm(plan)
+        self.assertEqual(self.practice.availability_overrides.count(), 1)
+        self.assertEqual(Appointment.objects.get().starts_at, session.starts_at)
+
+    def test_provider_wire_payload_contains_only_enum_category_and_topic(self):
+        # Bypass only this test's service mock to inspect the actual AWS boundary.
+        self.spy.stop()
+        fake = Mock()
+        fake.converse.return_value = {
+            "output": {
+                "message": {
+                    "content": [
+                        {
+                            "toolUse": {
+                                "name": "form",
+                                "input": {"questions": self.questions},
+                            }
+                        }
+                    ]
+                }
+            },
+            "usage": {"inputTokens": 100, "outputTokens": 30},
+        }
+        with patch("apps.practice_ai.provider.boto3.client", return_value=fake):
+            response, plan = self.generate(
+                "form",
+                topic="welcome",
+                client=self.patient.pk,
+                prompt="PRIVATE medical text",
+                api_key="PRIVATE",
+            )
+        self.assertEqual(response.status_code, 302)
+        wire = fake.converse.call_args.kwargs
+        self.assertEqual(
+            json.loads(wire["messages"][0]["content"][0]["text"]),
+            {"operation": "form", "topic": "welcome"},
+        )
+        self.assertNotIn("PRIVATE", json.dumps(wire))
+        self.assertEqual(wire["modelId"], "amazon.nova-micro-v1:0")
+
+    def test_provider_rejects_escalation_and_html(self):
+        for payload in (
+            {"client_id": 123},
+            {"questions": ["<script>bad</script>"] * 3},
+            {"questions": ["Fine question"] * 3, "sql": "drop table"},
+        ):
+            with self.assertRaises(ValidationError):
+                provider.validate_proposal("form", payload)
+        with self.assertRaises(ValidationError):
+            provider.validate_proposal("task", {"title": "Injected"})
+
+    def test_local_queries_show_next_session_without_provider_or_allowance(self):
+        session = self.session(days=2)
+        self.session(days=-1)
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.post(
+                reverse("practice_ai:consult"),
+                {"client": self.patient.pk, "question": "next"},
+            )
+        self.assertContains(response, "PRIVATE PATIENT")
+        self.assertContains(response, reverse("appointments:edit", args=[session.pk]))
+        self.prepare.assert_not_called()
+        self.assertFalse(MonthlyUsage.objects.exists())
+        self.assertFalse(any("clinical_sessionnote" in q["sql"] for q in queries))
+
+    def test_queries_reject_other_practice_and_clinician_and_resource_revocation(self):
+        url = reverse("practice_ai:consult")
+        self.assertNotContains(
+            self.client.post(url, {"client": self.foreign.pk, "question": "contact"}),
+            "FOREIGN HIDDEN",
+        )
+        self.profile.role = "therapist"
+        self.profile.permissions = {
+            "clients": {"view": True},
+            "billing": {"view": False},
+        }
+        self.profile.save()
+        self.patient.primary_therapist = None
+        self.patient.save()
+        self.assertNotContains(
+            self.client.post(url, {"client": self.patient.pk, "question": "contact"}),
+            "private@example.test",
+        )
+        self.patient.primary_therapist = self.therapist
+        self.patient.save()
+        self.assertContains(
+            self.client.post(url, {"client": self.patient.pk, "question": "contact"}),
+            "private@example.test",
+        )
+        self.assertNotContains(
+            self.client.post(url, {"client": self.patient.pk, "question": "billing"}),
+            "Client balance",
+        )
+        self.prepare.assert_not_called()
+
+    def test_draft_invoice_is_not_shown_as_money_owed(self):
+        Invoice.objects.create(
+            practice=self.practice,
+            client=self.patient,
+            invoice_number="DRAFT-1",
+            amount="125",
+            status="draft",
+        )
+        response = self.client.post(
+            reverse("practice_ai:consult"),
+            {"client": self.patient.pk, "question": "billing"},
+        )
+        self.assertContains(response, "Draft: $125.00 (not sent)")
+        self.assertNotContains(response, "Client balance: $125.00")
+
+    @override_settings(
+        STRIPE_SECRET_KEY="sk_test_fake",
+        STRIPE_AI_MONTHLY_PRICE_ID="price_ai",
+        PRACTICE_AI_BILLING_ENABLED=True,
+    )
+    def test_addon_checkout_quantity_price_and_separate_subscription(self):
+        PracticeSubscription.objects.create(
+            practice=self.practice,
+            plan="solo",
+            billing_period="yearly",
+            status="active",
+            stripe_subscription_id="sub_base",
+            stripe_customer_id="cus_base",
+        )
+        price = {
+            "id": "price_ai",
+            "active": True,
+            "currency": "usd",
+            "unit_amount": 900,
+            "recurring": {"interval": "month"},
+        }
+        with (
+            patch("apps.practice_ai.billing.stripe.Price.retrieve", return_value=price),
+            patch(
+                "apps.practice_ai.billing.stripe.checkout.Session.create",
+                return_value=Mock(id="cs_ai", url="https://checkout.stripe.com/test"),
+            ) as checkout,
+        ):
+            response = self.client.post(
+                reverse("practice_ai:addon", args=["checkout"]), {"accept_price": "yes"}
+            )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            checkout.call_args.kwargs["line_items"],
+            [{"price": "price_ai", "quantity": 1}],
+        )
+        self.assertEqual(PracticeSubscription.objects.get().billing_period, "yearly")
+        self.assertEqual(AssistantAddon.objects.get().status, "pending")
+        self.assertEqual(MonthlyUsage.objects.count(), 0)
+
+    @override_settings(STRIPE_AI_MONTHLY_PRICE_ID="price_ai")
+    def test_webhook_entitlement_checks_customer_price_and_quantity(self):
+        PracticeSubscription.objects.create(
+            practice=self.practice,
+            plan="solo",
+            billing_period="monthly",
+            status="active",
+            stripe_customer_id="cus_base",
+        )
+        addon = AssistantAddon.objects.create(practice=self.practice)
+        sub = {
+            "id": "sub_ai",
+            "customer": "cus_base",
+            "status": "active",
+            "current_period_end": int(
+                (timezone.now() + timedelta(days=30)).timestamp()
+            ),
+            "metadata": {
+                "product": billing.PRODUCT,
+                "practice_id": str(self.practice.pk),
+            },
+            "items": {
+                "data": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "id": "price_ai",
+                            "active": True,
+                            "currency": "usd",
+                            "unit_amount": 900,
+                            "recurring": {"interval": "month"},
+                        },
+                    }
+                ]
+            },
+        }
+        sub["customer"] = "cus_wrong"
+        self.assertFalse(billing.sync_subscription(sub, addon))
+        sub["customer"] = "cus_base"
+        sub["items"]["data"][0]["quantity"] = 2
+        self.assertFalse(billing.sync_subscription(sub, addon))
+        sub["items"]["data"][0]["quantity"] = 1
+        self.assertTrue(billing.sync_subscription(sub, addon))
+        addon.refresh_from_db()
+        self.assertEqual(addon.status, "active")
+        self.assertEqual(PracticeSubscription.objects.get().stripe_subscription_id, "")
+
+    @override_settings(
+        STRIPE_SECRET_KEY="sk_test_fake",
+        STRIPE_WEBHOOK_SECRET="whsec_fake",
+        STRIPE_LIVE_VERIFY_WEBHOOK_SECRET="",
+    )
+    def test_ai_webhook_cannot_fall_into_main_subscription_sync(self):
+        event = {
+            "type": "customer.subscription.updated",
+            "livemode": False,
+            "data": {
+                "object": {"id": "sub_ai", "metadata": {"product": billing.PRODUCT}}
+            },
+        }
+        with (
+            patch(
+                "apps.billing.views.stripe.Webhook.construct_event", return_value=event
+            ),
+            patch("apps.billing.views._sync_subscription_from_stripe") as base,
+        ):
+            self.assertEqual(
+                self.client.post(
+                    reverse("billing:stripe_webhook"),
+                    data="{}",
+                    content_type="application/json",
+                ).status_code,
+                200,
+            )
+        base.assert_not_called()
+
+    @override_settings(
+        STRIPE_SECRET_KEY="rk_live_fake", STRIPE_AI_MONTHLY_PRICE_ID="price_ai"
+    )
+    def test_restricted_live_stripe_key_accepts_live_addon_events(self):
+        PracticeSubscription.objects.create(
+            practice=self.practice,
+            plan="solo",
+            billing_period="monthly",
+            status="active",
+            stripe_customer_id="cus_base",
+        )
+        addon = AssistantAddon.objects.create(
+            practice=self.practice, stripe_subscription_id="sub_ai"
+        )
+        sub = {
+            "id": "sub_ai",
+            "customer": "cus_base",
+            "status": "active",
+            "current_period_end": int(
+                (timezone.now() + timedelta(days=30)).timestamp()
+            ),
+            "metadata": {
+                "product": billing.PRODUCT,
+                "practice_id": str(self.practice.pk),
+            },
+            "items": {
+                "data": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "id": "price_ai",
+                            "active": True,
+                            "currency": "usd",
+                            "unit_amount": 900,
+                            "recurring": {"interval": "month"},
+                        },
+                    }
+                ]
+            },
+        }
+        event = {
+            "type": "customer.subscription.updated",
+            "livemode": True,
+            "data": {"object": sub},
+        }
+        with patch(
+            "apps.practice_ai.billing.stripe.Subscription.retrieve", return_value=sub
+        ) as retrieve:
+            self.assertTrue(billing.handle_event(event))
+        retrieve.assert_called_once_with("sub_ai")
+        addon.refresh_from_db()
+        self.assertEqual(addon.status, "active")
+
+    def test_cancel_remains_available_when_feature_is_disabled_or_workspace_expired(
+        self,
+    ):
+        self.practice.subscription_required = True
+        self.practice.free_trial_ends_at = timezone.now() - timedelta(days=1)
+        self.practice.save()
+        with (
+            self.settings(PRACTICE_AI_ENABLED=False),
+            patch("apps.practice_ai.billing.cancel") as cancel,
+        ):
+            response = self.client.post(reverse("practice_ai:addon", args=["cancel"]))
+        self.assertEqual(response.status_code, 302)
+        cancel.assert_called_once()

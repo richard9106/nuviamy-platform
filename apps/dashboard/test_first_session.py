@@ -81,6 +81,17 @@ class FirstSessionTests(TestCase):
         fields.update(changes)
         return Appointment.objects.create(**fields)
 
+    def test_dashboard_first_session_entry_is_inside_greeting_and_not_duplicated(self):
+        response = self.client.get(reverse('dashboard'))
+        html = response.content.decode()
+        banner = html.split('data-tour-target="welcome"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('data-first-session-card', banner)
+        self.assertIn('welcome-actions', banner)
+        self.assertEqual(html.count('href="'+reverse('getting_started')+'"'), 1)
+        self.assertNotIn('panel first-session-card', html)
+        self.assertIn('Quick tour', banner)
+        self.assertIn('tourOpenButton.hidden = true', html)
+
     def test_six_steps_are_split_and_get_is_read_only(self):
         before = (
             FirstSessionJourney.objects.count(),

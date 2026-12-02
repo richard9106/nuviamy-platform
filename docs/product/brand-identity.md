@@ -86,3 +86,7 @@ screens and in print. Semantic appointment and alert colors retain their meaning
 13 appearance/profile tests passed on isolated SQLite, including persistence,
 user isolation, validation, login, CSRF, client-role rejection, and expired trials.
 Production migration and deployment remain part of the normal release workflow.
+
+## Form focus refinement — 2026-12-02
+
+Text fields, selects and textareas use a pale theme surface while focused, with the existing 1px border and a 1px inset outline rather than a 3px outer halo. No box shadow or field-size change is introduced. Dark theme-specific edge contrast and an explicit system Highlight outline in forced-colors mode preserve a visible focus cue. Button/link keyboard focus remains unchanged. Browser review verified the question-title field's tinted background, 1px border/outline and absence of shadow.

@@ -12,7 +12,7 @@
 {% else %}<p>Proposal expires {{ plan.expires_at|date:'M j, g:i A' }} · {{ zone }}</p>
 <div class="ai-preview">{% for obj in objects %}<article>
 {% if plan.tool == 'appointments' %}<h3>{{ obj.client }}</h3><p>{{ obj.therapist }} · {{ obj.starts_at|date:'M j, Y · g:i A' }}–{{ obj.ends_at|date:'g:i A' }} · {{ obj.get_appointment_type_display }}</p><p>Reminders and Google sync: off.</p>
-{% elif plan.tool == 'form' %}<h3>{{ obj.name }}</h3><ol>{% for question in obj.questions %}<li>{{ question }}</li>{% endfor %}</ol><p>Inactive draft, not assigned to a client. Review and activate it in Client forms.</p>
+{% elif plan.tool == 'form' %}<h3>{{ obj.name }}</h3><ol>{% for question in obj.questions %}<li>{{ question }}</li>{% endfor %}</ol><p>Inactive draft, not assigned to a client. The sequential name is finalized when saved. Review and activate it in Client forms.</p>
 {% elif plan.tool == 'invoice' %}<h3>{{ obj.client }}</h3><p>{{ obj.appointment.starts_at|date:'M j, Y · g:i A' }} · ${{ obj.amount }} USD · Draft</p><p>Not sent or paid.</p>
 {% elif plan.tool == 'task' %}<h3>{{ obj.title }}</h3><p>Assigned to you{% if obj.due_date %} · Due {{ obj.due_date }}{% endif %}</p>
 {% else %}<h3>{{ obj.date }}</h3><p>Available {{ obj.starts_at }}–{{ obj.ends_at }} · {{ zone }}</p><p>Applies to the whole practice. Existing appointments are not moved.</p>{% endif %}</article>{% endfor %}</div>

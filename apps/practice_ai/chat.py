@@ -77,7 +77,7 @@ def detect(text):
     if re.search(r"\b(don.t|do not|never|no quiero|no crees|no hagas)\b", text):
         return None
     creating = re.search(
-        r"\b(create|prepare|make|add|set|open|draft|crear|crea|prepara|haz|anade|define|establece|abre)\b",
+        r"\b(create|prepare|make|add|set|open|draft|crear|crea|creame|prepara|preparame|haz|hazme|anade|define|establece|abre)\b",
         text,
     )
     if re.search(
@@ -114,10 +114,13 @@ def detect(text):
         text,
     ):
         if re.search(
-            r"\b(schedule|book|create|add|programa|agenda|crea|anade|reserva)\b", text
+            r"\b(schedule|book|create|add|programa|programar|programame|agenda|agendar|agendame|crear|crea|creame|anade|reserva|reservar|reservame)\b",
+            text,
         ):
             return "appointments"
-        if re.search(r"\b(my next|mi proxima|mis proximas)\b", text):
+        if re.search(r"\b(my next|mi proxima|mis proximas)\b", text) and not re.search(
+            r"\b(with|con|de|for)\b", text
+        ):
             return "my_next"
         return (
             "recent"

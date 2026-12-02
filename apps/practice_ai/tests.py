@@ -234,6 +234,11 @@ class AssistantTests(TestCase):
         self.assertTrue(result["rows"])
         result = self.chat("Crea una tarea para revisar los formularios").json()
         self.assertIn("revisar los formularios", result["preview"][0]["value"])
+        result = self.chat(
+            "Quiero crear una cita para PRIVATE PATIENT mañana a las 15:00"
+        ).json()
+        self.assertIn("plan", result)
+        self.assertIn("15:00", result["preview"][0]["value"])
 
     def test_chat_permissions_rechecked_on_confirmation(self):
         result = self.chat("Create a task to review forms").json()

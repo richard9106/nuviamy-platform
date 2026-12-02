@@ -37,15 +37,6 @@
       });
     }
 
-    document.addEventListener('click', (event) => {
-      if (!event.target.closest('[data-availability-review]')) return;
-      event.preventDefault();
-      const panel = document.getElementById('availability-changes');
-      panel.open = true;
-      panel.querySelector('summary').focus();
-      panel.scrollIntoView({ block: 'start' });
-    });
-
     let movePending = false;
     let dragPreview = null;
     const moveNotice = (message, needsRefresh = false) => {

@@ -134,3 +134,28 @@ class WebsiteMetric(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['day', 'source', 'event'], name='unique_daily_website_metric')]
+
+
+class FirstSessionJourney(models.Model):
+    """Personal workflow pointers, never copies of clinical content."""
+    practice = models.ForeignKey(Practice, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    client = models.ForeignKey('clients.Client', null=True, blank=True, on_delete=models.SET_NULL)
+    appointment = models.ForeignKey('appointments.Appointment', null=True, blank=True, on_delete=models.SET_NULL)
+    setup_confirmed = models.BooleanField(default=False)
+    skipped = models.JSONField(default=list, blank=True)
+    hidden = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['practice', 'user'], name='unique_first_session_journey')]
+
+
+class JourneyMetric(models.Model):
+    """Daily action totals only: no user/client IDs, URLs or content."""
+    day = models.DateField()
+    event = models.CharField(max_length=24)
+    count = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['day', 'event'], name='unique_daily_journey_metric')]

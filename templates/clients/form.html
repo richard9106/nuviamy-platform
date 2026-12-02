@@ -49,7 +49,7 @@
           </div>
         </div>
 
-        <form id="client-form" class="appointment-form" method="post" enctype="multipart/form-data" novalidate>
+        <form id="client-form" class="appointment-form" method="post" enctype="multipart/form-data" novalidate>{% include 'dashboard/partials_first_session_return.html' %}
           {% csrf_token %}
           {% if form.non_field_errors %}
             <div class="form-error">{{ form.non_field_errors }}</div>

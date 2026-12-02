@@ -28,3 +28,9 @@ Django's default DENY protection remains. Only enumerated staff editor endpoints
 - Browser screenshots are local review artifacts under `output/workspace-drawers/`; they are not production assets.
 
 Release through the normal PR checks and main deployment workflow, together with the portal onboarding migrations. This extends the earlier client workspace release (PR #115).
+
+## Calendar controls — 2026-12-02
+
+Appointment dialogs use one accessible client combobox: typing filters the existing tenant-scoped choices, arrow keys and Enter select a record, and Escape closes suggestions. Editing the text clears the stored selection until a result is chosen; free text is never submitted as a client ID. The native select remains the fallback without JavaScript. Existing selection and unsaved-change restoration are preserved.
+
+Calendar / List / Agenda share the display switch. Day / Week / Month remain calendar controls. Review availability opens a right-hand drawer for the selected period, replacing the disclosure below the calendar; edit/remove permissions and CSRF checks are unchanged. The review drawer fills the mobile viewport, with horizontal scrolling contained to its table.

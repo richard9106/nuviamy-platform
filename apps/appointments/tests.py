@@ -459,7 +459,7 @@ class AppointmentViewTests(TestCase):
             html = response.content.decode()
             Parser().feed(html)
             tabs = html.split('aria-label="Calendar views"', 1)[1].split('</nav>', 1)[0]
-            self.assertEqual(tabs.count('class="active"'), 1)
+            self.assertEqual(tabs.count('class="active"'), 0 if view == 'agenda' else 1)
             self.assertNotIn('calendar-agenda', tabs)
             self.assertEqual('class="calendar-agenda"' in html, view == 'agenda')
             self.assertNotIn('Sync to Google', html)
@@ -953,6 +953,28 @@ class AppointmentViewTests(TestCase):
         self.assertRedirects(response, reverse('appointments:list'))
         self.assertEqual(PracticeAvailabilityOverride.objects.filter(practice=practice).count(), 1)
         self.assertEqual(PracticeAvailabilityOverride.objects.filter(practice=other_practice).count(), 0)
+
+    def test_calendar_display_switch_and_availability_drawer(self):
+        user, practice, _therapist, _client = self.create_practice_user()
+        self.client.force_login(user)
+        for view in ('week', 'agenda', 'list'):
+            with self.subTest(view=view):
+                response = self.client.get(reverse('appointments:list'), {'view': view})
+                self.assertEqual(response.status_code, 200)
+                html = response.content.decode()
+                display = html.split('aria-label="Appointment display"', 1)[1].split('</nav>', 1)[0]
+                self.assertIn('>Calendar</a>', display)
+                self.assertIn('>List</a>', display)
+                self.assertIn('>Agenda</a>', display)
+                self.assertIn('view=agenda', display)
+                self.assertNotIn('<details class="panel" id="availability-changes">', html)
+                if view != 'list':
+                    self.assertContains(response, 'data-modal-target="availability-changes"')
+                    self.assertContains(response, 'aria-labelledby="availability-changes-title"')
+                    calendar_views = html.split('aria-label="Calendar views"', 1)[1].split('</nav>', 1)[0]
+                    self.assertNotIn('>Agenda</a>', calendar_views)
+                self.assertContains(response, 'data-client-combobox hidden')
+                self.assertContains(response, 'role="combobox"')
 
     def test_calendar_shows_only_current_practice_and_period_availability_changes(self):
         user, practice, _therapist, _client = self.create_practice_user()

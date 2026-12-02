@@ -43,6 +43,7 @@
          <button class="btn btn-secondary" type="button" data-tour-open>Start guided tour</button>
       </section>
 
+      {% include 'dashboard/partials_first_session_card.html' %}
       <section class="stats dashboard-metrics" aria-label="Practice metrics" data-tour-target="metrics">
         {% if workspace_permissions.appointments.view %}<a class="stat-card dashboard-metric" href="{% url 'appointments:list' %}?view=agenda"><div class="dashboard-metric-head"><span>Today's sessions</span><span class="dashboard-metric-icon">{% include 'partials/nav_icon.html' with icon='appointments' %}</span></div><strong>{{ today_appointment_count }}</strong><small>Appointments on today's calendar</small></a>{% endif %}
         {% if workspace_permissions.tasks.view %}<a class="stat-card dashboard-metric" href="#dashboard-tasks-title"><div class="dashboard-metric-head"><span>Pending tasks</span><span class="dashboard-metric-icon aqua">{% include 'partials/nav_icon.html' with icon='intake' %}</span></div><strong>{{ task_count }}</strong><small>Follow-ups and alerts needing attention</small></a>{% endif %}

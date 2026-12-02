@@ -83,7 +83,7 @@
           </div>
         </div>
 
-        <form id="appointment-form" class="appointment-form" method="post" novalidate>
+        <form id="appointment-form" class="appointment-form" method="post" novalidate>{% include 'dashboard/partials_first_session_return.html' %}
           {% csrf_token %}<input type="hidden" name="next" value="{{ calendar_return_url }}">
           {% if form.non_field_errors %}
             <div class="form-error">{{ form.non_field_errors }}</div>

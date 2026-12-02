@@ -1,3 +1,4 @@
+from apps.dashboard.first_session import FirstSessionCaptureMixin
 from urllib.parse import urlsplit, urlencode
 from collections import OrderedDict
 from datetime import date, timedelta
@@ -162,7 +163,7 @@ class SessionNoteListView(LoginRequiredMixin, PracticePermissionMixin, PracticeC
         return context
 
 
-class SessionNoteCreateView(LoginRequiredMixin, PracticePermissionMixin, SessionWorkflowMixin, PracticeContextMixin, CreateView):
+class SessionNoteCreateView(FirstSessionCaptureMixin, LoginRequiredMixin, PracticePermissionMixin, SessionWorkflowMixin, PracticeContextMixin, CreateView):
     permission_resource = 'clinical'
     permission_action = 'create'
     model = SessionNote

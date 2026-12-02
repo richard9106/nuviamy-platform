@@ -1,3 +1,4 @@
+from apps.dashboard.first_session import FirstSessionCaptureMixin
 import calendar
 import uuid
 from urllib.parse import urlsplit
@@ -410,6 +411,7 @@ class AppointmentListView(LoginRequiredMixin, PracticePermissionMixin, PracticeC
         context = super().get_context_data(**kwargs)
         context['session_kind_choices'] = Appointment.SessionKind.choices
         context['can_manage_sessions'] = manages_sessions(self.request.user)
+        context['agenda_view_url'] = self.calendar_url(view='agenda', date=self.get_anchor_date().isoformat(), month=None, page=None)
         context['session_list_url'] = self.calendar_url(view='list', page=None)
         context['session_calendar_url'] = self.calendar_url(view='week', page=None)
         context['documentation_filter'] = self.request.GET.get('documentation', '')
@@ -459,7 +461,7 @@ class CalendarReturnMixin:
         return context
 
 
-class AppointmentCreateView(CalendarReturnMixin, LoginRequiredMixin, PracticePermissionMixin, PracticeContextMixin, CreateView):
+class AppointmentCreateView(FirstSessionCaptureMixin, CalendarReturnMixin, LoginRequiredMixin, PracticePermissionMixin, PracticeContextMixin, CreateView):
     permission_resource = 'appointments'
     permission_action = 'create'
     model = Appointment
@@ -537,6 +539,9 @@ class AppointmentCreateView(CalendarReturnMixin, LoginRequiredMixin, PracticePer
         self.object = first
         for occurrence in occurrences:
             sync_appointment_to_google(occurrence)
+        from apps.dashboard.first_session import capture
+        if capture(self.request, first):
+            return redirect('getting_started')
         messages.success(self.request, f'Scheduled {repeat_count} session(s).')
         return redirect(self.get_success_url())
 
@@ -957,6 +962,12 @@ class WorkingHourCreateView(LoginRequiredMixin, PracticePermissionMixin, Practic
     form_class = PracticeWorkingHourForm
     template_name = 'settings/availability_form.html'
     success_url = reverse_lazy('practice_settings:availability')
+
+    def get_success_url(self):
+        from apps.dashboard.first_session import in_guide
+        if in_guide(self.request):
+            return reverse('first_session_setup')
+        return super().get_success_url()
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

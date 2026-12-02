@@ -1,7 +1,7 @@
 """Versioned preview and subscription terms; not clinical launch approval."""
 TERMS_VERSION = '2026-12-01-standard-v5'
 BILLING_TERMS_VERSION = '2026-12-01-commercial-v3'
-PRIVACY_VERSION = '2026-11-05-v7'
+PRIVACY_VERSION = '2026-12-02-v8'
 
 
 def legal_context(request):

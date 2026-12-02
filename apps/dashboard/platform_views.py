@@ -26,7 +26,7 @@ from apps.billing.models import PracticeSubscription
 from apps.practices.founding_offer import issue_founding_offer
 from apps.practices.models import FoundingTherapistInvitation, Practice
 from apps.rate_limit import PostRateLimitMixin
-from .models import SupportTicket, WebsiteMetric
+from .models import SupportTicket, WebsiteMetric, JourneyMetric
 from .support_views import SupportOperatorMixin
 
 
@@ -77,6 +77,7 @@ class PlatformOverviewView(PlatformOperatorMixin, TemplateView):
         }
         context['website_metrics'] = (WebsiteMetric.objects.filter(day__gte=timezone.localdate() - timedelta(days=29))
             .values('source', 'event').annotate(total=Sum('count')).order_by('source', 'event'))
+        context['journey_metrics'] = JourneyMetric.objects.filter(day__gte=timezone.localdate()-timedelta(days=29)).values('event').annotate(total=Sum('count')).order_by('event')
         context['recent_practices'] = practice_directory()[:5]
         return context
 

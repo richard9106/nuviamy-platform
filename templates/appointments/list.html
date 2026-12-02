@@ -40,7 +40,7 @@
           <p class="eyebrow">Appointments</p>
           <h1>{% if calendar_view == "list" %}{% if can_manage_sessions %}Practice appointments{% else %}Your appointments{% endif %}{% else %}Practice Calendar{% endif %}</h1>
         </div>
-        <nav class="calendar-view-tabs appointment-display-switch" aria-label="Appointment display"><a href="{{ session_calendar_url }}" {% if calendar_view != 'list' %}class="active" aria-current="page"{% endif %}>Calendar</a><a href="{{ session_list_url }}" {% if calendar_view == 'list' %}class="active" aria-current="page"{% endif %}>List</a></nav>
+        <nav class="calendar-view-tabs appointment-display-switch" aria-label="Appointment display"><a href="{{ session_calendar_url }}" {% if calendar_view != 'list' and calendar_view != 'agenda' %}class="active" aria-current="page"{% endif %}>Calendar</a><a href="{{ session_list_url }}" {% if calendar_view == 'list' %}class="active" aria-current="page"{% endif %}>List</a><a href="{{ agenda_view_url }}" {% if calendar_view == 'agenda' %}class="active" aria-current="page"{% endif %}>Agenda</a></nav>
       </header>
 
       {% if messages %}
@@ -63,7 +63,7 @@
             <div class="calendar-actions">
               <div class="calendar-availability-actions" role="group" aria-label="Practice availability">
               {% if workspace_permissions.appointments.edit %}<button class="btn btn-soft" type="button" title="Set availability" data-modal-target="{% if workspace_permissions.appointments.create %}appointment-create-modal{% else %}availability-modal{% endif %}" data-editor-open="availability" data-availability-date="{{ calendar_anchor_date|date:'Y-m-d' }}">Set availability</button>{% endif %}
-              <a class="btn btn-soft" href="#availability-changes" data-availability-review>Review availability</a>
+              <button class="btn btn-soft" type="button" data-modal-target="availability-changes">Review availability</button>
               </div>
               <nav class="calendar-period-nav" aria-label="Calendar period">
               <a class="btn btn-secondary" href="{{ previous_period_url }}" aria-label="Previous period" title="Previous period">‹</a>
@@ -94,7 +94,6 @@
                 <a class="{% if calendar_view == 'day' %}active{% endif %}" href="{{ day_view_url }}">Day</a>
                 <a class="{% if calendar_view == 'week' %}active{% endif %}" href="{{ week_view_url }}">Week</a>
                 <a class="{% if calendar_view == 'month' %}active{% endif %}" href="{{ month_view_url }}">Month</a>
-                <a class="{% if calendar_view == 'agenda' %}active{% endif %}" href="{{ agenda_view_url }}">Agenda</a>
               </nav>
             </div>
           </div>
@@ -199,8 +198,7 @@
       {% endif %}
 
       {% if calendar_view != 'list' %}
-      <details class="panel" id="availability-changes">
-        <summary id="availability-changes-summary">Review availability changes · {{ calendar_period_label }} ({{ calendar_availability_overrides|length }})</summary>
+      <dialog class="modal-dialog appointment-drawer availability-review-drawer" id="availability-changes" aria-labelledby="availability-changes-title"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Practice availability</p><h2 id="availability-changes-title">Review availability changes</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close availability review">×</button></div><div class="availability-review-body"><p>{{ calendar_period_label }} · {{ calendar_availability_overrides|length }} changes</p>
         <p>Date-specific changes apply to the whole practice and override weekly hours. {% if workspace_permissions.appointments.edit %}<a class="inline-link" href="{% url 'practice_settings:availability' %}">Review weekly hours</a>.{% endif %} Changing availability does not reschedule existing appointments.</p>
         <div class="table-wrap"><table>
           <thead><tr><th scope="col">Date</th><th scope="col">Availability</th><th scope="col">Hours</th><th scope="col">Note</th><th scope="col">Actions</th></tr></thead>
@@ -215,7 +213,7 @@
               </form>{% endif %}</td>
           </tr>{% empty %}<tr><td colspan="5">No date-specific changes in this period. Weekly hours apply when configured. Use Set availability to add a change.</td></tr>{% endfor %}</tbody>
         </table></div>
-      </details>
+      </div></div></dialog>
       {% endif %}
 
       {% if workspace_permissions.clients.create %}<dialog class="modal-dialog" id="client-create-modal">

@@ -7,6 +7,11 @@ services:
     image: nuviamy-rehearsal:local
     restart: "no"
     environment: &rehearsal_environment
+      PRACTICE_AI_ENABLED: "false"
+      PRACTICE_AI_GENERAL_AVAILABLE: "false"
+      PRACTICE_AI_PRACTICE_IDS: ""
+      PRACTICE_AI_BILLING_ENABLED: "false"
+      STRIPE_AI_MONTHLY_PRICE_ID: ""
       MIGRATION_REHEARSAL: "true"
       TELEHEALTH_ENABLED: "false"
       TELEHEALTH_GENERAL_AVAILABLE: "false"

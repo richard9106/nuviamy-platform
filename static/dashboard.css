@@ -660,13 +660,17 @@ th { color: var(--slate-500); font-size: 12px; text-transform: uppercase; letter
 
 .marketing-page { background: radial-gradient(ellipse at 10% 4%, var(--brand-pink), transparent 32%), radial-gradient(ellipse at 92% 12%, var(--brand-sage-soft), transparent 30%), var(--brand-cream); color: var(--slate-800); }
 .marketing-page .btn { min-height: 46px; padding-inline: 18px; border-radius: 12px; }
-.marketing-nav { position: sticky; top: 0; z-index: 30; width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 14px 0; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: rgba(255,250,251,.94); backdrop-filter: blur(18px); }
+.marketing-nav { position: sticky; top: 0; z-index: 30; width: 100%; margin: 0; padding: 14px clamp(16px, 2.5vw, 40px); display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 18px; border-bottom: 1px solid var(--border); background: rgba(255,250,251,.94); backdrop-filter: blur(18px); }
 .marketing-nav-check { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .marketing-nav-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.marketing-nav-content { display: contents; }
 .marketing-menu-button { display: none; }
-.marketing-nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; color: var(--slate-600); font-size: 14px; font-weight: 800; }
-.marketing-nav-links form { margin: 0; }
-.marketing-nav-links a:hover { color: var(--brand-700); }
+.marketing-nav-links, .marketing-nav-actions { display: flex; align-items: center; gap: 16px; color: var(--slate-600); font-size: 14px; font-weight: 800; white-space: nowrap; }
+.marketing-nav-links { justify-content: center; }
+.marketing-nav-actions { justify-content: flex-end; justify-self: end; }
+.marketing-nav-actions form { margin: 0; }
+.marketing-nav-content a:not(.btn):hover { color: var(--brand-700); }
+.marketing-nav-content .btn-primary:hover, .marketing-nav-content .btn-primary:focus-visible { color: #fff; }
 .marketing-nav a:focus-visible, .back-to-top:focus-visible, .content-links a:focus-visible { outline: 3px solid var(--brand-600); outline-offset: 3px; border-radius: 12px; }
 .marketing-hero { position: relative; isolation: isolate; width: 100%; margin: 0; min-height: 620px; display: grid; grid-template-columns: minmax(16px, 1fr) minmax(0, 690px) minmax(300px, 460px) minmax(16px, 1fr); column-gap: 30px; align-items: center; padding: clamp(24px, 4vw, 44px) 0; overflow: hidden; border-radius: 0; background: linear-gradient(90deg, rgba(255,255,255,.94), rgba(255,255,255,.82) 46%, rgba(255,255,255,.56)), url('/static/marketing/therapy-practice-hero-banner.webp') center / cover no-repeat; box-shadow: var(--shadow-2); }
 .marketing-hero > .hero-copy { grid-column: 2; }
@@ -1769,19 +1773,21 @@ body.cookie-notice-open { padding-bottom:var(--cookie-notice-space,300px); }
 .integrations-page [data-google-connect]:disabled { background: var(--slate-100); border-color: var(--slate-200); color: var(--slate-500); cursor: not-allowed; }
 
 /* Keep the full wordmark and navigation comfortable on tablet widths. */
-@media (max-width: 1100px) {
-  .marketing-nav { width: min(calc(100% - 24px), 1180px); display: block; gap: 0; padding: 12px 0; }
+@media (max-width: 1240px) {
+  .marketing-nav { display: block; gap: 0; padding: 12px 16px; }
   .marketing-nav-head { min-height: 46px; width: 100%; display: flex; align-items: center; justify-content: space-between; }
   .marketing-nav-head .brand { min-width: 0; }
   .marketing-menu-button { flex: 0 0 auto; margin-left: auto; }
   .marketing-menu-button { min-height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; display: inline-flex; align-items: center; gap: 9px; background: #fff; color: var(--brand-700); font-size: 13px; font-weight: 900; cursor: pointer; }
-  .marketing-nav-links { max-height: 0; overflow: hidden; display: grid; grid-template-columns: 1fr; gap: 8px; opacity: 0; transform: translateY(-4px); transition: max-height .24s ease, opacity .2s ease, transform .2s ease, padding .2s ease; }
-  .marketing-nav-check:checked ~ .marketing-nav-links { max-height: 70vh; overflow-y: auto; padding-top: 12px; opacity: 1; transform: translateY(0); }
-  .marketing-nav-links a { min-height: 42px; padding: 0 12px; border: 1px solid rgba(36, 85, 72, .14); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.9); text-align: center; }
-  .marketing-nav-links a.btn-primary { min-height: 44px; background: var(--brand-600); border-color: var(--brand-600); color: #fff; }
-  .marketing-nav-links a.btn-primary:hover, .marketing-nav-links a.btn-primary:focus-visible { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
-  .marketing-nav-links form, .marketing-nav-links form .btn { width: 100%; }
-  .marketing-nav-links .btn { width: 100%; }
+  .marketing-nav-content { max-height: 0; overflow: hidden; display: grid; gap: 12px; visibility: hidden; opacity: 0; transform: translateY(-4px); transition: max-height .24s ease, opacity .2s ease, transform .2s ease, padding .2s ease; }
+  .marketing-nav-check:checked ~ .marketing-nav-content { max-height: 70vh; overflow-y: auto; padding-top: 12px; visibility: visible; opacity: 1; transform: translateY(0); }
+  .marketing-nav-links { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .marketing-nav-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-self: stretch; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .marketing-nav-content a { min-height: 42px; padding: 0 12px; border: 1px solid rgba(36, 85, 72, .14); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.9); text-align: center; }
+  .marketing-nav-content a.btn-primary { min-height: 44px; background: var(--brand-600); border-color: var(--brand-600); color: #fff; }
+  .marketing-nav-content a.btn-primary:hover, .marketing-nav-content a.btn-primary:focus-visible { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
+  .marketing-nav-actions form, .marketing-nav-actions form .btn { width: 100%; }
+  .marketing-nav-actions .btn { width: 100%; }
 }
 
 /* Decorative foliage is quiet, noninteractive and absent from printouts. */

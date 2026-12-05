@@ -159,3 +159,15 @@ class JourneyMetric(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['day', 'event'], name='unique_daily_journey_metric')]
+
+
+class BlogMetric(models.Model):
+    """Aggregate public resource actions; never identities or clinical content."""
+    day = models.DateField()
+    article = models.CharField(max_length=100)
+    source = models.CharField(max_length=20)
+    event = models.CharField(max_length=20)
+    count = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['day', 'article', 'source', 'event'], name='unique_daily_blog_metric')]

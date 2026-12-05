@@ -489,6 +489,8 @@ class PracticeSignupView(FormView):
             return self.form_invalid(form)
         from apps.dashboard.website_metrics import record_metric
         record_metric(self.request, "signup")
+        from apps.dashboard.website_metrics import record_blog_metric, blog_attribution
+        record_blog_metric(self.request, blog_attribution(self.request), "signup")
         from .notifications import notify_new_signup
         transaction.on_commit(lambda: notify_new_signup(user))
         login(self.request, user)

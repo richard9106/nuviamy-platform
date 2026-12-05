@@ -13,6 +13,8 @@ PUBLIC_WEBSITE_PATHS = frozenset({
 
 BLOG_PATHS = {"/blog/", *(f"/blog/{slug}/" for slug in ARTICLES)}
 
+BLOG_ACTION_PATHS = {f'/blog/{slug}/{action}/' for slug in ARTICLES for action in ('download', 'start', 'explore')}
+
 
 class PublicWebsiteCanonicalMiddleware:
     def __init__(self, get_response):
@@ -21,6 +23,6 @@ class PublicWebsiteCanonicalMiddleware:
     def __call__(self, request):
         if (request.method in {'GET', 'HEAD'}
                 and request.get_host().split(':')[0].lower() == 'www.nuviamy.com'
-                and (request.path in PUBLIC_WEBSITE_PATHS or request.path in BLOG_PATHS)):
+                and (request.path in PUBLIC_WEBSITE_PATHS or request.path in BLOG_PATHS or request.path in BLOG_ACTION_PATHS)):
             return HttpResponsePermanentRedirect('https://nuviamy.com' + request.get_full_path())
         return self.get_response(request)

@@ -11,11 +11,18 @@ from django.contrib.staticfiles.storage import staticfiles_storage
 from django.test import Client
 
 client = Client()
-for asset in ('security-session.js', 'security.css', 'dashboard.css', 'favicon.svg', 'favicon.png', 'favicon.ico', 'marketing/source-links.js', 'branding/brand.css', 'branding/door.svg', 'branding/leaves.svg', 'branding/admin.css', 'branding/manrope-variable.ttf', 'marketing/nuviamy-social-terracotta.jpg', 'diagnosis-picker.js', 'password-tools.js', 'password-tools.css', 'appointment-editor.css', 'appointment-editor.js', 'appointment-recurrence.js', 'calendar-timing.js', 'telehealth/room.js', 'telehealth/room.css', 'telehealth/chime-sdk.js'):
+for asset in ('security-session.js', 'security.css', 'dashboard.css', 'favicon.svg', 'favicon.png', 'favicon.ico', 'marketing/source-links.js', 'marketing/blog.css', 'marketing/blog/assistant-workspace.webp', 'branding/brand.css', 'branding/door.svg', 'branding/leaves.svg', 'branding/admin.css', 'branding/manrope-variable.ttf', 'marketing/nuviamy-social-terracotta.jpg', 'diagnosis-picker.js', 'password-tools.js', 'password-tools.css', 'appointment-editor.css', 'appointment-editor.js', 'appointment-recurrence.js', 'calendar-timing.js', 'telehealth/room.js', 'telehealth/room.css', 'telehealth/chime-sdk.js'):
     url = staticfiles_storage.url(asset)
     response = client.get(url, secure=True)
     if response.status_code != 200:
         raise RuntimeError(f'Packaged asset unavailable: {asset} (HTTP {response.status_code})')
+    response.close()
+
+from apps.dashboard.blog import ARTICLES
+for slug in ARTICLES:
+    response = client.get(staticfiles_storage.url(f'marketing/resources/{slug}.pdf'), secure=True)
+    if response.status_code != 200:
+        raise RuntimeError(f'Packaged public PDF unavailable: {slug}')
     response.close()
 
 if client.get('/login/', secure=True).status_code != 200:

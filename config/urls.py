@@ -37,7 +37,7 @@ from apps.dashboard.platform_views import (
     PlatformUsersView, PlatformUserActionView, PlatformOffersView,
     PlatformSubscriptionsView, PlatformNotificationsView, PlatformContractsView, PlatformActivityView,
 )
-from apps.dashboard.blog import ARTICLES, blog_article, blog_index
+from apps.dashboard.blog import ARTICLES, blog_article, blog_index, blog_download, blog_start, blog_explore
 from apps.accounts.views import ConfirmLogoutView, ForcePasswordChangeView, RateLimitedPasswordResetView, RoleAwareLoginView
 from apps.portal.settings_urls import urlpatterns as portal_settings_patterns
 from apps.portal.intake_urls import urlpatterns as intake_patterns
@@ -116,6 +116,9 @@ urlpatterns = [
     path('client-portal-software-for-therapists/', ClientPortalSoftwarePageView.as_view(), name='client_portal_software'),
     path('mental-health-billing-software/', MentalHealthBillingSoftwarePageView.as_view(), name='mental_health_billing_software'),
     path('blog/', blog_index, name='blog'),
+    path('blog/<slug:slug>/download/', blog_download, name='blog_download'),
+    path('blog/<slug:slug>/start/', blog_start, name='blog_start'),
+    path('blog/<slug:slug>/explore/', blog_explore, name='blog_explore'),
     path('blog/<slug:slug>/', blog_article, name='blog_article'),
     path('robots.txt', TemplateView.as_view(template_name='marketing/robots.txt', content_type='text/plain'), name='robots_txt'),
     path('sitemap.xml', TemplateView.as_view(template_name='marketing/sitemap.xml', content_type='application/xml', extra_context={'blog_slugs': ARTICLES.keys()}), name='sitemap_xml'),

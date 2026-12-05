@@ -1,6 +1,14 @@
 """Public guides for therapists who run a private practice."""
 
-from django.http import Http404
+import json
+from urllib.parse import urlencode
+from django.http import Http404, FileResponse, HttpResponseRedirect
+from django.urls import reverse
+from django.views.decorators.http import require_safe
+from django.contrib.staticfiles import finders
+from django.contrib.staticfiles.storage import staticfiles_storage
+from .blog_resources import RESOURCES
+
 from django.shortcuts import render
 
 
@@ -29,21 +37,164 @@ ARTICLES = {
         "product_label": "Explore the NuviaMy client portal and forms",
         "body": "marketing/blog/therapy_intake_checklist.html",
     },
+    "therapy-appointment-cancellation-email-templates": {
+        "title": "Therapy Appointment Cancellation Email Templates",
+        "description": "Copy practical cancellation and rescheduling messages, then check the calendar, recipient and practice policy before sending.",
+        "category": "Scheduling and communication",
+        "product_url": "therapy_scheduling_software",
+        "product_label": "Explore the NuviaMy appointment workflow",
+        "body": "marketing/blog/cancellation_templates.html",
+    },
+    "administrative-assistant-calendar-access-for-therapists": {
+        "title": "Give Your Assistant Calendar Access Without Sharing Clinical Notes",
+        "description": "Delegate scheduling, contacts and portal invitations with a separate administrative role. Use this checklist to review access and hand-offs.",
+        "category": "Practice team",
+        "product_url": "features",
+        "product_label": "Explore administrative assistant access",
+        "body": "marketing/blog/assistant_access.html",
+    },
 }
 
 
+ARTICLE_DEMOS = {
+    "private-practice-checklist-for-therapists": (
+        "marketing/product-overview.webp",
+        "NuviaMy practice workspace with fictional demonstration data",
+    ),
+    "therapy-progress-note-template": (
+        "marketing/clinical-notes/create.webp",
+        "NuviaMy note editor with fictional demonstration data",
+    ),
+    "therapy-intake-checklist": (
+        "marketing/product-forms.webp",
+        "NuviaMy client forms workspace with fictional demonstration data",
+    ),
+    "therapy-appointment-cancellation-email-templates": (
+        "marketing/product-scheduling.webp",
+        "NuviaMy calendar with fictional demonstration appointments",
+    ),
+    "administrative-assistant-calendar-access-for-therapists": (
+        "marketing/blog/assistant-workspace.webp",
+        "NuviaMy administrative workspace with fictional demonstration data",
+    ),
+}
+
+
+def get_article(slug):
+    if slug not in ARTICLES:
+        raise Http404
+    return ARTICLES[slug]
+
+
+def attributed_url(request, path, slug):
+    from .website_metrics import acquisition_source, SOURCES
+
+    params = {"blog_article": slug}
+    source = acquisition_source(request)
+    if source in SOURCES:
+        params["utm_source"] = source
+    return path + "?" + urlencode(params)
+
+
+@require_safe
 def blog_index(request):
     return render(request, "marketing/blog/index.html", {"articles": ARTICLES})
 
 
+@require_safe
 def blog_article(request, slug):
-    article = ARTICLES.get(slug)
-    if article is None:
-        raise Http404
-    return render(request, "marketing/blog/article.html", {
-        "article": article,
-        "seo_title": f"{article['title']} | NuviaMy",
-        "related_articles": {
-            key: value for key, value in ARTICLES.items() if key != slug
+    article = get_article(slug)
+    request.blog_article = slug
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": article["title"],
+        "description": article["description"],
+        "dateModified": "2026-12-05",
+        "mainEntityOfPage": "https://nuviamy.com"
+        + reverse("blog_article", args=[slug]),
+        "author": {
+            "@type": "Organization",
+            "name": "NuviaMy",
+            "url": "https://nuviamy.com/",
         },
-    })
+        "publisher": {
+            "@type": "Organization",
+            "name": "NuviaMy",
+            "url": "https://nuviamy.com/",
+        },
+    }
+    return render(
+        request,
+        "marketing/blog/article.html",
+        {
+            "article": article,
+            "article_slug": slug,
+            "resource": RESOURCES[slug],
+            "demo": ARTICLE_DEMOS[slug],
+            "article_schema": json.dumps(schema).replace("<", r"\u003c"),
+            "trial_url": attributed_url(
+                request, reverse("blog_start", args=[slug]), slug
+            ),
+            "product_url": attributed_url(
+                request, reverse("blog_explore", args=[slug]), slug
+            ),
+            "download_url": attributed_url(
+                request, reverse("blog_download", args=[slug]), slug
+            ),
+            "seo_title": f"{article['title']} | NuviaMy",
+            "related_articles": {
+                key: value for key, value in ARTICLES.items() if key != slug
+            },
+        },
+    )
+
+
+@require_safe
+def blog_download(request, slug):
+    get_article(slug)
+    from .website_metrics import record_blog_metric
+
+    filename = f"marketing/resources/{slug}.pdf"
+    local = finders.find(filename)
+    resource = open(local, "rb") if local else staticfiles_storage.open(filename, "rb")
+    if request.method == "GET":
+        record_blog_metric(request, slug, "download")
+    response = FileResponse(
+        resource,
+        as_attachment=True,
+        filename=f"nuviamy-{slug}.pdf",
+        content_type="application/pdf",
+    )
+    response["X-Robots-Tag"] = "noindex"
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@require_safe
+def blog_start(request, slug):
+    get_article(slug)
+    from .website_metrics import record_blog_metric
+
+    if request.method == "GET":
+        record_blog_metric(request, slug, "trial_click")
+    response = HttpResponseRedirect(attributed_url(request, reverse("signup"), slug))
+    response["Cache-Control"] = "private, no-store"
+    response["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@require_safe
+def blog_explore(request, slug):
+    article = get_article(slug)
+    from .website_metrics import record_blog_metric
+
+    if request.method == "GET":
+        record_blog_metric(request, slug, "product_click")
+    response = HttpResponseRedirect(
+        attributed_url(request, reverse(article["product_url"]), slug)
+    )
+    response["Cache-Control"] = "private, no-store"
+    response["X-Robots-Tag"] = "noindex"
+    return response

@@ -18,4 +18,4 @@
 {% if seo_path == '/help/' and request.GET.q or seo_path == '/help/contact/' and request.GET.sent %}<meta name="robots" content="noindex,follow">{% endif %}
 <link rel="stylesheet" href="{% static 'marketing/site.css' %}">
 
-<script src="{% static 'marketing/source-links.js' %}" data-source="{{ request.marketing_source }}" defer></script>
+<script src="{% static 'marketing/source-links.js' %}" data-source="{{ request.marketing_source }}" data-article="{{ request.blog_article|default:'' }}" defer></script>

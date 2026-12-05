@@ -53,9 +53,44 @@ class PublicWebsiteMetricsMiddleware:
         if request.path not in TRACKED_PATHS and request.path != '/accounts/signup/':
             return self.get_response(request)
         request.marketing_source = acquisition_source(request)
+        request.blog_article = blog_attribution(request)
         response = self.get_response(request)
         if (request.method == 'GET' and response.status_code == 200
                 and request.path in TRACKED_PATHS
                 and not request.user.is_authenticated):
             record_metric(request, 'pageview')
+            from .blog import ARTICLES
+            slug = next((slug for slug in ARTICLES if request.path == f'/blog/{slug}/'), '')
+            if slug:
+                record_blog_metric(request, slug, 'view')
         return response
+
+
+def blog_attribution(request):
+    """Accept only known public article identifiers; no arbitrary URLs or storage."""
+    from .blog import ARTICLES
+    value = request.POST.get('marketing_article') if request.method == 'POST' else request.GET.get('blog_article')
+    return value if value in ARTICLES else ''
+
+
+def record_blog_metric(request, article, event):
+    from .models import BlogMetric
+    from .blog import ARTICLES
+    allowed_paths = {f'/blog/{article}/', f'/blog/{article}/download/', f'/blog/{article}/start/', f'/blog/{article}/explore/', '/accounts/signup/'}
+    if request.path not in allowed_paths:
+        return
+    if not settings.PUBLIC_WEBSITE_METRICS_ENABLED or article not in ARTICLES or event not in {
+            'view', 'download', 'product_click', 'trial_click', 'signup'}:
+        return
+    if getattr(getattr(request, 'user', None), 'is_authenticated', False):
+        return
+    if any(bot in request.META.get('HTTP_USER_AGENT', '').lower()
+           for bot in ('bot', 'crawler', 'spider', 'headless', 'curl', 'wget')):
+        return
+    try:
+        with transaction.atomic():
+            row, _ = BlogMetric.objects.get_or_create(day=timezone.localdate(), article=article,
+                source=acquisition_source(request), event=event)
+            BlogMetric.objects.filter(pk=row.pk).update(count=F('count') + 1)
+    except DatabaseError:
+        logger.warning('Public resource counter unavailable')

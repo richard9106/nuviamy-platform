@@ -1,27 +1,30 @@
-{% extends 'marketing/blog/base.html' %}
+{% extends 'marketing/blog/base.html' %}{% load static %}
 {% block seo %}
-  {% url 'blog_article' request.resolver_match.kwargs.slug as canonical_path %}
+  {% url 'blog_article' article_slug as canonical_path %}
   {% include 'marketing/partials/seo.html' with seo_title=seo_title seo_description=article.description seo_path=canonical_path seo_type='article' %}
+  <script type="application/ld+json">{{ article_schema|safe }}</script>
+  <link rel="stylesheet" href="{% static 'marketing/blog.css' %}">
 {% endblock %}
 {% block content %}
-  <article class="article-card">
-    <p><a href="{% url 'blog' %}">← Back to the blog</a></p>
-    <p class="eyebrow coral-eyebrow">{{ article.category }}</p>
-    <h1>{{ article.title }}</h1>
-    <p class="lead">{{ article.description }}</p>
-    <p>By the NuviaMy team</p>
-    {% include article.body %}
-    <div class="article-cta">
-      <h2>See the workflow in NuviaMy</h2>
-      <a class="btn btn-primary" href="{% url article.product_url %}">{{ article.product_label }}</a>
-    </div>
-    <section>
-      <h2>More guides for your practice</h2>
-      <ul>
-        {% for slug, related in related_articles.items %}
-          <li><a href="{% url 'blog_article' slug %}">{{ related.title }}</a></li>
-        {% endfor %}
-      </ul>
-    </section>
-  </article>
+<article class="article-card resource-article">
+  <a class="resource-back" href="{% url 'blog' %}">← All practice resources</a>
+  <p class="eyebrow coral-eyebrow">{{ article.category }}</p>
+  <h1>{{ article.title }}</h1>
+  <p class="lead">{{ article.description }}</p>
+  <p class="resource-byline">Published by NuviaMy · Updated <time datetime="2026-12-05">December 5, 2026</time><br>Editorial contact: <a href="https://rmarles.com/" rel="noopener" target="_blank">Richard Marles</a>, founder and developer. Product and practice-workflow guidance.</p>
+  <aside class="resource-download" aria-label="Free resource">
+    <div><span class="eyebrow">FREE PRACTICE RESOURCE</span><h2>{{ resource.title }}</h2><p>A printable PDF. No email or account required.</p></div>
+    <a class="btn btn-secondary" href="{{ download_url }}">Download free PDF ↓</a>
+  </aside>
+  {% include article.body %}
+  <section class="resource-demo" id="nuviamy-workflow">
+    <p class="eyebrow">TRY THE WORKFLOW</p><h2>Put the next step in one workspace</h2>
+    <figure><img src="{% static demo.0 %}" alt="{{ demo.1 }}" loading="lazy" decoding="async"><figcaption>Actual NuviaMy interface · Fictional demonstration data.</figcaption></figure>
+    <p>Keep scheduling, forms, clinical documentation and follow-up together. Explore the relevant workflow before deciding whether NuviaMy fits your practice.</p>
+    <a class="inline-link" href="{{ product_url }}">{{ article.product_label }} →</a>
+  </section>
+  <section class="article-cta resource-trial"><h2>Prepare your first session in NuviaMy</h2><p>Start a 30-day trial without a card. Follow the setup guide with fictional data while you explore the workflow. Review your practice agreements and applicable requirements before using real client records.</p><a class="btn btn-primary" href="{{ trial_url }}">Start your free trial →</a><p class="resource-caption">Looking for the founding therapist program? <a href="{% url 'founding_therapists' %}">Request an invitation</a>.</p></section>
+  <section><h2>Continue with the next task</h2><ul>{% for slug, related in related_articles.items %}<li><a href="{% url 'blog_article' slug %}">{{ related.title }}</a></li>{% endfor %}</ul></section>
+  <details class="resource-editorial"><summary>About these resources and anonymous counters</summary><p>These are original operational resources published by NuviaMy. They do not replace clinical judgment, professional requirements, payer rules or legal advice. No clinical reviewer or professional endorsement is claimed. Examples use fictional details.</p><p>When enabled, we count resource views, downloads, product/trial clicks and registrations in daily totals by public article identifier and broad referral channel. No visitor identifier, IP address or clinical information is stored in these counters. Attribution travels in allowlisted links and form fields, without analytics cookies or browser storage; it may be incomplete. See our <a href="{% url 'privacy_policy' %}">Privacy Notice</a>.</p></details>
+</article>
 {% endblock %}

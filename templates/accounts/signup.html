@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="{% static 'signup.css' %}">
   {% include 'partials/password_tools_assets.html' %}
   <script src="{% static 'signup.js' %}" defer></script>
-  <script src="{% static 'marketing/source-links.js' %}" data-source="{{ request.marketing_source }}" defer></script>
+  <script src="{% static 'marketing/source-links.js' %}" data-source="{{ request.marketing_source }}" data-article="{{ request.blog_article|default:'' }}" defer></script>
 </head>
 <body class="signup-page">
   <main class="signup-shell">
@@ -27,6 +27,7 @@
     <section class="signup-card" aria-label="Create your account">
       <form method="post" class="signup-form" data-signup-wizard novalidate>
         {% csrf_token %}{{ form.invitation }}{{ form.agreement_digest }}
+        <input type="hidden" name="marketing_article" value="{{ request.blog_article|default:'' }}">
         <input type="hidden" name="plan" value="{{ selected_plan }}">
         <input type="hidden" name="period" value="{{ selected_period }}">
         <div class="signup-progress" data-signup-progress hidden>

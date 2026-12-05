@@ -1,0 +1,23 @@
+.resource-article { max-width: 1080px; margin-inline: auto; }
+.resource-article h1 { max-width: 22ch; text-wrap: balance; }
+.resource-article h2 { margin-top: 1.8rem; scroll-margin-top: 7rem; }
+.resource-article p,.resource-article li { line-height: 1.8; }
+.resource-back,.resource-byline,.resource-caption { font-size: .92rem; }
+.resource-byline { color: #67564d; margin-block: 1.3rem 2rem; }
+.resource-download { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.5rem; background: #edf2e9; border: 1px solid #cddac9; border-radius: 20px; margin-block: 2rem; }
+.resource-download h2 { margin: .4rem 0; font-size: 1.45rem; }
+.resource-download p { margin: .4rem 0 0; }
+.resource-download .btn { flex-shrink: 0; }
+.resource-copy { background: #fffafb; border: 1px solid #d5dfd2; padding: 1.4rem; border-radius: 14px; white-space: pre-wrap; font: inherit; line-height: 1.8; overflow-wrap: anywhere; }
+.resource-demo { background: #f9edef; padding: 1.5rem; border-radius: 20px; margin-block: 2.5rem; }
+.resource-demo h2 { margin-top: .5rem; }
+.resource-demo figure { margin: 1.2rem 0; }
+.resource-demo img { width: 100%; height: auto; border: 1px solid #d5dfd2; border-radius: 14px; }
+.resource-demo figcaption { font-size: .85rem; margin-top: .6rem; color: #67564d; }
+.resource-trial { margin-block: 2.5rem; }
+.resource-trial h2 { margin-top: 0; }
+.resource-editorial { border-top: 1px solid #d5dfd2; margin-top: 2rem; padding-top: 1.2rem; font-size: .9rem; }
+.resource-editorial summary { cursor: pointer; font-weight: 700; }
+.resource-article .btn-primary,.resource-article .btn-primary:hover,.resource-article .btn-primary:focus-visible { color: #fff; background: #245548; }
+.resource-article .btn-primary:hover { background: #183e35; }
+@media (max-width: 680px) { .resource-download { flex-direction: column; align-items: stretch; padding: 1.1rem; } .resource-download .btn { text-align: center; white-space: normal; } .resource-demo { padding: 1rem; } .resource-article h1 { font-size: clamp(2rem,8vw,3rem); } }

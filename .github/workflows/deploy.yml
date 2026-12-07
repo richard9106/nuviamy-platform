@@ -63,6 +63,8 @@ jobs:
         run: python -m ops.check_translations
       - name: Check automatic language selection
         run: node ops/check_language_switcher.cjs
+      - name: Check private practice budget calculator
+        run: node ops/check_practice_budget.cjs
       - name: Check public feature carousel
         run: node ops/check_features_carousel.cjs
       - name: Check video waiting room and media lifecycle

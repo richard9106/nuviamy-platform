@@ -1,7 +1,7 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <link rel="stylesheet" href="{% static 'assistant-chat.css' %}">
-<button type="button" class="ai-chat-launcher" data-ai-launcher aria-label="Open NuviaMy Assistant" aria-expanded="false" aria-controls="ai-floating-panel" title="NuviaMy Assistant">
+<button type="button" class="ai-chat-launcher" data-ai-launcher aria-label="{% filter force_escape %}{% translate "Open NuviaMy Assistant" %}{% endfilter %}" aria-expanded="false" aria-controls="ai-floating-panel" title="{% filter force_escape %}{% translate "NuviaMy Assistant" %}{% endfilter %}">
   <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M10 3h4M5 10H3v7h2M19 10h2v7h-2"/><rect x="5" y="6" width="14" height="14" rx="4"/><path d="M9 11v2M15 11v2M9 16c2 1 4 1 6 0"/></svg>
 </button>
-<aside id="ai-floating-panel" class="ai-chat-floating" aria-label="NuviaMy Assistant" hidden>{% include 'practice_ai/chat_panel.html' with floating=True %}</aside>
+<aside id="ai-floating-panel" class="ai-chat-floating" aria-label="{% filter force_escape %}{% translate "NuviaMy Assistant" %}{% endfilter %}" hidden>{% include 'practice_ai/chat_panel.html' with floating=True %}</aside>
 <script src="{% static 'assistant-chat.js' %}" defer></script>

@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 import uuid
 from pathlib import PurePath
 from django import forms
@@ -6,7 +8,7 @@ from apps.billing.insurance import available_payers
 from apps.documents.uploads import validate_document_upload
 
 
-class PortalProfileForm(forms.Form):
+class PortalProfileForm(InterfaceFormMixin, forms.Form):
     submission_key = forms.UUIDField(initial=uuid.uuid4, widget=forms.HiddenInput)
     first_name = forms.CharField(max_length=80, label='Legal first name')
     last_name = forms.CharField(max_length=80, label='Legal last name')
@@ -57,7 +59,7 @@ class PortalProfileForm(forms.Form):
     def clean_date_of_birth(self):
         value = self.cleaned_data['date_of_birth']
         if value and value > timezone.localdate():
-            raise forms.ValidationError('Date of birth cannot be in the future.')
+            raise forms.ValidationError(ui_text('Date of birth cannot be in the future.'))
         return value
 
     def clean(self):
@@ -67,7 +69,7 @@ class PortalProfileForm(forms.Form):
             if upload:
                 try:
                     if PurePath(upload.name).suffix.lower() not in {'.png','.jpg','.jpeg','.pdf'}:
-                        raise forms.ValidationError('Use a PNG, JPEG or PDF file up to 10 MB.')
+                        raise forms.ValidationError(ui_text('Use a PNG, JPEG or PDF file up to 10 MB.'))
                     validate_document_upload(upload)
                 except forms.ValidationError as error:
                     self.add_error(name, error)

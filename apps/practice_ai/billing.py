@@ -1,4 +1,5 @@
 """Optional $9/month per-practice add-on, isolated from per-user subscriptions."""
+from django.utils.translation import gettext_lazy as ui_text
 
 from datetime import datetime, timezone as dt_timezone
 import stripe
@@ -30,12 +31,12 @@ def validate_price(price):
         and recurring.get("interval_count", 1) == 1
         and recurring.get("usage_type", "licensed") == "licensed"
     ):
-        raise ValidationError("The assistant price is not configured correctly.")
+        raise ValidationError(ui_text("The assistant price is not configured correctly."))
 
 
 def checkout(request, practice):
     if not configured():
-        raise ValidationError("The optional add-on is not available for purchase yet.")
+        raise ValidationError(ui_text("The optional add-on is not available for purchase yet."))
     base = getattr(practice, "subscription", None)
     if (
         not base
@@ -44,7 +45,7 @@ def checkout(request, practice):
         or not base.stripe_customer_id
     ):
         raise ValidationError(
-            "Activate your main NuviaMy subscription before adding the assistant package."
+            ui_text("Activate your main NuviaMy subscription before adding the assistant package.")
         )
     stripe.api_key = settings.STRIPE_SECRET_KEY
     validate_price(stripe.Price.retrieve(settings.STRIPE_AI_MONTHLY_PRICE_ID))
@@ -55,7 +56,7 @@ def checkout(request, practice):
         addon, _ = AssistantAddon.objects.get_or_create(practice=practice)
         if addon.status in {"active", "trialing", "past_due", "unpaid"}:
             raise ValidationError(
-                "Manage your existing add-on before starting another subscription."
+                ui_text("Manage your existing add-on before starting another subscription.")
             )
         if addon.stripe_checkout_id and addon.status == "pending":
             pending = stripe.checkout.Session.retrieve(addon.stripe_checkout_id)
@@ -63,7 +64,7 @@ def checkout(request, practice):
                 return pending.url
             if pending.get("status") == "complete":
                 raise ValidationError(
-                    "Payment is being confirmed. Do not start another purchase."
+                    ui_text("Payment is being confirmed. Do not start another purchase.")
                 )
         # A canceled package may be purchased again. Only the new exact Checkout ID can bind it.
         addon.stripe_subscription_id = ""
@@ -209,7 +210,7 @@ def handle_event(event):
 
 def cancel(addon):
     if not addon or not addon.stripe_subscription_id:
-        raise ValidationError("No assistant subscription to cancel.")
+        raise ValidationError(ui_text("No assistant subscription to cancel."))
     stripe.api_key = settings.STRIPE_SECRET_KEY
     subscription = stripe.Subscription.modify(
         addon.stripe_subscription_id,

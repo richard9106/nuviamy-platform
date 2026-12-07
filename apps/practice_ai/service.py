@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 import json
 from datetime import timedelta, timezone as dt_timezone
 from decimal import Decimal
@@ -35,14 +36,14 @@ def generate(request, tool, form):
         old = ActionPlan.objects.filter(pk=form.cleaned_data["request_id"]).first()
         if old:
             if old.practice_id != practice.pk or old.user_id != request.user.pk:
-                raise ValidationError("Invalid request identifier.")
+                raise ValidationError(ui_text("Invalid request identifier."))
             return old
         usage, _ = MonthlyUsage.objects.get_or_create(
             practice=practice, month=month_start()
         )
         if usage.requests >= allowance(practice):
             raise ValidationError(
-                "Your practice has reached its monthly allowance. No overage is charged."
+                ui_text("Your practice has reached its monthly allowance. No overage is charged.")
             )
         budget, _ = MonthlyBudget.objects.get_or_create(month=month_start())
         budget = MonthlyBudget.objects.select_for_update().get(pk=budget.pk)
@@ -50,7 +51,7 @@ def generate(request, tool, form):
             str(settings.PRACTICE_AI_BUDGET_USD)
         ):
             raise ValidationError(
-                "The assistant has reached its service budget. Try again next month."
+                ui_text("The assistant has reached its service budget. Try again next month.")
             )
         budget.reserved_usd += RESERVATION
         budget.save(update_fields=["reserved_usd"])
@@ -73,7 +74,7 @@ def generate(request, tool, form):
         # SDK exceptions can contain request/response data. Do not log them or render them.
         ActionPlan.objects.filter(pk=plan.pk).update(status="failed")
         raise ValidationError(
-            "The assistant is unavailable. No practice records were created. This attempt counts toward your allowance."
+            ui_text("The assistant is unavailable. No practice records were created. This attempt counts toward your allowance.")
         ) from None
     with transaction.atomic():
         plan = ActionPlan.objects.select_for_update().get(pk=plan.pk)
@@ -110,7 +111,7 @@ def apply(request, plan_id):
         if plan.status == "applied":
             return plan
         if plan.status != "ready" or plan.expires_at <= timezone.now():
-            raise ValidationError("This proposal expired. Prepare a new request.")
+            raise ValidationError(ui_text("This proposal expired. Prepare a new request."))
         objects = objects_for(plan, request.user)
         for obj in objects:
             obj.full_clean()

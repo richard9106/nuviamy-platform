@@ -1,4 +1,5 @@
 """Explicit client attestation to the frozen assigned form and reviewed answers."""
+from apps.accounts.localized_forms import InterfaceFormMixin
 import hashlib
 import json
 from django import forms
@@ -10,7 +11,7 @@ CONSENT = 'I reviewed this completed form and choose to sign and submit it elect
 SALT = 'portal.intake-review.v1'
 
 
-class SignatureAttestationForm(forms.Form):
+class SignatureAttestationForm(InterfaceFormMixin, forms.Form):
     signer_name = forms.CharField(max_length=200, min_length=2, label='Your full name')
     consent = forms.BooleanField(label=CONSENT)
 

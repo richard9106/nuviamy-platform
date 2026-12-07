@@ -1,35 +1,36 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NuviaMy Dashboard</title>
+  <title>{% translate "NuviaMy Dashboard" %}</title>
   <link rel="stylesheet" href="{% static 'dashboard.css' %}">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page dashboard-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page dashboard-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Your daily workspace' card_text='Keep clients, sessions, notes, and billing together.' %}
 
     <main class="app-main" data-tour-target="workspace">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
         <div class="quick-actions">
-          {% if workspace_permissions.clients.create %}<a class="btn btn-primary" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">+ New client</a>{% endif %}
-          {% if workspace_permissions.appointments.create %}<a class="btn btn-secondary" href="{% url 'appointments:create' %}" data-modal-target="appointment-create-modal">+ New appointment</a>{% endif %}
-          {% if workspace_permissions.tasks.create %}<a class="btn btn-soft" href="{% url 'tasks_list' %}">+ New task</a>{% endif %}
-          {% if workspace_permissions.clients.view %}<a class="btn btn-soft" href="{% url 'clients:list' %}">Client directory</a>{% endif %}
+          {% if workspace_permissions.clients.create %}<a class="btn btn-primary" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">{% translate "+ New client" %}</a>{% endif %}
+          {% if workspace_permissions.appointments.create %}<a class="btn btn-secondary" href="{% url 'appointments:create' %}" data-modal-target="appointment-create-modal">{% translate "+ New appointment" %}</a>{% endif %}
+          {% if workspace_permissions.tasks.create %}<a class="btn btn-soft" href="{% url 'tasks_list' %}">{% translate "+ New task" %}</a>{% endif %}
+          {% if workspace_permissions.clients.view %}<a class="btn btn-soft" href="{% url 'clients:list' %}">{% translate "Client directory" %}</a>{% endif %}
         </div>
         {% include 'partials/trial_toolbar_notice.html' %}
         {% include 'partials/message_bell.html' %}<details class="profile-menu">
           <summary>{{ request.user.first_name|default:request.user.username }}</summary>
           <div class="profile-menu-panel">
-            <a href="{% url 'profile_settings' %}">Profile settings</a>
+            <a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>
             {% if request.user.is_staff %}
-              <a href="/admin/">Admin</a>
+              <a href="/admin/">{% translate "Admin" %}</a>
             {% endif %}
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}
-              <button type="submit">Sign out</button>
+              <button type="submit">{% translate "Sign out" %}</button>
             </form>
           </div>
         </details>
@@ -41,59 +42,59 @@
           {% include 'dashboard/partials_first_session_card.html' %}
         </div>
         <div class="welcome-actions">
-          {% if first_session.steps %}<a class="btn {% if first_session.steps and not first_session.finished %}btn-primary{% else %}btn-secondary{% endif %}" href="{% url 'getting_started' %}">{% if first_session.finished %}First session guide{% elif first_session.prepared and first_session.ended %}Complete session follow-up{% elif first_session.prepared %}Review your first session{% elif first_session.completed %}Continue your first session{% else %}Start your first session{% endif %}</a>{% endif %}
-          <button class="btn btn-secondary" type="button" data-tour-open aria-label="Start guided tour">Quick tour</button>
-          {% if first_session.steps and not first_session.hidden and not first_session.finished %}<form method="post" action="{% url 'first_session_action' %}">{% csrf_token %}<button class="inline-link" name="action" value="pause">Remind me later</button></form>{% endif %}
+          {% if first_session.steps %}<a class="btn {% if first_session.steps and not first_session.finished %}btn-primary{% else %}btn-secondary{% endif %}" href="{% url 'getting_started' %}">{% if first_session.finished %}{% translate "First session guide" %}{% elif first_session.prepared and first_session.ended %}{% translate "Complete session follow-up" %}{% elif first_session.prepared %}{% translate "Review your first session" %}{% elif first_session.completed %}{% translate "Continue your first session" %}{% else %}{% translate "Start your first session" %}{% endif %}</a>{% endif %}
+          <button class="btn btn-secondary" type="button" data-tour-open aria-label="{% filter force_escape %}{% translate "Start guided tour" %}{% endfilter %}">{% translate "Quick tour" %}</button>
+          {% if first_session.steps and not first_session.hidden and not first_session.finished %}<form method="post" action="{% url 'first_session_action' %}">{% csrf_token %}<button class="inline-link" name="action" value="pause">{% translate "Remind me later" %}</button></form>{% endif %}
         </div>
       </section>
 
-      <section class="stats dashboard-metrics" aria-label="Practice metrics" data-tour-target="metrics">
-        {% if workspace_permissions.appointments.view %}<a class="stat-card dashboard-metric" href="{% url 'appointments:list' %}?view=agenda"><div class="dashboard-metric-head"><span>Today's sessions</span><span class="dashboard-metric-icon">{% include 'partials/nav_icon.html' with icon='appointments' %}</span></div><strong>{{ today_appointment_count }}</strong><small>Appointments on today's calendar</small></a>{% endif %}
-        {% if workspace_permissions.tasks.view %}<a class="stat-card dashboard-metric" href="#dashboard-tasks-title"><div class="dashboard-metric-head"><span>Pending tasks</span><span class="dashboard-metric-icon aqua">{% include 'partials/nav_icon.html' with icon='intake' %}</span></div><strong>{{ task_count }}</strong><small>Follow-ups and alerts needing attention</small></a>{% endif %}
-        {% if workspace_permissions.clients.view %}<a class="stat-card dashboard-metric" href="{% url 'clients:list' %}"><div class="dashboard-metric-head"><span>Active clients</span><span class="dashboard-metric-icon">{% include 'partials/nav_icon.html' with icon='clients' %}</span></div><strong>{{ active_client_count }}</strong><small>Active records in your practice</small></a>{% endif %}
-        {% if workspace_permissions.billing.view %}<a class="stat-card dashboard-metric" href="{% url 'billing:list' %}"><div class="dashboard-metric-head"><span>Monthly revenue</span><span class="dashboard-metric-icon aqua">{% include 'partials/nav_icon.html' with icon='billing' %}</span></div><strong>${{ monthly_revenue|floatformat:2 }}</strong><small>Paid invoices this month · USD</small></a>{% endif %}
+      <section class="stats dashboard-metrics" aria-label="{% filter force_escape %}{% translate "Practice metrics" %}{% endfilter %}" data-tour-target="metrics">
+        {% if workspace_permissions.appointments.view %}<a class="stat-card dashboard-metric" href="{% url 'appointments:list' %}?view=agenda"><div class="dashboard-metric-head"><span>{% translate "Today's sessions" %}</span><span class="dashboard-metric-icon">{% include 'partials/nav_icon.html' with icon='appointments' %}</span></div><strong>{{ today_appointment_count }}</strong><small>{% translate "Appointments on today's calendar" %}</small></a>{% endif %}
+        {% if workspace_permissions.tasks.view %}<a class="stat-card dashboard-metric" href="#dashboard-tasks-title"><div class="dashboard-metric-head"><span>{% translate "Pending tasks" %}</span><span class="dashboard-metric-icon aqua">{% include 'partials/nav_icon.html' with icon='intake' %}</span></div><strong>{{ task_count }}</strong><small>{% translate "Follow-ups and alerts needing attention" %}</small></a>{% endif %}
+        {% if workspace_permissions.clients.view %}<a class="stat-card dashboard-metric" href="{% url 'clients:list' %}"><div class="dashboard-metric-head"><span>{% translate "Active clients" %}</span><span class="dashboard-metric-icon">{% include 'partials/nav_icon.html' with icon='clients' %}</span></div><strong>{{ active_client_count }}</strong><small>{% translate "Active records in your practice" %}</small></a>{% endif %}
+        {% if workspace_permissions.billing.view %}<a class="stat-card dashboard-metric" href="{% url 'billing:list' %}"><div class="dashboard-metric-head"><span>{% translate "Monthly revenue" %}</span><span class="dashboard-metric-icon aqua">{% include 'partials/nav_icon.html' with icon='billing' %}</span></div><strong>{{ monthly_revenue|money:'USD' }}</strong><small>{% translate "Paid invoices this month · USD" %}</small></a>{% endif %}
       </section>
 
-      <section class="performance-grid" aria-label="Practice performance">
+      <section class="performance-grid" aria-label="{% filter force_escape %}{% translate "Practice performance" %}{% endfilter %}">
         {% if workspace_permissions.billing.view %}<article class="panel performance-panel">
-          <div class="panel-head compact"><div><h2 id="revenue-chart-title">Revenue trend</h2><p>Paid invoices · last six months · USD</p></div><span class="chart-type-label">Trend</span></div>
+          <div class="panel-head compact"><div><h2 id="revenue-chart-title">{% translate "Revenue trend" %}</h2><p>{% translate "Paid invoices · last six months · USD" %}</p></div><span class="chart-type-label">{% translate "Trend" %}</span></div>
           <div class="dashboard-line-chart" aria-hidden="true">
             <svg viewBox="0 0 520 180" preserveAspectRatio="none" focusable="false">
-              {% for tick in revenue_chart_ticks %}<line x1="36" y1="{{ tick.y }}" x2="504" y2="{{ tick.y }}" class="chart-gridline"/><text x="29" y="{{ tick.y }}" text-anchor="end" dy="4">${{ tick.value|floatformat:"-2" }}</text>{% endfor %}
-              <polygon points="{{ revenue_chart_area }}" class="chart-area"/>
-              <polyline points="{{ revenue_chart_points }}" class="chart-line"/>
-              {% for month in revenue_chart_months %}<text x="{{ month.x }}" y="174" text-anchor="middle">{{ month.label }}</text>{% endfor %}
+              {% for tick in revenue_chart_ticks %}<line x1="36" y1="{{ tick.y|unlocalize }}" x2="504" y2="{{ tick.y|unlocalize }}" class="chart-gridline"/><text x="29" y="{{ tick.y|unlocalize }}" text-anchor="end" dy="4">{{ tick.value|floatformat:"-2"|money:'USD' }}</text>{% endfor %}
+              <polygon points="{{ revenue_chart_area|unlocalize }}" class="chart-area"/>
+              <polyline points="{{ revenue_chart_points|unlocalize }}" class="chart-line"/>
+              {% for month in revenue_chart_months %}<text x="{{ month.x|unlocalize }}" y="174" text-anchor="middle">{{ month.label }}</text>{% endfor %}
             </svg>
           </div>
-          {% if not revenue_chart_has_data %}<p class="chart-empty-note">No paid invoices in this period.</p>{% endif %}
-          <details class="dashboard-chart-data"><summary>View monthly values</summary><table><caption class="sr-only">Monthly revenue and session values</caption><thead><tr><th>Month</th><th>Paid invoices (USD)</th><th>Sessions</th></tr></thead><tbody>{% for month in performance_months %}<tr><td>{{ month.label }}</td><td>${{ month.revenue|floatformat:2 }}</td><td>{% if workspace_permissions.appointments.view %}{{ month.appointments }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></details>
+          {% if not revenue_chart_has_data %}<p class="chart-empty-note">{% translate "No paid invoices in this period." %}</p>{% endif %}
+          <details class="dashboard-chart-data"><summary>{% translate "View monthly values" %}</summary><table><caption class="sr-only">{% translate "Monthly revenue and session values" %}</caption><thead><tr><th>{% translate "Month" %}</th><th>{% translate "Paid invoices (USD)" %}</th><th>{% translate "Sessions" %}</th></tr></thead><tbody>{% for month in performance_months %}<tr><td>{{ month.label }}</td><td>{{ month.revenue|money:'USD' }}</td><td>{% if workspace_permissions.appointments.view %}{{ month.appointments }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></details>
         </article>{% endif %}
         {% if workspace_permissions.appointments.view %}<article class="panel performance-panel">
-          <div class="panel-head compact"><div><h2>Session volume</h2><p>Appointments scheduled · last six months</p></div><span class="chart-type-label">Monthly</span></div>
+          <div class="panel-head compact"><div><h2>{% translate "Session volume" %}</h2><p>{% translate "Appointments scheduled · last six months" %}</p></div><span class="chart-type-label">{% translate "Monthly" %}</span></div>
           <div class="performance-chart appointments-chart">
-            {% for month in performance_months %}<div class="chart-column"><span class="chart-value">{{ month.appointments }}</span><div class="chart-track"><span style="height: {{ month.appointment_height }}%"></span></div><small>{{ month.label }}</small></div>{% endfor %}
+            {% for month in performance_months %}<div class="chart-column"><span class="chart-value">{{ month.appointments }}</span><div class="chart-track"><span style="height: {{ month.appointment_height|unlocalize }}%"></span></div><small>{{ month.label }}</small></div>{% endfor %}
           </div>
         </article>
         <article class="panel performance-panel">
-          <div class="panel-head compact"><div><h2>Session outcomes</h2><p>Appointment status · last six months</p></div><span class="chart-type-label">Distribution</span></div>
+          <div class="panel-head compact"><div><h2>{% translate "Session outcomes" %}</h2><p>{% translate "Appointment status · last six months" %}</p></div><span class="chart-type-label">{% translate "Distribution" %}</span></div>
           <div class="dashboard-distribution">
-            <div class="dashboard-donut"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="60" r="40" fill="none" stroke="#edf0f5" stroke-width="16"/>{% for segment in session_status_segments %}<circle cx="60" cy="60" r="40" fill="none" stroke="{{ segment.color }}" stroke-width="16" pathLength="100" stroke-dasharray="{{ segment.share }} {{ segment.gap }}" stroke-dashoffset="-{{ segment.start }}" transform="rotate(-90 60 60)"/>{% endfor %}</svg><div><strong>{{ session_status_total }}</strong><small>sessions</small></div></div>
-            <ul class="dashboard-chart-legend">{% for segment in session_status_segments %}<li><span class="chart-legend-dot" style="background: {{ segment.color }}" aria-hidden="true"></span><span>{{ segment.label }}</span><strong>{{ segment.count }}</strong><small>{{ segment.share|floatformat:0 }}%</small></li>{% endfor %}</ul>
+            <div class="dashboard-donut"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="60" cy="60" r="40" fill="none" stroke="#edf0f5" stroke-width="16"/>{% for segment in session_status_segments %}<circle cx="60" cy="60" r="40" fill="none" stroke="{{ segment.color|unlocalize }}" stroke-width="16" pathLength="100" stroke-dasharray="{{ segment.share|unlocalize }} {{ segment.gap|unlocalize }}" stroke-dashoffset="-{{ segment.start|unlocalize }}" transform="rotate(-90 60 60)"/>{% endfor %}</svg><div><strong>{{ session_status_total }}</strong><small>{% translate "sessions" %}</small></div></div>
+            <ul class="dashboard-chart-legend">{% for segment in session_status_segments %}<li><span class="chart-legend-dot" style="background: {{ segment.color|unlocalize }}" aria-hidden="true"></span><span>{{ segment.label }}</span><strong>{{ segment.count }}</strong><small>{{ segment.share|floatformat:0 }}%</small></li>{% endfor %}</ul>
           </div>
-          {% if not session_status_total %}<p class="chart-empty-note">No sessions in this period.</p>{% endif %}
+          {% if not session_status_total %}<p class="chart-empty-note">{% translate "No sessions in this period." %}</p>{% endif %}
         </article>{% endif %}
         {% if workspace_permissions.billing.view %}<article class="panel performance-panel">
-          <div class="panel-head compact"><div><h2>Invoice status</h2><p>Invoice counts · last six months</p></div><span class="chart-type-label">Comparison</span></div>
-          <ul class="dashboard-horizontal-chart">{% for item in invoice_status_breakdown %}<li><div><span>{{ item.label }}</span><strong>{{ item.count }}</strong></div><div class="horizontal-chart-track" aria-hidden="true"><span style="width: {{ item.width }}%; background: {{ item.color }}"></span></div></li>{% endfor %}</ul>
-          {% if not invoice_status_total %}<p class="chart-empty-note">No invoices in this period.</p>{% endif %}
+          <div class="panel-head compact"><div><h2>{% translate "Invoice status" %}</h2><p>{% translate "Invoice counts · last six months" %}</p></div><span class="chart-type-label">{% translate "Comparison" %}</span></div>
+          <ul class="dashboard-horizontal-chart">{% for item in invoice_status_breakdown %}<li><div><span>{{ item.label }}</span><strong>{{ item.count }}</strong></div><div class="horizontal-chart-track" aria-hidden="true"><span style="width: {{ item.width|unlocalize }}%; background: {{ item.color|unlocalize }}"></span></div></li>{% endfor %}</ul>
+          {% if not invoice_status_total %}<p class="chart-empty-note">{% translate "No invoices in this period." %}</p>{% endif %}
         </article>{% endif %}
       </section>
 
       {% if workspace_permissions.billing.view %}<section class="panel dashboard-billing" aria-labelledby="dashboard-billing-title">
-        <div class="panel-head"><div><p class="eyebrow">Financial overview</p><h2 id="dashboard-billing-title">Billing at a glance</h2><p>Balances to follow up and your latest invoices.</p></div><a class="btn btn-secondary" href="{% url 'billing:list' %}">Open billing →</a></div>
+        <div class="panel-head"><div><p class="eyebrow">{% translate "Financial overview" %}</p><h2 id="dashboard-billing-title">{% translate "Billing at a glance" %}</h2><p>{% translate "Balances to follow up and your latest invoices." %}</p></div><a class="btn btn-secondary" href="{% url 'billing:list' %}">{% translate "Open billing →" %}</a></div>
         <div class="dashboard-billing-layout">
-          <div class="dashboard-billing-summary"><div><span>Outstanding balance</span><strong>${{ outstanding_balance|floatformat:2 }}</strong><small>Unpaid sent and overdue balances · USD</small></div><div><span>Overdue invoices</span><strong>{{ overdue_invoice_count }}</strong><small>Unpaid invoices past due</small></div></div>
-          <div class="table-wrap"><table><caption class="dashboard-table-caption">Recent invoices</caption><thead><tr><th>Invoice</th><th>Client</th><th>Status</th><th>Amount</th></tr></thead><tbody>{% for invoice in recent_invoices %}<tr><td>{% if workspace_permissions.billing.edit %}<a class="dashboard-record-link" href="{% url 'billing:invoice_edit' invoice.pk %}">{{ invoice.invoice_number }}</a>{% else %}{{ invoice.invoice_number }}{% endif %}</td><td>{% if workspace_permissions.clients.view %}<a class="dashboard-record-link" href="{% url 'clients:detail' invoice.client_id %}">{{ invoice.client }}</a>{% else %}{{ invoice.client }}{% endif %}</td><td><span class="badge {% if invoice.status == 'paid' %}success{% elif invoice.status == 'overdue' %}warning{% else %}brand{% endif %}">{{ invoice.get_status_display }}</span></td><td>${{ invoice.amount|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4">No invoices yet. Billing activity will appear here after you create one.</td></tr>{% endfor %}</tbody></table></div>
+          <div class="dashboard-billing-summary"><div><span>{% translate "Outstanding balance" %}</span><strong>{{ outstanding_balance|money:'USD' }}</strong><small>{% translate "Unpaid sent and overdue balances · USD" %}</small></div><div><span>{% translate "Overdue invoices" %}</span><strong>{{ overdue_invoice_count }}</strong><small>{% translate "Unpaid invoices past due" %}</small></div></div>
+          <div class="table-wrap"><table><caption class="dashboard-table-caption">{% translate "Recent invoices" %}</caption><thead><tr><th>{% translate "Invoice" %}</th><th>{% translate "Client" %}</th><th>{% translate "Status" %}</th><th>{% translate "Amount" %}</th></tr></thead><tbody>{% for invoice in recent_invoices %}<tr><td>{% if workspace_permissions.billing.edit %}<a class="dashboard-record-link" href="{% url 'billing:invoice_edit' invoice.pk %}">{{ invoice.invoice_number }}</a>{% else %}{{ invoice.invoice_number }}{% endif %}</td><td>{% if workspace_permissions.clients.view %}<a class="dashboard-record-link" href="{% url 'clients:detail' invoice.client_id %}">{{ invoice.client }}</a>{% else %}{{ invoice.client }}{% endif %}</td><td><span class="badge {% if invoice.status == 'paid' %}success{% elif invoice.status == 'overdue' %}warning{% else %}brand{% endif %}">{{ invoice.get_status_display }}</span></td><td>{{ invoice.amount|money:'USD' }}</td></tr>{% empty %}<tr><td colspan="4">{% translate "No invoices yet. Billing activity will appear here after you create one." %}</td></tr>{% endfor %}</tbody></table></div>
         </div>
       </section>{% endif %}
 
@@ -101,59 +102,59 @@
         {% if workspace_permissions.appointments.view %}<article class="panel dashboard-work-panel">
           <div class="panel-head">
             <div>
-              <h2 id="dashboard-appointments-title">Today's appointments</h2>
-              <p>Your scheduled sessions for {{ dashboard_date_label }}.</p>
+              <h2 id="dashboard-appointments-title">{% translate "Today's appointments" %}</h2>
+              <p>{% translate "Your scheduled sessions for" %} {{ dashboard_date_label }}.</p>
             </div>
-            <span class="badge brand">{{ today_appointment_count }} today</span>
+            <span class="badge brand">{{ today_appointment_count }} {% translate "today" %}</span>
           </div>
           <div class="appointment-list dashboard-scroll-list" role="region" aria-labelledby="dashboard-appointments-title" tabindex="0">
             {% for appointment in today_appointments %}
               <div class="appointment-card">
                 <div class="appointment-time">
-                  <strong>{{ appointment.starts_at|time:"g:i A" }}</strong>
-                  <span>{{ appointment.ends_at|time:"g:i A" }}</span>
+                  <strong>{{ appointment.starts_at|regional_time:"g:i A" }}</strong>
+                  <span>{{ appointment.ends_at|regional_time:"g:i A" }}</span>
                 </div>
                 <div class="appointment-body">
                   <h3>{% if workspace_permissions.clients.view %}<a href="{% url 'clients:detail' appointment.client_id %}">{{ appointment.client }}</a>{% else %}{{ appointment.client }}{% endif %}</h3>
-                  <p>{{ appointment.get_appointment_type_display }} with {{ appointment.therapist.user.get_full_name|default:appointment.therapist.user.username }}</p>
-                  {% if workspace_permissions.appointments.edit %}<a class="inline-link" href="{% url 'appointments:edit' appointment.pk %}">Manage session</a>{% endif %}
+                  <p>{{ appointment.get_appointment_type_display }} {% translate "with" %} {{ appointment.therapist.user.get_full_name|default:appointment.therapist.user.username }}</p>
+                  {% if workspace_permissions.appointments.edit %}<a class="inline-link" href="{% url 'appointments:edit' appointment.pk %}">{% translate "Manage session" %}</a>{% endif %}
                 </div>
                 <span class="badge">{{ appointment.get_status_display }}</span>
               </div>
             {% empty %}
-              <p class="empty-state">No appointments scheduled for today.</p>
-              {% if workspace_permissions.appointments.view %}<a class="inline-link" href="{% url 'appointments:list' %}?view=week">View your week →</a>{% endif %}
+              <p class="empty-state">{% translate "No appointments scheduled for today." %}</p>
+              {% if workspace_permissions.appointments.view %}<a class="inline-link" href="{% url 'appointments:list' %}?view=week">{% translate "View your week →" %}</a>{% endif %}
             {% endfor %}
           </div>
-          <div class="dashboard-panel-footer"><a class="inline-link" href="{% url 'appointments:list' %}?view=agenda">Open calendar →</a></div>
+          <div class="dashboard-panel-footer"><a class="inline-link" href="{% url 'appointments:list' %}?view=agenda">{% translate "Open calendar →" %}</a></div>
         </article>{% endif %}
 
         {% if workspace_permissions.tasks.view %}<article class="panel dashboard-work-panel">
           <div class="panel-head compact">
             <div>
-              <h2 id="dashboard-tasks-title" tabindex="-1">Tasks</h2>
-              <p>Focused follow-ups for this practice.</p>{% if task_count > tasks_shown %}<p>Showing {{ tasks_shown }} of {{ task_count }} pending items.</p>{% endif %}
+              <h2 id="dashboard-tasks-title" tabindex="-1">{% translate "Tasks" %}</h2>
+              <p>{% translate "Focused follow-ups for this practice." %}</p>{% if task_count > tasks_shown %}<p>{% translate "Showing" %} {{ tasks_shown }} {% translate "of" %} {{ task_count }} {% translate "pending items." %}</p>{% endif %}
             </div>
           </div>
           <div class="task-list dashboard-scroll-list" role="region" aria-labelledby="dashboard-tasks-title" tabindex="0">
             {% for task in tasks %}
-             <div class="task-card {{ task.tone }}">
+             <div class="task-card {{ task.tone|unlocalize }}">
                 <span aria-hidden="true"></span>
                 <div>
-                  {% if task.href %}<a class="dashboard-task-link" href="{{ task.href }}" aria-label="{{ task.action_label }}: {{ task.label }}"><div><strong>{{ task.label }}</strong><p>{{ task.detail|truncatewords:22 }}</p></div><span aria-hidden="true">→</span></a>{% else %}<strong>{{ task.label }}</strong><p>{{ task.detail|truncatewords:22 }}</p>{% endif %}
+                  {% if task.href %}<a class="dashboard-task-link" href="{{ task.href|unlocalize }}" aria-label="{{ task.action_label }}: {{ task.label }}"><div><strong>{{ task.label }}</strong><p>{{ task.detail|truncatewords:22 }}</p></div><span aria-hidden="true">→</span></a>{% else %}<strong>{{ task.label }}</strong><p>{{ task.detail|truncatewords:22 }}</p>{% endif %}
                   {% if task.manual %}
-                    <div class="task-meta"><span class="badge {{ task.manual.priority }}">{{ task.manual.get_priority_display }} priority</span>{% if task.manual.due_date %}<span>Due {{ task.manual.due_date|date:"M j" }}</span>{% endif %}</div>
+                    <div class="task-meta"><span class="badge {{ task.manual.priority|unlocalize }}">{{ task.manual.get_priority_display }} {% translate "priority" %}</span>{% if task.manual.due_date %}<span>{% translate "Due" %} {{ task.manual.due_date|regional_date:"M j" }}</span>{% endif %}</div>
                     {% if workspace_permissions.tasks.edit %}<form method="post" action="{% url 'tasks_status' task.manual.pk %}" class="task-status-form">
-                      {% csrf_token %}<input type="hidden" name="status" value="done"><input type="hidden" name="next" value="dashboard"><button class="inline-link" type="submit">Mark complete</button>
+                      {% csrf_token %}<input type="hidden" name="status" value="done"><input type="hidden" name="next" value="dashboard"><button class="inline-link" type="submit">{% translate "Mark complete" %}</button>
                     </form>{% endif %}
                   {% endif %}
                 </div>
               </div>
             {% empty %}
-               <p class="empty-state">No open tasks right now. Automatic alerts will appear here when something needs attention.</p>
+               <p class="empty-state">{% translate "No open tasks right now. Automatic alerts will appear here when something needs attention." %}</p>
              {% endfor %}
            </div>
-           <div class="dashboard-panel-footer"><a class="inline-link" href="{% url 'tasks_list' %}">View team tasks →</a></div>
+           <div class="dashboard-panel-footer"><a class="inline-link" href="{% url 'tasks_list' %}">{% translate "View team tasks →" %}</a></div>
          </article>{% endif %}
       </section>
 
@@ -161,30 +162,30 @@
         <div class="modal-card">
           <div class="modal-head">
             <div>
-              <p class="eyebrow">New Client</p>
-              <h2>Create a client profile</h2>
+              <p class="eyebrow">{% translate "New Client" %}</p>
+              <h2>{% translate "Create a client profile" %}</h2>
             </div>
-            <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+            <button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button>
           </div>
           <form class="appointment-form" method="post" enctype="multipart/form-data" action="{% url 'clients:create' %}">
             {% csrf_token %}
             <div class="field-grid two">
-              <div class="field"><label for="dash-client-first-name">First name</label><input id="dash-client-first-name" name="first_name" required></div>
-              <div class="field"><label for="dash-client-last-name">Last name</label><input id="dash-client-last-name" name="last_name" required></div>
-              <div class="field"><label for="dash-client-photo">Profile photo</label><input id="dash-client-photo" name="profile_photo" type="file" accept="image/*"></div>
-              <div class="field"><label for="dash-client-email">Email</label><input id="dash-client-email" name="email" type="email"></div>
-              <div class="field"><label for="dash-client-phone">Phone</label><input id="dash-client-phone" name="phone"></div>
-              <div class="field"><label for="dash-client-dob">Date of birth</label><input id="dash-client-dob" name="date_of_birth" type="date"></div>
-              <div class="field"><label for="dash-client-status">Status</label><select id="dash-client-status" name="status" required><option value="active">Active</option><option value="inactive">Inactive</option><option value="archived">Archive</option></select></div>
-              <div class="field"><label for="dash-client-therapist">Primary therapist</label><select id="dash-client-therapist" name="primary_therapist"><option value="">Unassigned</option>{% for therapist in practice_therapists %}<option value="{{ therapist.pk }}">{{ therapist }}</option>{% endfor %}</select></div>
-              <div class="field"><label for="dash-client-insurance">Insurance provider</label><input id="dash-client-insurance" name="insurance_provider"></div>
-              <div class="field"><label for="dash-client-member">Insurance member ID</label><input id="dash-client-member" name="insurance_member_id"></div>
-              <div class="field"><label for="dash-client-emergency-name">Emergency contact name</label><input id="dash-client-emergency-name" name="emergency_contact_name"></div>
-              <div class="field"><label for="dash-client-emergency-phone">Emergency contact phone</label><input id="dash-client-emergency-phone" name="emergency_contact_phone"></div>
-              <div class="field full"><label for="dash-client-address-1">Address line 1</label><input id="dash-client-address-1" name="address_line1"></div>
-              <div class="field full"><label for="dash-client-address-2">Address line 2</label><input id="dash-client-address-2" name="address_line2"></div>
+              <div class="field"><label for="dash-client-first-name">{% translate "First name" %}</label><input id="dash-client-first-name" name="first_name" required></div>
+              <div class="field"><label for="dash-client-last-name">{% translate "Last name" %}</label><input id="dash-client-last-name" name="last_name" required></div>
+              <div class="field"><label for="dash-client-photo">{% translate "Profile photo" %}</label><input id="dash-client-photo" name="profile_photo" type="file" accept="image/*"></div>
+              <div class="field"><label for="dash-client-email">{% translate "Email" %}</label><input id="dash-client-email" name="email" type="email"></div>
+              <div class="field"><label for="dash-client-phone">{% translate "Phone" %}</label><input id="dash-client-phone" name="phone"></div>
+              <div class="field"><label for="dash-client-dob">{% translate "Date of birth" %}</label><input id="dash-client-dob" name="date_of_birth" type="date"></div>
+              <div class="field"><label for="dash-client-status">{% translate "Status" %}</label><select id="dash-client-status" name="status" required><option value="active">{% translate "Active" %}</option><option value="inactive">{% translate "Inactive" %}</option><option value="archived">{% translate "Archive" %}</option></select></div>
+              <div class="field"><label for="dash-client-therapist">{% translate "Primary therapist" %}</label><select id="dash-client-therapist" name="primary_therapist"><option value="">{% translate "Unassigned" %}</option>{% for therapist in practice_therapists %}<option value="{{ therapist.pk|unlocalize }}">{{ therapist }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="dash-client-insurance">{% translate "Insurance provider" %}</label><input id="dash-client-insurance" name="insurance_provider"></div>
+              <div class="field"><label for="dash-client-member">{% translate "Insurance member ID" %}</label><input id="dash-client-member" name="insurance_member_id"></div>
+              <div class="field"><label for="dash-client-emergency-name">{% translate "Emergency contact name" %}</label><input id="dash-client-emergency-name" name="emergency_contact_name"></div>
+              <div class="field"><label for="dash-client-emergency-phone">{% translate "Emergency contact phone" %}</label><input id="dash-client-emergency-phone" name="emergency_contact_phone"></div>
+              <div class="field full"><label for="dash-client-address-1">{% translate "Address line 1" %}</label><input id="dash-client-address-1" name="address_line1"></div>
+              <div class="field full"><label for="dash-client-address-2">{% translate "Address line 2" %}</label><input id="dash-client-address-2" name="address_line2"></div>
             </div>
-            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Create client</button></div>
+            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Create client" %}</button></div>
           </form>
         </div>
       </dialog>
@@ -193,25 +194,25 @@
         <div class="modal-card">
           <div class="modal-head">
             <div>
-              <p class="eyebrow">New Appointment</p>
-              <h2>Schedule a session</h2>
+              <p class="eyebrow">{% translate "New Appointment" %}</p>
+              <h2>{% translate "Schedule a session" %}</h2>
             </div>
-            <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+            <button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button>
           </div>
           <form class="appointment-form" method="post" action="{% url 'appointments:create' %}">
             {% csrf_token %}
             <div class="field-grid two">
-              <div class="field"><label for="dash-appointment-client">Client</label><select id="dash-appointment-client" name="client" required>{% for client in practice_clients %}<option value="{{ client.pk }}">{{ client }}</option>{% endfor %}</select></div>
-              <div class="field"><label for="dash-appointment-therapist">Therapist</label><select id="dash-appointment-therapist" name="therapist" required>{% for therapist in practice_therapists %}<option value="{{ therapist.pk }}">{{ therapist }}</option>{% endfor %}</select></div>
-              <div class="field"><label for="dash-appointment-start">Starts at</label><input id="dash-appointment-start" name="starts_at" type="datetime-local" required></div>
-              <div class="field"><label for="dash-appointment-end">Ends at</label><input id="dash-appointment-end" name="ends_at" type="datetime-local" required></div>
-              <div class="field"><label for="dash-appointment-type">Appointment type</label><select id="dash-appointment-type" name="appointment_type" required><option value="video">Video Call</option><option value="in_person">In Person</option><option value="phone">Phone Call</option></select></div>
-              <div class="field"><label for="dash-appointment-status">Status</label><select id="dash-appointment-status" name="status" required><option value="scheduled">Scheduled</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="no_show">No Show</option></select></div>
-              <div class="field"><label for="dash-appointment-location">Location</label><input id="dash-appointment-location" name="location"></div>
-              <div class="field"><label for="dash-appointment-url">Meeting URL</label><input id="dash-appointment-url" name="meeting_url" type="url"></div>
-              <div class="field full"><label for="dash-appointment-notes">Notes</label><textarea id="dash-appointment-notes" name="notes" rows="4"></textarea></div>
+              <div class="field"><label for="dash-appointment-client">{% translate "Client" %}</label><select id="dash-appointment-client" name="client" required>{% for client in practice_clients %}<option value="{{ client.pk|unlocalize }}">{{ client }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="dash-appointment-therapist">{% translate "Therapist" %}</label><select id="dash-appointment-therapist" name="therapist" required>{% for therapist in practice_therapists %}<option value="{{ therapist.pk|unlocalize }}">{{ therapist }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="dash-appointment-start">{% translate "Starts at" %}</label><input id="dash-appointment-start" name="starts_at" type="datetime-local" required></div>
+              <div class="field"><label for="dash-appointment-end">{% translate "Ends at" %}</label><input id="dash-appointment-end" name="ends_at" type="datetime-local" required></div>
+              <div class="field"><label for="dash-appointment-type">{% translate "Appointment type" %}</label><select id="dash-appointment-type" name="appointment_type" required><option value="video">{% translate "Video Call" %}</option><option value="in_person">{% translate "In Person" %}</option><option value="phone">{% translate "Phone Call" %}</option></select></div>
+              <div class="field"><label for="dash-appointment-status">{% translate "Status" %}</label><select id="dash-appointment-status" name="status" required><option value="scheduled">{% translate "Scheduled" %}</option><option value="completed">{% translate "Completed" %}</option><option value="cancelled">{% translate "Cancelled" %}</option><option value="no_show">{% translate "No Show" %}</option></select></div>
+              <div class="field"><label for="dash-appointment-location">{% translate "Location" %}</label><input id="dash-appointment-location" name="location"></div>
+              <div class="field"><label for="dash-appointment-url">{% translate "Meeting URL" %}</label><input id="dash-appointment-url" name="meeting_url" type="url"></div>
+              <div class="field full"><label for="dash-appointment-notes">{% translate "Notes" %}</label><textarea id="dash-appointment-notes" name="notes" rows="4"></textarea></div>
             </div>
-            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Create appointment</button></div>
+            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Create appointment" %}</button></div>
           </form>
         </div>
       </dialog>
@@ -219,15 +220,15 @@
       <div class="tour-overlay" data-tour-overlay hidden>
         <div class="tour-spotlight" data-tour-spotlight aria-hidden="true"></div>
         <section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-          <button class="modal-close tour-close" type="button" data-tour-close aria-label="Close guided tour">×</button>
+          <button class="modal-close tour-close" type="button" data-tour-close aria-label="{% filter force_escape %}{% translate "Close guided tour" %}{% endfilter %}">×</button>
           <div class="tour-progress" aria-hidden="true"><span data-tour-progress></span></div>
-          <p class="eyebrow">Guided setup</p>
-          <h2 id="tour-title" data-tour-title>Welcome to NuviaMy</h2>
-          <p data-tour-copy>Your practice workspace is active. Start with the workflows that get you ready for real sessions.</p>
+          <p class="eyebrow">{% translate "Guided setup" %}</p>
+          <h2 id="tour-title" data-tour-title>{% translate "Welcome to NuviaMy" %}</h2>
+          <p data-tour-copy>{% translate "Your practice workspace is active. Start with the workflows that get you ready for real sessions." %}</p>
           <div class="tour-route" data-tour-route></div>
           <div class="split-actions">
-            <button class="btn btn-secondary" type="button" data-tour-prev>Back</button>
-            <button class="btn btn-primary" type="button" data-tour-next>Next</button>
+            <button class="btn btn-secondary" type="button" data-tour-prev>{% translate "Back" %}</button>
+            <button class="btn btn-primary" type="button" data-tour-next>{% translate "Next" %}</button>
           </div>
         </section>
       </div>

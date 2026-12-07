@@ -1,4 +1,6 @@
 """Practice-local standard measure library; no automatic emails or diagnoses."""
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -14,7 +16,7 @@ from .measures import ATTRIBUTION, DEFINITIONS, MEASURE_CHOICES, questions_for
 from .models import IntakePacketTemplate
 
 
-class AddMeasureForm(forms.Form):
+class AddMeasureForm(InterfaceFormMixin, forms.Form):
     measure = forms.ChoiceField(label='Standard measure', choices=MEASURE_CHOICES)
     acknowledge = forms.BooleanField(label='I will choose an appropriate adult client and review responses using my practice’s follow-up process.')
 
@@ -55,5 +57,5 @@ class AddMeasureView(LoginRequiredMixin, PracticePermissionMixin, View):
                 template.save()
                 log_audit_event(request, AuditLog.Action.CREATE, 'portal.IntakePacketTemplate', template.pk,
                                 practice=practice, metadata={'measure_code': code})
-        messages.success(request, 'Standard measure is in your library. Assign it or use Share forms from the client record.')
+        messages.success(request, ui_text('Standard measure is in your library. Assign it or use Share forms from the client record.'))
         return redirect('intake:list')

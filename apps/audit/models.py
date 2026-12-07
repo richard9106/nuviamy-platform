@@ -1,21 +1,22 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.core.exceptions import ValidationError
 from django.db import models
 
 
 class AppendOnlyQuerySet(models.QuerySet):
     def update(self, **kwargs):
-        raise ValidationError('Audit events cannot be changed.')
+        raise ValidationError(ui_text('Audit events cannot be changed.'))
 
     def delete(self):
-        raise ValidationError('Audit events cannot be deleted.')
+        raise ValidationError(ui_text('Audit events cannot be deleted.'))
 
     def bulk_update(self, objs, fields, batch_size=None):
-        raise ValidationError('Audit events cannot be changed.')
+        raise ValidationError(ui_text('Audit events cannot be changed.'))
 
     def bulk_create(self, objs, batch_size=None, ignore_conflicts=False, update_conflicts=False,
                     update_fields=None, unique_fields=None):
         if update_conflicts:
-            raise ValidationError('Audit events cannot be changed.')
+            raise ValidationError(ui_text('Audit events cannot be changed.'))
         objs = list(objs)
         for obj in objs:
             obj.capture_actor()
@@ -26,14 +27,14 @@ class AppendOnlyQuerySet(models.QuerySet):
 
 class AuditLog(models.Model):
     class Action(models.TextChoices):
-        VIEW = 'view', 'View'
-        CREATE = 'create', 'Create'
-        UPDATE = 'update', 'Update'
-        DELETE = 'delete', 'Delete'
-        LOGIN = 'login', 'Login'
-        LOGOUT = 'logout', 'Logout'
-        EXPORT = 'export', 'Export'
-        DENIED = 'denied', 'Access denied'
+        VIEW = 'view', ui_text('View')
+        CREATE = 'create', ui_text('Create')
+        UPDATE = 'update', ui_text('Update')
+        DELETE = 'delete', ui_text('Delete')
+        LOGIN = 'login', ui_text('Login')
+        LOGOUT = 'logout', ui_text('Logout')
+        EXPORT = 'export', ui_text('Export')
+        DENIED = 'denied', ui_text('Access denied')
 
     practice = models.ForeignKey('practices.Practice', on_delete=models.PROTECT,
                                  null=True, blank=True, related_name='audit_logs')
@@ -63,12 +64,12 @@ class AuditLog(models.Model):
 
     def save(self, *args, **kwargs):
         if not self._state.adding or (self.pk and type(self).objects.filter(pk=self.pk).exists()):
-            raise ValidationError('Audit events cannot be changed.')
+            raise ValidationError(ui_text('Audit events cannot be changed.'))
         self.capture_actor()
         return super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
-        raise ValidationError('Audit events cannot be deleted.')
+        raise ValidationError(ui_text('Audit events cannot be deleted.'))
 
     def __str__(self):
         return f'{self.get_action_display()} {self.object_type}'

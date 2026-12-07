@@ -1,4 +1,5 @@
 """Activate the practice's display/input time zone only for this request."""
+from django.utils.translation import gettext_lazy as ui_text
 
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.utils import timezone
@@ -30,4 +31,4 @@ def validate_time_zone(value):
     try:
         ZoneInfo(value)
     except (ZoneInfoNotFoundError, ValueError, TypeError) as error:
-        raise ValidationError("Choose a valid IANA time zone.") from error
+        raise ValidationError(ui_text("Choose a valid IANA time zone.")) from error

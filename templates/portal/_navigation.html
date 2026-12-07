@@ -1,7 +1,7 @@
-<nav class="portal-navigation" aria-label="Client portal">
-<a href="{% url 'portal:dashboard' %}" {% if portal_section == 'overview' and request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Overview</a>
-<a href="{% url 'portal:dashboard' %}?section=appointments" {% if portal_section == 'appointments' %}aria-current="page"{% endif %}>Appointments</a>
-<a href="{% url 'portal:dashboard' %}?section=documents" {% if portal_section == 'documents' or request.resolver_match.url_name == 'intake_complete' or request.resolver_match.url_name == 'intake_responses' %}aria-current="page"{% endif %}>Documents &amp; forms</a>
-<a href="{% url 'portal:dashboard' %}?section=billing" {% if portal_section == 'billing' %}aria-current="page"{% endif %}>Billing &amp; payments</a>
-<a href="{% url 'portal:profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>My information</a>
+{% load i18n %}<nav class="portal-navigation" aria-label="{% filter force_escape %}{% translate "Client portal" %}{% endfilter %}">
+<a href="{% url 'portal:dashboard' %}" {% if portal_section == 'overview' and request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>{% translate "Overview" %}</a>
+<a href="{% url 'portal:dashboard' %}?section=appointments" {% if portal_section == 'appointments' %}aria-current="page"{% endif %}>{% translate "Appointments" %}</a>
+<a href="{% url 'portal:dashboard' %}?section=documents" {% if portal_section == 'documents' or request.resolver_match.url_name == 'intake_complete' or request.resolver_match.url_name == 'intake_responses' %}aria-current="page"{% endif %}>{% translate "Documents &amp; forms" %}</a>
+<a href="{% url 'portal:dashboard' %}?section=billing" {% if portal_section == 'billing' %}aria-current="page"{% endif %}>{% translate "Billing &amp; payments" %}</a>
+<a href="{% url 'portal:profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>{% translate "My information" %}</a>
 </nav>

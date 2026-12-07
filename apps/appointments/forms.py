@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 from copy import deepcopy
 
 from django import forms
@@ -5,7 +7,7 @@ from django import forms
 from .models import Appointment, CalendarEvent, PracticeAvailabilityOverride, PracticeWorkingHour
 
 
-class RecurrenceForm(forms.Form):
+class RecurrenceForm(InterfaceFormMixin, forms.Form):
     recurrence_rule = forms.ChoiceField(required=False, initial='none', label='Repeat', choices=[('none', 'Does not repeat'), ('weekly', 'Weekly')])
     recurrence_interval = forms.IntegerField(required=False, min_value=1, max_value=12, initial=1, label='Every (weeks)')
     recurrence_weekdays = forms.MultipleChoiceField(required=False, label='On these days', choices=[(str(i), day) for i, day in enumerate(('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'))], widget=forms.CheckboxSelectMultiple)
@@ -17,7 +19,7 @@ class RecurrenceForm(forms.Form):
 RECURRENCE_FIELDS = tuple(RecurrenceForm.base_fields)
 
 
-class AppointmentForm(forms.ModelForm):
+class AppointmentForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = Appointment
         fields = [
@@ -95,13 +97,13 @@ class AppointmentForm(forms.ModelForm):
             count = cleaned.get('repeat_weekly_count') if mode == 'count' else None
             until = cleaned.get('recurrence_until') if mode == 'date' else None
             if mode == 'count' and count is None:
-                self.add_error('repeat_weekly_count', 'Enter the total number of sessions.')
+                self.add_error('repeat_weekly_count', ui_text('Enter the total number of sessions.'))
                 return cleaned
             if mode == 'date' and until is None:
-                self.add_error('recurrence_until', 'Choose the last date.')
+                self.add_error('recurrence_until', ui_text('Choose the last date.'))
                 return cleaned
             if not cleaned.get('recurrence_weekdays'):
-                self.add_error('recurrence_weekdays', 'Choose at least one weekday.')
+                self.add_error('recurrence_weekdays', ui_text('Choose at least one weekday.'))
             if self.errors:
                 return cleaned
             self.planned_starts = weekly_starts(start, interval=cleaned.get('recurrence_interval') or 1,
@@ -125,7 +127,7 @@ class AppointmentForm(forms.ModelForm):
         return appointment
 
 
-class PracticeWorkingHourForm(forms.ModelForm):
+class PracticeWorkingHourForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = PracticeWorkingHour
         fields = ['weekday', 'starts_at', 'ends_at', 'active']
@@ -151,7 +153,7 @@ class PracticeWorkingHourForm(forms.ModelForm):
         return working_hour
 
 
-class CalendarAvailabilityEditForm(forms.ModelForm):
+class CalendarAvailabilityEditForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = PracticeAvailabilityOverride
         fields = ['date', 'is_available', 'starts_at', 'ends_at', 'note']
@@ -170,7 +172,7 @@ class CalendarAvailabilityEditForm(forms.ModelForm):
             self.fields[field].input_formats = ['%H:%M']
 
 
-class PracticeAvailabilityOverrideForm(forms.ModelForm):
+class PracticeAvailabilityOverrideForm(InterfaceFormMixin, forms.ModelForm):
     REPEAT_NONE = 'none'
     REPEAT_WEEKLY = 'weekly'
     REPEAT_MONTHLY = 'monthly'
@@ -212,14 +214,14 @@ class PracticeAvailabilityOverrideForm(forms.ModelForm):
         start_date = cleaned_data.get('date')
         end_date = cleaned_data.get('end_date')
         if end_date and start_date and end_date < start_date:
-            self.add_error('end_date', 'End date must be on or after the start date.')
+            self.add_error('end_date', ui_text('End date must be on or after the start date.'))
         if end_date:
             cleaned_data['repeat'] = self.REPEAT_NONE
             cleaned_data['repeat_count'] = 1
         elif repeat == self.REPEAT_NONE:
             cleaned_data['repeat_count'] = 1
         elif repeat_count < 2:
-            self.add_error('repeat_count', 'Use at least 2 occurrences when repeating availability.')
+            self.add_error('repeat_count', ui_text('Use at least 2 occurrences when repeating availability.'))
         return cleaned_data
 
     def save(self, commit=True):
@@ -232,7 +234,7 @@ class PracticeAvailabilityOverrideForm(forms.ModelForm):
         return override
 
 
-class CalendarEventForm(forms.ModelForm):
+class CalendarEventForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = CalendarEvent
         fields = ['title', 'therapist', 'starts_at', 'ends_at', 'location']

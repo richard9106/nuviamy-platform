@@ -1,108 +1,109 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Client Portal | NuviaMy</title>
+  <title>{% translate "Client Portal | NuviaMy" %}</title>
   <link rel="stylesheet" href="{% static 'dashboard.css' %}">
 <link rel="stylesheet" href="{% static 'portal.css' %}"></head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page portal-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page portal-page">
   <main class="portal-shell">
     {% include 'portal/_header.html' %}
-    {% if portal_section == 'overview' %}<header class="portal-welcome" id="portal-content" tabindex="-1"><p class="eyebrow">{{ portal_practice.name }}</p><h1>Welcome, {{ portal_client.first_name }}</h1><p>Your care, all in one place.</p></header>
-    {% if messages %}<section class="message-list" aria-label="Portal updates">{% for message in messages %}<div class="portal-notice {% if 'error' in message.tags %}form-error{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</div>{% endfor %}</section>{% endif %}
-    <section class="portal-priorities" aria-label="Your next steps">
-      <article class="panel portal-next-session"><p class="eyebrow">Your next appointment</p>{% if next_appointment %}
-        <h2>{{ next_appointment.starts_at|date:"l, F j" }}</h2><p class="portal-session-time">{{ next_appointment.starts_at|time:"g:i A" }}–{{ next_appointment.ends_at|time:"g:i A" }} <span>{{ portal_timezone }}</span></p>
-        <p>{{ next_appointment.get_appointment_type_display }} with {{ next_appointment.therapist.user.get_full_name|default:next_appointment.therapist.user.username }}</p>
+    {% if portal_section == 'overview' %}<header class="portal-welcome" id="portal-content" tabindex="-1"><p class="eyebrow">{{ portal_practice.name }}</p><h1>{% translate "Welcome," %} {{ portal_client.first_name }}</h1><p>{% translate "Your care, all in one place." %}</p></header>
+    {% if messages %}<section class="message-list" aria-label="{% filter force_escape %}{% translate "Portal updates" %}{% endfilter %}">{% for message in messages %}<div class="portal-notice {% if 'error' in message.tags %}form-error{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</div>{% endfor %}</section>{% endif %}
+    <section class="portal-priorities" aria-label="{% filter force_escape %}{% translate "Your next steps" %}{% endfilter %}">
+      <article class="panel portal-next-session"><p class="eyebrow">{% translate "Your next appointment" %}</p>{% if next_appointment %}
+        <h2>{{ next_appointment.starts_at|regional_date:"l, F j" }}</h2><p class="portal-session-time">{{ next_appointment.starts_at|regional_time:"g:i A" }}–{{ next_appointment.ends_at|regional_time:"g:i A" }} <span>{{ portal_timezone }}</span></p>
+        <p>{{ next_appointment.get_appointment_type_display }} {% translate "with" %} {{ next_appointment.therapist.user.get_full_name|default:next_appointment.therapist.user.username }}</p>
         {% if next_appointment.location %}<p>{{ next_appointment.location }}</p>{% endif %}
-        <div class="portal-actions">{% if next_appointment.portal_native_video_url %}<a class="btn btn-primary" href="{{ next_appointment.portal_native_video_url }}">Join video session</a>{% elif next_appointment.portal_meeting_url %}<a class="btn btn-primary" href="{{ next_appointment.portal_meeting_url }}" target="_blank" rel="noopener noreferrer">Join session <span class="sr-only">(opens a new tab)</span></a>{% elif next_appointment.appointment_type == 'video' %}<p>Your practice will share the video link before your session.</p>{% endif %}<a class="btn btn-secondary" href="#appointments">Appointment details</a></div>
-      {% else %}<h2>No appointment scheduled</h2><p>Contact your practice to arrange your next session.</p><a class="btn btn-primary" href="{% url 'portal:conversations' %}">Message your practice</a>{% endif %}</article>
-      <article class="panel portal-tasks"><p class="eyebrow">Needs your attention</p><h2>Your to-do list</h2>
-        <a class="portal-task" href="#forms"><span><strong>Complete your forms</strong><small>{% if pending_intake_count %}Ready when you are{% else %}You're up to date{% endif %}</small></span><span class="badge {% if pending_intake_count %}warning{% else %}neutral{% endif %}">{{ pending_intake_count }}</span></a>
-        <a class="portal-task" href="{% url 'portal:conversations' %}"><span><strong>Read your messages</strong><small>Non-urgent conversations with your practice</small></span><span class="badge {% if unread_message_count %}brand{% else %}neutral{% endif %}">{{ unread_message_count }}</span></a>
-        <a class="portal-task" href="#payments"><span><strong>Review your balance</strong><small>Your outstanding share of open invoices</small></span><strong>${{ open_invoice_total|floatformat:2 }}</strong></a>
+        <div class="portal-actions">{% if next_appointment.portal_native_video_url %}<a class="btn btn-primary" href="{{ next_appointment.portal_native_video_url|unlocalize }}">{% translate "Join video session" %}</a>{% elif next_appointment.portal_meeting_url %}<a class="btn btn-primary" href="{{ next_appointment.portal_meeting_url|unlocalize }}" target="_blank" rel="noopener noreferrer">{% translate "Join session" %} <span class="sr-only">{% translate "(opens a new tab)" %}</span></a>{% elif next_appointment.appointment_type == 'video' %}<p>{% translate "Your practice will share the video link before your session." %}</p>{% endif %}<a class="btn btn-secondary" href="#appointments">{% translate "Appointment details" %}</a></div>
+      {% else %}<h2>{% translate "No appointment scheduled" %}</h2><p>{% translate "Contact your practice to arrange your next session." %}</p><a class="btn btn-primary" href="{% url 'portal:conversations' %}">{% translate "Message your practice" %}</a>{% endif %}</article>
+      <article class="panel portal-tasks"><p class="eyebrow">{% translate "Needs your attention" %}</p><h2>{% translate "Your to-do list" %}</h2>
+        <a class="portal-task" href="#forms"><span><strong>{% translate "Complete your forms" %}</strong><small>{% if pending_intake_count %}{% translate "Ready when you are" %}{% else %}{% translate "You're up to date" %}{% endif %}</small></span><span class="badge {% if pending_intake_count %}warning{% else %}neutral{% endif %}">{{ pending_intake_count }}</span></a>
+        <a class="portal-task" href="{% url 'portal:conversations' %}"><span><strong>{% translate "Read your messages" %}</strong><small>{% translate "Non-urgent conversations with your practice" %}</small></span><span class="badge {% if unread_message_count %}brand{% else %}neutral{% endif %}">{{ unread_message_count }}</span></a>
+        <a class="portal-task" href="#payments"><span><strong>{% translate "Review your balance" %}</strong><small>{% translate "Your outstanding share of open invoices" %}</small></span><strong>{{ open_invoice_total|money:'USD' }}</strong></a>
       </article>
     </section>
-    {% else %}<header class="portal-form-hero" id="portal-content"><h1>{% if portal_section == 'appointments' %}Appointments{% elif portal_section == 'documents' %}Documents &amp; forms{% else %}Billing &amp; payments{% endif %}</h1></header>{% endif %}
-    <section class="portal-grid portal-section-{{ portal_section }}">
+    {% else %}<header class="portal-form-hero" id="portal-content"><h1>{% if portal_section == 'appointments' %}{% translate "Appointments" %}{% elif portal_section == 'documents' %}{% translate "Documents &amp; forms" %}{% else %}{% translate "Billing &amp; payments" %}{% endif %}</h1></header>{% endif %}
+    <section class="portal-grid portal-section-{{ portal_section|unlocalize }}">
 {% if portal_section == 'overview' or portal_section == 'appointments' %}<article class="panel" id="appointments">
-<div class="panel-head"><div><h2>Appointments</h2><p>Your upcoming sessions · Times shown in {{ portal_timezone }}</p></div></div>
-<div class="appointment-list">{% for appointment in upcoming_appointments %}{% include 'portal/_appointment_card.html' %}{% empty %}<p class="empty-state">No upcoming appointments. Message your practice to arrange your next session.</p>{% endfor %}</div>
-<details class="portal-history"><summary>Recent appointment history</summary><div class="package-list">{% for appointment in appointment_history %}<div class="package-card"><div class="client-card-head"><strong>{{ appointment.starts_at|date:"M j, Y" }} · {{ appointment.starts_at|time:"g:i A" }}</strong><span class="badge {% if appointment.status == 'completed' %}success{% else %}neutral{% endif %}">{{ appointment.get_status_display }}</span></div><p>{{ appointment.get_appointment_type_display }} with {{ appointment.therapist.user.get_full_name|default:appointment.therapist.user.username }}</p></div>{% empty %}<p>No appointment history yet.</p>{% endfor %}</div></details>
+<div class="panel-head"><div><h2>{% translate "Appointments" %}</h2><p>{% translate "Your upcoming sessions · Times shown in" %} {{ portal_timezone }}</p></div></div>
+<div class="appointment-list">{% for appointment in upcoming_appointments %}{% include 'portal/_appointment_card.html' %}{% empty %}<p class="empty-state">{% translate "No upcoming appointments. Message your practice to arrange your next session." %}</p>{% endfor %}</div>
+<details class="portal-history"><summary>{% translate "Recent appointment history" %}</summary><div class="package-list">{% for appointment in appointment_history %}<div class="package-card"><div class="client-card-head"><strong>{{ appointment.starts_at|regional_date:"M j, Y" }} · {{ appointment.starts_at|regional_time:"g:i A" }}</strong><span class="badge {% if appointment.status == 'completed' %}success{% else %}neutral{% endif %}">{{ appointment.get_status_display }}</span></div><p>{{ appointment.get_appointment_type_display }} {% translate "with" %} {{ appointment.therapist.user.get_full_name|default:appointment.therapist.user.username }}</p></div>{% empty %}<p>{% translate "No appointment history yet." %}</p>{% endfor %}</div></details>
 </article>{% endif %}
 {% if portal_section == 'overview' or portal_section == 'documents' %}<article class="panel" id="forms">
-        <div class="panel-head"><div><h2>Client forms</h2><p>Complete forms assigned by your practice.</p></div></div>
+        <div class="panel-head"><div><h2>{% translate "Client forms" %}</h2><p>{% translate "Complete forms assigned by your practice." %}</p></div></div>
         <div class="package-list">
           {% for intake in pending_intakes %}
-            <div class="package-card"><div class="client-card-head"><strong>{{ intake.packet_name }}</strong><span class="badge warning">{% if intake.answers %}Draft saved{% else %}To complete{% endif %}</span></div><p>{{ intake.packet_description|default:'Please complete this packet before your next visit.' }}</p><a class="inline-link" href="{% url 'portal:intake_complete' intake.pk %}">{% if intake.answers %}Continue form{% else %}Complete form{% endif %}</a></div>
-          {% empty %}<p class="empty-state">No client forms pending.</p>{% endfor %}
+            <div class="package-card"><div class="client-card-head"><strong>{{ intake.packet_name }}</strong><span class="badge warning">{% if intake.answers %}{% translate "Draft saved" %}{% else %}{% translate "To complete" %}{% endif %}</span></div><p>{{ intake.packet_description|default:'Please complete this packet before your next visit.' }}</p><a class="inline-link" href="{% url 'portal:intake_complete' intake.pk %}">{% if intake.answers %}{% translate "Continue form" %}{% else %}{% translate "Complete form" %}{% endif %}</a></div>
+          {% empty %}<p class="empty-state">{% translate "No client forms pending." %}</p>{% endfor %}
         </div>
-        <details class="portal-history"><summary>Submitted forms</summary><div class="package-list">{% for intake in completed_intakes %}<div class="package-card"><div class="client-card-head"><strong>{{ intake.packet_name }}</strong><span class="badge success">{{ intake.get_status_display }}</span></div><p>Submitted {{ intake.submitted_at|date:"M j, Y" }}</p><a class="inline-link" href="{% url 'portal:intake_responses' intake.pk %}">View responses</a></div>{% empty %}<p>No submitted forms yet.</p>{% endfor %}</div></details>
+        <details class="portal-history"><summary>{% translate "Submitted forms" %}</summary><div class="package-list">{% for intake in completed_intakes %}<div class="package-card"><div class="client-card-head"><strong>{{ intake.packet_name }}</strong><span class="badge success">{{ intake.get_status_display }}</span></div><p>{% translate "Submitted" %} {{ intake.submitted_at|regional_date:"M j, Y" }}</p><a class="inline-link" href="{% url 'portal:intake_responses' intake.pk %}">{% translate "View responses" %}</a></div>{% empty %}<p>{% translate "No submitted forms yet." %}</p>{% endfor %}</div></details>
       </article>{% endif %}
 {% if portal_section == 'overview' or portal_section == 'documents' %}<article class="panel" id="documents">
-        <div class="panel-head"><div><h2>Shared documents</h2><p>Documents your practice has made visible to you.</p></div></div>
+        <div class="panel-head"><div><h2>{% translate "Shared documents" %}</h2><p>{% translate "Documents your practice has made visible to you." %}</p></div></div>
         <div class="document-grid portal-documents">
           {% for document in visible_documents %}
-            <div class="document-card"><strong>{{ document.title }}</strong><p>{{ document.get_document_type_display }} · {{ document.created_at|date:"M j, Y" }}</p><a class="inline-link" href="{% url 'documents:download' document.pk %}">Download</a></div>
-          {% empty %}<p class="empty-state">No shared documents yet.</p>{% endfor %}
+            <div class="document-card"><strong>{{ document.title }}</strong><p>{{ document.get_document_type_display }} · {{ document.created_at|regional_date:"M j, Y" }}</p><a class="inline-link" href="{% url 'documents:download' document.pk %}">{% translate "Download" %}</a></div>
+          {% empty %}<p class="empty-state">{% translate "No shared documents yet." %}</p>{% endfor %}
         </div>
       </article>{% endif %}
 {% if portal_section == 'overview' or portal_section == 'billing' %}<article class="panel" id="payments">
-         <div class="panel-head"><div><h2 id="portal-open-invoices-heading">Open invoices</h2><p>Invoices that still need attention.</p></div></div>
-         <div class="table-wrap" role="region" aria-labelledby="portal-open-invoices-heading" aria-describedby="portal-open-invoices-scroll-help" tabindex="0"><p class="sr-only" id="portal-open-invoices-scroll-help">Scroll horizontally to view all invoice columns.</p><table><thead><tr><th scope="col">Invoice</th><th scope="col">Status</th><th scope="col">Due</th><th scope="col">Balance</th><th scope="col">Payment</th></tr></thead><tbody>{% for invoice in open_invoices %}<tr><td>{{ invoice.invoice_number }}</td><td><span class="badge brand">{{ invoice.get_status_display }}</span></td><td>{% if invoice.due_date %}{{ invoice.due_date|date:"M j, Y" }}{% else %}Not set{% endif %}</td><td>${{ invoice.client_balance_due }}</td><td>{% if client_payments_ready and invoice.client_balance_due > 0 %}<form method="post" action="{% url 'portal:invoice_pay' invoice.pk %}" data-confirm-message="Pay invoice {{ invoice.invoice_number }} for ${{ invoice.client_balance_due }}?">{% csrf_token %}<button class="inline-button" type="submit">Pay invoice</button></form>{% else %}<span class="empty-state">{% if invoice.client_balance_due <= 0 %}No client payment is due. Insurance may still be outstanding.{% else %}Online payment is not available yet. Please contact {{ portal_practice.name }}.{% endif %}</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">No open invoices.</td></tr>{% endfor %}</tbody></table></div>
-        <details class="portal-history"><summary>Recently paid invoices</summary><div class="package-list">{% for invoice in paid_invoices %}<div class="package-card"><div class="client-card-head"><strong>{{ invoice.invoice_number }}</strong><span class="badge success">Paid</span></div><p>Invoice total ${{ invoice.amount }}{% if invoice.paid_at %} · Paid {{ invoice.paid_at|date:"M j, Y" }}{% endif %}</p></div>{% empty %}<p>No paid invoices yet.</p>{% endfor %}</div></details>
+         <div class="panel-head"><div><h2 id="portal-open-invoices-heading">{% translate "Open invoices" %}</h2><p>{% translate "Invoices that still need attention." %}</p></div></div>
+         <div class="table-wrap" role="region" aria-labelledby="portal-open-invoices-heading" aria-describedby="portal-open-invoices-scroll-help" tabindex="0"><p class="sr-only" id="portal-open-invoices-scroll-help">{% translate "Scroll horizontally to view all invoice columns." %}</p><table><thead><tr><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Due" %}</th><th scope="col">{% translate "Balance" %}</th><th scope="col">{% translate "Payment" %}</th></tr></thead><tbody>{% for invoice in open_invoices %}<tr><td>{{ invoice.invoice_number }}</td><td><span class="badge brand">{{ invoice.get_status_display }}</span></td><td>{% if invoice.due_date %}{{ invoice.due_date|regional_date:"M j, Y" }}{% else %}{% translate "Not set" %}{% endif %}</td><td>{{ invoice.client_balance_due|money:'USD' }}</td><td>{% if client_payments_ready and invoice.client_balance_due > 0 %}<form method="post" action="{% url 'portal:invoice_pay' invoice.pk %}" data-confirm-message="Pay invoice {{ invoice.invoice_number|unlocalize }} for {{ invoice.client_balance_due|money:'USD'|unlocalize }}?">{% csrf_token %}<button class="inline-button" type="submit">{% translate "Pay invoice" %}</button></form>{% else %}<span class="empty-state">{% if invoice.client_balance_due <= 0 %}{% translate "No client payment is due. Insurance may still be outstanding." %}{% else %}{% translate "Online payment is not available yet. Please contact" %} {{ portal_practice.name }}.{% endif %}</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">{% translate "No open invoices." %}</td></tr>{% endfor %}</tbody></table></div>
+        <details class="portal-history"><summary>{% translate "Recently paid invoices" %}</summary><div class="package-list">{% for invoice in paid_invoices %}<div class="package-card"><div class="client-card-head"><strong>{{ invoice.invoice_number }}</strong><span class="badge success">{% translate "Paid" %}</span></div><p>{% translate "Invoice total" %} {{ invoice.amount|money:'USD' }}{% if invoice.paid_at %} {% translate "· Paid" %} {{ invoice.paid_at|regional_date:"M j, Y" }}{% endif %}</p></div>{% empty %}<p>{% translate "No paid invoices yet." %}</p>{% endfor %}</div></details>
       </article>{% endif %}
 {% if portal_section == 'overview' or portal_section == 'billing' %}<article class="panel">
-        <div class="panel-head"><div><h2>Package balance</h2><p>Prepaid session balances.</p></div></div>
+        <div class="panel-head"><div><h2>{% translate "Package balance" %}</h2><p>{% translate "Prepaid session balances." %}</p></div></div>
         <div class="package-list">
           {% for package in service_packages %}
-            <div class="package-card"><div class="client-card-head"><strong>{{ package.name }}</strong><span class="badge brand">{{ package.get_status_display }}</span></div><p>{{ package.sessions_remaining }} of {{ package.sessions_purchased }} sessions remaining</p><p>Purchased {{ package.purchased_at|date:"M j, Y" }}{% if package.expires_at %} · Expires {{ package.expires_at|date:"M j, Y" }}{% endif %}</p></div>
-          {% empty %}<p class="empty-state">No active packages yet.</p>{% endfor %}
+            <div class="package-card"><div class="client-card-head"><strong>{{ package.name }}</strong><span class="badge brand">{{ package.get_status_display }}</span></div><p>{{ package.sessions_remaining }} {% translate "of" %} {{ package.sessions_purchased }} {% translate "sessions remaining" %}</p><p>{% translate "Purchased" %} {{ package.purchased_at|regional_date:"M j, Y" }}{% if package.expires_at %} {% translate "· Expires" %} {{ package.expires_at|regional_date:"M j, Y" }}{% endif %}</p></div>
+          {% empty %}<p class="empty-state">{% translate "No active packages yet." %}</p>{% endfor %}
         </div>
       </article>{% endif %}
 {% if portal_section == 'overview' or portal_section == 'appointments' %}<article class="panel">
-        <div class="panel-head"><div><h2>Recent requests</h2><p>Updates on requests sent to your practice.</p></div><button class="btn btn-secondary" type="button" data-modal-target="portal-request-modal">Send a request</button></div>
+        <div class="panel-head"><div><h2>{% translate "Recent requests" %}</h2><p>{% translate "Updates on requests sent to your practice." %}</p></div><button class="btn btn-secondary" type="button" data-modal-target="portal-request-modal">{% translate "Send a request" %}</button></div>
         <div class="package-list">
           {% for portal_request in portal_requests %}
-            <div class="package-card"><div class="client-card-head"><strong>{{ portal_request.subject }}</strong><span class="badge brand">{{ portal_request.get_status_display }}</span></div><p>{{ portal_request.get_category_display }} · {{ portal_request.created_at|date:"M j, Y" }}</p><p>{{ portal_request.message|truncatechars:110 }}</p></div>
-          {% empty %}<p class="empty-state">No portal requests yet.</p>{% endfor %}
+            <div class="package-card"><div class="client-card-head"><strong>{{ portal_request.subject }}</strong><span class="badge brand">{{ portal_request.get_status_display }}</span></div><p>{{ portal_request.get_category_display }} · {{ portal_request.created_at|regional_date:"M j, Y" }}</p><p>{{ portal_request.message|truncatechars:110 }}</p></div>
+          {% empty %}<p class="empty-state">{% translate "No portal requests yet." %}</p>{% endfor %}
         </div>
       </article>{% endif %}
 </section>
     <dialog class="modal-dialog" id="portal-request-modal">
       <div class="modal-card">
-        <div class="modal-head"><div><p class="eyebrow">Client Portal</p><h2>Send a request</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+        <div class="modal-head"><div><p class="eyebrow">{% translate "Client Portal" %}</p><h2>{% translate "Send a request" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
         <form class="appointment-form" method="post" action="{% url 'portal:request_create' %}">
           {% csrf_token %}
           {% if portal_request_form.non_field_errors %}<div class="form-error">{{ portal_request_form.non_field_errors }}</div>{% endif %}
           <div class="field-grid">
-            <div class="field"><label for="{{ portal_request_form.category.id_for_label }}">Request type</label>{{ portal_request_form.category }}{{ portal_request_form.category.errors }}</div>
-            <div class="field"><label for="{{ portal_request_form.subject.id_for_label }}">Subject</label>{{ portal_request_form.subject }}{{ portal_request_form.subject.errors }}</div>
-            <div class="field full"><label for="{{ portal_request_form.message.id_for_label }}">Message</label>{{ portal_request_form.message }}{{ portal_request_form.message.errors }}</div>
+            <div class="field"><label for="{{ portal_request_form.category.id_for_label|unlocalize }}">{% translate "Request type" %}</label>{{ portal_request_form.category }}{{ portal_request_form.category.errors }}</div>
+            <div class="field"><label for="{{ portal_request_form.subject.id_for_label|unlocalize }}">{% translate "Subject" %}</label>{{ portal_request_form.subject }}{{ portal_request_form.subject.errors }}</div>
+            <div class="field full"><label for="{{ portal_request_form.message.id_for_label|unlocalize }}">{% translate "Message" %}</label>{{ portal_request_form.message }}{{ portal_request_form.message.errors }}</div>
           </div>
-          <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Send request</button></div>
+          <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Send request" %}</button></div>
         </form>
       </div>
     </dialog>
     {% for appointment in upcoming_appointments %}
-      <dialog class="modal-dialog" id="appointment-change-{{ appointment.pk }}">
+      <dialog class="modal-dialog" id="appointment-change-{{ appointment.pk|unlocalize }}">
         <div class="modal-card">
-          <div class="modal-head"><div><p class="eyebrow">Appointment</p><h2>Request a change</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+          <div class="modal-head"><div><p class="eyebrow">{% translate "Appointment" %}</p><h2>{% translate "Request a change" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
           <form class="appointment-form" method="post" action="{% url 'portal:appointment_change_request' appointment.pk %}">
             {% csrf_token %}
-             <p>{{ appointment.starts_at|date:"l, F j" }} at {{ appointment.starts_at|time:"g:i A" }} with {{ appointment.therapist.user.get_full_name|default:appointment.therapist.user.username }}</p>
+             <p>{{ appointment.starts_at|regional_date:"l, F j" }} {% translate "at" %} {{ appointment.starts_at|regional_time:"g:i A" }} {% translate "with" %} {{ appointment.therapist.user.get_full_name|default:appointment.therapist.user.username }}</p>
              {% with change_form=appointment.change_request_form %}
              {% if change_form.non_field_errors %}<div class="form-error" role="alert">{{ change_form.non_field_errors }}</div>{% endif %}
-             <div class="field-grid"><div class="field"><label for="{{ change_form.category.id_for_label }}">What would you like to do?</label>{{ change_form.category }}{{ change_form.category.errors }}</div><div class="field full"><label for="{{ change_form.message.id_for_label }}">Message</label>{{ change_form.message }}{{ change_form.message.errors }}<small>For a reschedule, share preferred times. For a cancellation, tell us why if you would like.</small></div></div>
+             <div class="field-grid"><div class="field"><label for="{{ change_form.category.id_for_label|unlocalize }}">{% translate "What would you like to do?" %}</label>{{ change_form.category }}{{ change_form.category.errors }}</div><div class="field full"><label for="{{ change_form.message.id_for_label|unlocalize }}">{% translate "Message" %}</label>{{ change_form.message }}{{ change_form.message.errors }}<small>{% translate "For a reschedule, share preferred times. For a cancellation, tell us why if you would like." %}</small></div></div>
              {% endwith %}
-            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Send request</button></div>
+            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Send request" %}</button></div>
           </form>
         </div>
       </dialog>
     {% endfor %}
-  <footer class="portal-footer"><p>For non-urgent questions, <a class="inline-link" href="{% url 'portal:conversations' %}">message your practice</a>. In an emergency, contact local emergency services.</p></footer></main>
-  <script>
+  <footer class="portal-footer"><p>{% translate "For non-urgent questions," %} <a class="inline-link" href="{% url 'portal:conversations' %}">{% translate "message your practice" %}</a>{% translate ". In an emergency, contact local emergency services." %}</p></footer></main>
+  {% localize off %}<script>
     const labelPortalDialogs = () => {
       document.querySelectorAll('dialog.modal-dialog').forEach((dialog, index) => {
         const heading = dialog.querySelector('h2');
@@ -157,7 +158,7 @@
     {% if open_appointment_change %}
       window.addEventListener('DOMContentLoaded', () => openPortalDialog(document.getElementById('appointment-change-{{ open_appointment_change }}')));
     {% endif %}
-  </script>
+  </script>{% endlocalize %}
   <script>
     document.addEventListener('submit', (event) => {
       const message = event.submitter?.dataset.confirmMessage || event.target.dataset.confirmMessage;

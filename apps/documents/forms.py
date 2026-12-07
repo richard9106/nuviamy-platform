@@ -1,10 +1,11 @@
+from apps.accounts.localized_forms import InterfaceFormMixin
 from django import forms
 
 from .models import ClientDocument
 from .uploads import validate_document_upload
 
 
-class ClientDocumentForm(forms.ModelForm):
+class ClientDocumentForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = ClientDocument
         fields = ['client', 'document_type', 'title', 'file', 'visible_to_client', 'description']

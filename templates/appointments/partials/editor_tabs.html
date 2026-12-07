@@ -1,8 +1,8 @@
-<div class="appointment-editor-tabs" role="tablist" aria-label="Appointment sections">
-  <button type="button" role="tab" data-editor-tab="appointment" aria-selected="true">Appointment</button>
-  <button type="button" role="tab" data-editor-tab="details" aria-selected="false" tabindex="-1">{% if appointment %}Details{% else %}Details &amp; repeat{% endif %}</button>
+{% load i18n %}<div class="appointment-editor-tabs" role="tablist" aria-label="{% filter force_escape %}{% translate "Appointment sections" %}{% endfilter %}">
+  <button type="button" role="tab" data-editor-tab="appointment" aria-selected="true">{% translate "Appointment" %}</button>
+  <button type="button" role="tab" data-editor-tab="details" aria-selected="false" tabindex="-1">{% if appointment %}{% translate "Details" %}{% else %}{% translate "Details &amp; repeat" %}{% endif %}</button>
   {% if appointment %}
-  <button type="button" role="tab" data-editor-tab="records" aria-selected="false" tabindex="-1">Notes &amp; billing</button>
-  <button type="button" role="tab" data-editor-tab="actions" aria-selected="false" tabindex="-1">Actions</button>
+  <button type="button" role="tab" data-editor-tab="records" aria-selected="false" tabindex="-1">{% translate "Notes &amp; billing" %}</button>
+  <button type="button" role="tab" data-editor-tab="actions" aria-selected="false" tabindex="-1">{% translate "Actions" %}</button>
   {% endif %}
 </div>

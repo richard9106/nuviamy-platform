@@ -1,66 +1,67 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Request an appointment | {{ practice.name }}</title>
+  <title>{% translate "Request an appointment |" %} {{ practice.name }}</title>
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
 <body class="login-page">
   <main class="signup-shell booking-shell">
     <section class="signup-intro">
       <a class="brand" href="{% url 'home' %}"><span class="logo-mark" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span><span>NuviaMy</span></a>
-      <p class="eyebrow">Appointment request</p>
-      <h1>Request a session with {{ practice.name }}</h1>
-      <p>Choose an available time and share your contact details. The practice will review the request before confirming the appointment.</p>
-      <div class="signup-highlight"><strong>What happens next?</strong><span>Your requested time is not confirmed until the practice approves it.</span></div>
+      <p class="eyebrow">{% translate "Appointment request" %}</p>
+      <h1>{% translate "Request a session with" %} {{ practice.name }}</h1>
+      <p>{% translate "Choose an available time and share your contact details. The practice will review the request before confirming the appointment." %}</p>
+      <div class="signup-highlight"><strong>{% translate "What happens next?" %}</strong><span>{% translate "Your requested time is not confirmed until the practice approves it." %}</span></div>
     </section>
     <section class="login-card">
       {% if submitted_request %}
         <div class="form-success">
-          <strong>Request received.</strong>
-          <p>{{ practice.name }} will review your request for {{ submitted_request.requested_starts_at|date:"M j, Y" }} at {{ submitted_request.requested_starts_at|time:"g:i A" }}.</p>
+          <strong>{% translate "Request received." %}</strong>
+          <p>{{ practice.name }} {% translate "will review your request for" %} {{ submitted_request.requested_starts_at|regional_date:"M j, Y" }} {% translate "at" %} {{ submitted_request.requested_starts_at|regional_time:"g:i A" }}.</p>
         </div>
       {% endif %}
-      <h2>Preferred appointment</h2>
-      <form class="appointment-form" method="get" aria-label="Choose appointment date">
+      <h2>{% translate "Preferred appointment" %}</h2>
+      <form class="appointment-form" method="get" aria-label="{% filter force_escape %}{% translate "Choose appointment date" %}{% endfilter %}">
         <div class="field">
-          <label for="booking-date-select">Choose a date</label>
+          <label for="booking-date-select">{% translate "Choose a date" %}</label>
           <select id="booking-date-select" name="date">
             {% for option_date in date_options %}
-              <option value="{{ option_date|date:'Y-m-d' }}" {% if option_date == selected_date %}selected{% endif %}>{{ option_date|date:"D, M j" }}</option>
+              <option value="{{ option_date|date:'Y-m-d'|unlocalize }}" {% if option_date == selected_date %}selected{% endif %}>{{ option_date|regional_date:"D, M j" }}</option>
             {% endfor %}
           </select>
         </div>
-        <button class="btn btn-secondary" type="submit">Show available times</button>
+        <button class="btn btn-secondary" type="submit">{% translate "Show available times" %}</button>
       </form>
       <form class="appointment-form" method="post" novalidate>
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
         {{ form.booking_date.as_hidden }}
         <div class="field-grid two">
-          <div class="field"><label for="{{ form.first_name.id_for_label }}">First name</label>{{ form.first_name }}{{ form.first_name.errors }}</div>
-          <div class="field"><label for="{{ form.last_name.id_for_label }}">Last name</label>{{ form.last_name }}{{ form.last_name.errors }}</div>
+          <div class="field"><label for="{{ form.first_name.id_for_label|unlocalize }}">{% translate "First name" %}</label>{{ form.first_name }}{{ form.first_name.errors }}</div>
+          <div class="field"><label for="{{ form.last_name.id_for_label|unlocalize }}">{% translate "Last name" %}</label>{{ form.last_name }}{{ form.last_name.errors }}</div>
         </div>
         <div class="field-grid two">
-          <div class="field"><label for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{{ form.email.errors }}</div>
-          <div class="field"><label for="{{ form.phone.id_for_label }}">Phone</label>{{ form.phone }}{{ form.phone.errors }}</div>
+          <div class="field"><label for="{{ form.email.id_for_label|unlocalize }}">{% translate "Email" %}</label>{{ form.email }}{{ form.email.errors }}</div>
+          <div class="field"><label for="{{ form.phone.id_for_label|unlocalize }}">{% translate "Phone" %}</label>{{ form.phone }}{{ form.phone.errors }}</div>
         </div>
         <div class="field-grid two">
-          <div class="field"><label for="{{ form.appointment_type.id_for_label }}">Appointment type</label>{{ form.appointment_type }}{{ form.appointment_type.errors }}</div>
-          <div class="field"><label>Duration</label><input value="50 minutes" disabled></div>
+          <div class="field"><label for="{{ form.appointment_type.id_for_label|unlocalize }}">{% translate "Appointment type" %}</label>{{ form.appointment_type }}{{ form.appointment_type.errors }}</div>
+          <div class="field"><label>{% translate "Duration" %}</label><input value="50 minutes" disabled></div>
         </div>
         <fieldset class="field booking-slot-field">
-          <legend>Available times for {{ selected_date|date:"D, M j" }}</legend>
+          <legend>{% translate "Available times for" %} {{ selected_date|regional_date:"D, M j" }}</legend>
           {% if available_slots %}
             {{ form.requested_slot }}
           {% else %}
-            <p class="empty-state">No available appointment times for this date. Choose another date.</p>
+            <p class="empty-state">{% translate "No available appointment times for this date. Choose another date." %}</p>
           {% endif %}
           {{ form.requested_slot.errors }}
         </fieldset>
-        <div class="field"><label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>{{ form.reason }}{{ form.reason.errors }}</div>
-        <button class="btn btn-primary" type="submit" {% if not available_slots %}disabled{% endif %}>Send request</button>
+        <div class="field"><label for="{{ form.reason.id_for_label|unlocalize }}">{{ form.reason.label }}</label>{{ form.reason }}{{ form.reason.errors }}</div>
+        <button class="btn btn-primary" type="submit" {% if not available_slots %}disabled{% endif %}>{% translate "Send request" %}</button>
       </form>
     </section>
   </main>

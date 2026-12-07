@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
@@ -101,37 +102,37 @@ class Appointment(models.Model):
     """Scheduled session between a client and a therapist."""
 
     class Status(models.TextChoices):
-        SCHEDULED = "scheduled", "Scheduled"
-        COMPLETED = "completed", "Completed"
-        CANCELLED = "cancelled", "Cancelled"
-        NO_SHOW = "no_show", "No Show"
+        SCHEDULED = "scheduled", ui_text("Scheduled")
+        COMPLETED = "completed", ui_text("Completed")
+        CANCELLED = "cancelled", ui_text("Cancelled")
+        NO_SHOW = "no_show", ui_text("No Show")
 
     class SessionKind(models.TextChoices):
-        STANDARD = 'standard', 'Standard session'
-        INITIAL_CONSULTATION = 'initial_consultation', 'Initial consultation'
+        STANDARD = 'standard', ui_text('Standard session')
+        INITIAL_CONSULTATION = 'initial_consultation', ui_text('Initial consultation')
 
     class AppointmentType(models.TextChoices):
-        IN_PERSON = "in_person", "In Person"
-        VIDEO = "video", "Video Call"
-        PHONE = "phone", "Phone Call"
+        IN_PERSON = "in_person", ui_text("In Person")
+        VIDEO = "video", ui_text("Video Call")
+        PHONE = "phone", ui_text("Phone Call")
 
     class CalendarProvider(models.TextChoices):
-        NONE = "none", "None"
-        GOOGLE = "google", "Google Calendar"
+        NONE = "none", ui_text("None")
+        GOOGLE = "google", ui_text("Google Calendar")
 
     class SyncStatus(models.TextChoices):
-        NOT_SYNCED = "not_synced", "Not Synced"
-        PENDING = "pending", "Pending"
-        SYNCED = "synced", "Synced"
-        FAILED = "failed", "Failed"
-        DISABLED = "disabled", "Disabled"
+        NOT_SYNCED = "not_synced", ui_text("Not Synced")
+        PENDING = "pending", ui_text("Pending")
+        SYNCED = "synced", ui_text("Synced")
+        FAILED = "failed", ui_text("Failed")
+        DISABLED = "disabled", ui_text("Disabled")
 
     class ReminderStatus(models.TextChoices):
-        NOT_SCHEDULED = "not_scheduled", "Not Scheduled"
-        PENDING = "pending", "Pending"
-        SENT = "sent", "Sent"
-        FAILED = "failed", "Failed"
-        DISABLED = "disabled", "Disabled"
+        NOT_SCHEDULED = "not_scheduled", ui_text("Not Scheduled")
+        PENDING = "pending", ui_text("Pending")
+        SENT = "sent", ui_text("Sent")
+        FAILED = "failed", ui_text("Failed")
+        DISABLED = "disabled", ui_text("Disabled")
 
     practice = models.ForeignKey(
         "practices.Practice",
@@ -253,17 +254,17 @@ class SessionEmailNotification(models.Model):
     """Minimal durable outbox: no patient names, message bodies or email addresses."""
 
     class Kind(models.TextChoices):
-        CREATED = 'created', 'A session was scheduled'
-        UPDATED = 'updated', 'A session was updated'
-        CANCELLED = 'cancelled', 'A session was cancelled'
-        CANCELLATION_REQUEST = 'cancellation_request', 'A client requested a cancellation'
-        RESCHEDULE_REQUEST = 'reschedule_request', 'A client requested a different time'
+        CREATED = 'created', ui_text('A session was scheduled')
+        UPDATED = 'updated', ui_text('A session was updated')
+        CANCELLED = 'cancelled', ui_text('A session was cancelled')
+        CANCELLATION_REQUEST = 'cancellation_request', ui_text('A client requested a cancellation')
+        RESCHEDULE_REQUEST = 'reschedule_request', ui_text('A client requested a different time')
 
     class State(models.TextChoices):
-        PENDING = 'pending', 'Pending'
-        SENT = 'sent', 'Accepted by email provider'
-        SKIPPED = 'skipped', 'No longer eligible'
-        FAILED = 'failed', 'Delivery attempts exhausted'
+        PENDING = 'pending', ui_text('Pending')
+        SENT = 'sent', ui_text('Accepted by email provider')
+        SKIPPED = 'skipped', ui_text('No longer eligible')
+        FAILED = 'failed', ui_text('Delivery attempts exhausted')
 
     event_key = models.CharField(max_length=64, unique=True)
     practice = models.ForeignKey('practices.Practice', on_delete=models.CASCADE)

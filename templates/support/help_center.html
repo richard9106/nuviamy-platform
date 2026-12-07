@@ -1,15 +1,16 @@
-{% load static %}<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{% include "marketing/partials/seo.html" with seo_title="Help Center | NuviaMy" seo_description="Find answers about setting up your NuviaMy practice, scheduling, billing, client forms and Google connections, or contact the support team." seo_path="/help/" %}<link rel="stylesheet" href="{% static 'dashboard.css' %}"></head>
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
+<head>
+<script src="{% url 'javascript_catalog' %}" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{% include "marketing/partials/seo.html" with seo_title="Help Center | NuviaMy" seo_description="Find answers about setting up your NuviaMy practice, scheduling, billing, client forms and Google connections, or contact the support team." seo_path="/help/" %}<link rel="stylesheet" href="{% static 'dashboard.css' %}"></head>
 <body class="marketing-page support-page">
   {% include 'marketing/partials/nav.html' %}
   <main class="support-shell">
     {% include 'partials/workspace_status.html' %}
-    <header class="support-hero"><p class="eyebrow">NuviaMy Help Center</p><h1>Find your answer quickly.</h1><p>Practical guidance for setting up and running your therapy practice workspace.</p><form method="get" class="support-search"><label class="sr-only" for="support-q">Search help</label><input id="support-q" name="q" value="{{ query }}" placeholder="Search setup, billing, Gmail, Stripe..." type="search"><button class="btn btn-primary" type="submit">Search</button></form></header>
-    <section class="support-grid" aria-label="Frequently asked questions">
-      {% for faq in faqs %}<details class="support-faq"{% if query %} open{% endif %}><summary>{{ faq.question }}</summary><p>{{ faq.answer }}</p></details>{% empty %}<p class="empty-state">No matching help articles. Try another search or contact support.</p>{% endfor %}
+    <header class="support-hero"><p class="eyebrow">{% translate "NuviaMy Help Center" %}</p><h1>{% translate "Find your answer quickly." %}</h1><p>{% translate "Practical guidance for setting up and running your therapy practice workspace." %}</p><form method="get" class="support-search"><label class="sr-only" for="support-q">{% translate "Search help" %}</label><input id="support-q" name="q" value="{{ query|unlocalize }}" placeholder="{% filter force_escape %}{% translate "Search setup, billing, Gmail, Stripe..." %}{% endfilter %}" type="search"><button class="btn btn-primary" type="submit">{% translate "Search" %}</button></form></header>
+    <section class="support-grid" aria-label="{% filter force_escape %}{% translate "Frequently asked questions" %}{% endfilter %}">
+      {% for faq in faqs %}<details class="support-faq"{% if query %} open{% endif %}><summary>{{ faq.question }}</summary><p>{{ faq.answer }}</p></details>{% empty %}<p class="empty-state">{% translate "No matching help articles. Try another search or contact support." %}</p>{% endfor %}
     </section>
-    <section class="support-contact-card"><div><p class="eyebrow">Still need help?</p><h2>Contact support</h2><p>Tell us what you were trying to do. Please do not include clinical notes, diagnoses, or other sensitive client information.</p>{% if support_workspace %}<a href="{% url 'support_requests' %}">My support requests</a>{% endif %}</div><a class="btn btn-secondary" href="{% url 'support_contact' %}">Contact support</a></section>
+    <section class="support-contact-card"><div><p class="eyebrow">{% translate "Still need help?" %}</p><h2>{% translate "Contact support" %}</h2><p>{% translate "Tell us what you were trying to do. Please do not include clinical notes, diagnoses, or other sensitive client information." %}</p>{% if support_workspace %}<a href="{% url 'support_requests' %}">{% translate "My support requests" %}</a>{% endif %}</div><a class="btn btn-secondary" href="{% url 'support_contact' %}">{% translate "Contact support" %}</a></section>
   </main>
 {% include 'marketing/partials/footer.html' %}
 {% include 'partials/security_session.html' %}</body>

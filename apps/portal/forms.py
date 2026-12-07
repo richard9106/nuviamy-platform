@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 import json
 from datetime import datetime, timedelta
 
@@ -26,7 +28,7 @@ def suggest_portal_username(client):
     return f'{username}.{suffix}'
 
 
-class ClientPortalAccessForm(forms.ModelForm):
+class ClientPortalAccessForm(InterfaceFormMixin, forms.ModelForm):
     username = forms.CharField(max_length=150)
     email = forms.EmailField(required=True)
 
@@ -61,7 +63,7 @@ class ClientPortalAccessForm(forms.ModelForm):
         if self.instance.pk:
             existing = existing.exclude(pk=self.instance.pk)
         if existing.exists():
-            raise forms.ValidationError('This client already has portal access.')
+            raise forms.ValidationError(ui_text('This client already has portal access.'))
         return client
 
     def clean_username(self):
@@ -70,7 +72,7 @@ class ClientPortalAccessForm(forms.ModelForm):
         if self.instance.pk:
             existing = existing.exclude(pk=self.instance.user_id)
         if existing.exists():
-            raise forms.ValidationError('A user with this username already exists.')
+            raise forms.ValidationError(ui_text('A user with this username already exists.'))
         return username
 
     def clean_email(self):
@@ -79,7 +81,7 @@ class ClientPortalAccessForm(forms.ModelForm):
         if self.instance.pk:
             existing = existing.exclude(pk=self.instance.user_id)
         if existing.exists():
-            raise forms.ValidationError('A user with this email already exists.')
+            raise forms.ValidationError(ui_text('A user with this email already exists.'))
         return email
 
     @transaction.atomic
@@ -105,7 +107,7 @@ class ClientPortalAccessForm(forms.ModelForm):
         return access
 
 
-class ClientPortalRequestForm(forms.ModelForm):
+class ClientPortalRequestForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = ClientPortalRequest
         fields = ['category', 'subject', 'message']
@@ -133,7 +135,7 @@ class ClientPortalRequestForm(forms.ModelForm):
         return portal_request
 
 
-class PortalConversationForm(forms.ModelForm):
+class PortalConversationForm(InterfaceFormMixin, forms.ModelForm):
     body = forms.CharField(widget=forms.Textarea(attrs={"rows": 5}), max_length=10000)
 
     class Meta:
@@ -165,7 +167,7 @@ class PortalConversationForm(forms.ModelForm):
         return conversation
 
 
-class PortalMessageForm(forms.ModelForm):
+class PortalMessageForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = PortalMessage
         fields = ["body"]
@@ -189,7 +191,7 @@ class PortalMessageForm(forms.ModelForm):
         return message
 
 
-class AppointmentChangeRequestForm(forms.ModelForm):
+class AppointmentChangeRequestForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = ClientPortalRequest
         fields = ['category', 'message']
@@ -212,7 +214,7 @@ class AppointmentChangeRequestForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         if self.appointment and self.appointment.status != Appointment.Status.SCHEDULED:
-            raise forms.ValidationError('Only scheduled appointments can be changed from the portal.')
+            raise forms.ValidationError(ui_text('Only scheduled appointments can be changed from the portal.'))
         if self.appointment and self.portal_access:
             existing = ClientPortalRequest.objects.filter(
                 practice=self.portal_access.practice,
@@ -224,7 +226,7 @@ class AppointmentChangeRequestForm(forms.ModelForm):
                 existing = existing.exclude(pk=self.instance.pk)
             if existing.exists():
                 raise forms.ValidationError(
-                    'Your practice already has an open change request for this appointment.'
+                    ui_text('Your practice already has an open change request for this appointment.')
                 )
         return cleaned_data
 
@@ -242,7 +244,7 @@ class AppointmentChangeRequestForm(forms.ModelForm):
         return portal_request
 
 
-class PublicBookingRequestForm(forms.ModelForm):
+class PublicBookingRequestForm(InterfaceFormMixin, forms.ModelForm):
     booking_date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}))
     requested_slot = forms.ChoiceField(
         widget=forms.RadioSelect,
@@ -273,7 +275,7 @@ class PublicBookingRequestForm(forms.ModelForm):
     def clean_requested_slot(self):
         slot = self.cleaned_data['requested_slot']
         if slot not in {item['value'] for item in self.available_slots}:
-            raise forms.ValidationError('Choose one of the available appointment times.')
+            raise forms.ValidationError(ui_text('Choose one of the available appointment times.'))
         return slot
 
     def save(self, commit=True):
@@ -289,7 +291,7 @@ class PublicBookingRequestForm(forms.ModelForm):
         return booking_request
 
 
-class IntakePacketTemplateForm(forms.ModelForm):
+class IntakePacketTemplateForm(InterfaceFormMixin, forms.ModelForm):
     form_structure = forms.CharField(required=False, max_length=250000, widget=forms.HiddenInput(attrs={'disabled': True}))
     question_lines = forms.CharField(
         label='Questions', required=False,
@@ -321,7 +323,7 @@ class IntakePacketTemplateForm(forms.ModelForm):
         if self.instance.pk:
             duplicates = duplicates.exclude(pk=self.instance.pk)
         if duplicates.exists():
-            raise forms.ValidationError('A template with this name already exists. Choose a different name.')
+            raise forms.ValidationError(ui_text('A template with this name already exists. Choose a different name.'))
         return name
 
     def clean_form_structure(self):
@@ -332,14 +334,14 @@ class IntakePacketTemplateForm(forms.ModelForm):
         try:
             return flatten_schema(json.loads(value))
         except (ValueError, TypeError, RecursionError):
-            raise forms.ValidationError('The form structure is invalid. Please review the editor.')
+            raise forms.ValidationError(ui_text('The form structure is invalid. Please review the editor.'))
 
     def clean_question_lines(self):
         if self.data.get(self.add_prefix('form_structure')):
             return self.cleaned_data.get('form_structure') or []
         questions = [line.strip() for line in self.cleaned_data['question_lines'].splitlines() if line.strip()]
         if not questions:
-            raise forms.ValidationError('Add at least one intake question.')
+            raise forms.ValidationError(ui_text('Add at least one intake question.'))
         # Preserve legacy question metadata by label, including reordering.
         original = self.instance.questions or []
         used = set()
@@ -383,7 +385,7 @@ class IntakePacketTemplateForm(forms.ModelForm):
         return template
 
 
-class ClientIntakeAssignmentForm(forms.ModelForm):
+class ClientIntakeAssignmentForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = ClientIntakeAssignment
         fields = ['client', 'template']
@@ -433,7 +435,7 @@ class ClientIntakeResponseForm(forms.Form):
                 if kind == 'multiple_choice':
                     field = forms.MultipleChoiceField(widget=forms.CheckboxSelectMultiple, **kwargs)
                 elif kind == 'dropdown':
-                    kwargs['choices'].insert(0, ('', 'Select an option'))
+                    kwargs['choices'].insert(0, ('', ui_text('Select an option')))
                     field = forms.ChoiceField(**kwargs)
                 else:
                     field = forms.ChoiceField(widget=forms.RadioSelect, **kwargs)

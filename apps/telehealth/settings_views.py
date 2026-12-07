@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -34,7 +35,7 @@ class VideoSettingsView(ContractOwnerMixin,PostRateLimitMixin,View):
                 Practice.objects.select_for_update().get(pk=self.practice.pk)
                 ExternalIntegration.objects.update_or_create(practice=self.practice,provider='chime',defaults={'status':'disconnected'})
                 AuditLog.objects.create(practice=self.practice,actor=request.user,action=AuditLog.Action.UPDATE,object_type='telehealth_settings',object_id=str(self.practice.pk),metadata={'event':'video_disabled'})
-            messages.success(request,'Video sessions disabled. Active rooms will close automatically.')
+            messages.success(request,ui_text('Video sessions disabled. Active rooms will close automatically.'))
             return redirect('telehealth:settings')
         if request.POST.get('action')!='enable':raise Http404
         form=VideoActivationForm(request.POST)
@@ -42,6 +43,6 @@ class VideoSettingsView(ContractOwnerMixin,PostRateLimitMixin,View):
             try:activate(request.user,self.practice,form.cleaned_data)
             except ValidationError as error:form.add_error(None,error)
             else:
-                messages.success(request,'Video sessions are enabled for your practice.')
+                messages.success(request,ui_text('Video sessions are enabled for your practice.'))
                 return redirect('telehealth:settings')
         return self.show(request,form)

@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 import secrets
 import logging
 
@@ -61,7 +62,7 @@ class StripeConnectOnboardingView(PracticeContextMixin, View):
         if hasattr(practice, 'status_code'):
             return practice
         if not settings.STRIPE_SECRET_KEY:
-            messages.error(request, 'Stripe client payments are not configured yet.')
+            messages.error(request, ui_text('Stripe client payments are not configured yet.'))
             return redirect('profile_settings')
 
         stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -100,12 +101,12 @@ class StripeConnectReturnView(PracticeContextMixin, View):
                 account = stripe.Account.retrieve(practice.stripe_connect_account_id)
                 _sync_connect_account(practice, account)
             except stripe.error.StripeError:
-                messages.error(request, 'Stripe account status could not be refreshed.')
+                messages.error(request, ui_text('Stripe account status could not be refreshed.'))
                 return redirect('profile_settings')
         if practice.can_receive_client_payments:
-            messages.success(request, 'Client payment account connected. Practices can now receive invoice payments.')
+            messages.success(request, ui_text('Client payment account connected. Practices can now receive invoice payments.'))
         else:
-            messages.warning(request, 'Stripe setup is not complete yet. Finish the remaining account requirements to receive payments.')
+            messages.warning(request, ui_text('Stripe setup is not complete yet. Finish the remaining account requirements to receive payments.'))
         return redirect('profile_settings')
 
 
@@ -187,7 +188,7 @@ class GoogleOAuthCallbackView(PracticeContextMixin, View):
             integration.status = ExternalIntegration.Status.NEEDS_REAUTH
             integration.calendar_enabled = True
             integration.enabled_scopes = [CALENDAR_SCOPE]
-            messages.warning(request, 'Google did not grant the approved Calendar permissions. Reconnect Google Calendar to continue.')
+            messages.warning(request, ui_text('Google did not grant the approved Calendar permissions. Reconnect Google Calendar to continue.'))
         else:
             access_token = token_response.get('access_token', '')
             integration.access_token = access_token

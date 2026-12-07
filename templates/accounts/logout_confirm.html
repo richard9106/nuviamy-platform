@@ -1,5 +1,5 @@
-{% extends 'accounts/security_base.html' %}
+{% extends 'accounts/security_base.html' %}{% load i18n %}
 {% block title %}Sign out{% endblock %}
-{% block content %}<h2>Sign out of NuviaMy?</h2><p>Confirm to end your current session.</p>
-<form method="post" class="login-form">{% csrf_token %}<button type="submit">Sign out</button></form>
+{% block content %}<h2>{% translate "Sign out of NuviaMy?" %}</h2><p>{% translate "Confirm to end your current session." %}</p>
+<form method="post" class="login-form">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form>
 {% endblock %}

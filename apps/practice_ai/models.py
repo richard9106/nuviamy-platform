@@ -1,4 +1,5 @@
 """Private plans and practice-wide quotas, separate from clinical records."""
+from django.utils.translation import gettext_lazy as ui_text
 
 import uuid
 from django.conf import settings
@@ -41,10 +42,10 @@ class MonthlyBudget(models.Model):
 
 class ActionPlan(models.Model):
     class Status(models.TextChoices):
-        GENERATING = "generating", "Preparing"
-        READY = "ready", "Ready for review"
-        APPLIED = "applied", "Applied"
-        FAILED = "failed", "Could not prepare"
+        GENERATING = "generating", ui_text("Preparing")
+        READY = "ready", ui_text("Ready for review")
+        APPLIED = "applied", ui_text("Applied")
+        FAILED = "failed", ui_text("Could not prepare")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     practice = models.ForeignKey("practices.Practice", on_delete=models.PROTECT)

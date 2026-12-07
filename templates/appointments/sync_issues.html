@@ -1,29 +1,30 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calendar sync issues | NuviaMy</title>
+  <title>{% translate "Calendar sync issues | NuviaMy" %}</title>
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Calendar sync' card_text='Review failed Google Calendar syncs without exposing provider details.' %}
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
-        <div class="quick-actions"><a class="btn btn-soft" href="{% url 'appointments:list' %}">Back to appointments</a></div>
-        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">Profile settings</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div></details>
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
+        <div class="quick-actions"><a class="btn btn-soft" href="{% url 'appointments:list' %}">{% translate "Back to appointments" %}</a></div>
+        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form></div></details>
       </section>
-      <header class="topbar compact-topbar"><div><p class="eyebrow">Appointments</p><h1>Calendar sync issues</h1><p>Only failed appointments from your practice are shown.</p></div></header>
-      {% if messages %}<section class="message-list" aria-label="Sync messages">{% for message in messages %}<div class="form-error" role="status">{{ message }}</div>{% endfor %}</section>{% endif %}
+      <header class="topbar compact-topbar"><div><p class="eyebrow">{% translate "Appointments" %}</p><h1>{% translate "Calendar sync issues" %}</h1><p>{% translate "Only failed appointments from your practice are shown." %}</p></div></header>
+      {% if messages %}<section class="message-list" aria-label="{% filter force_escape %}{% translate "Sync messages" %}{% endfilter %}">{% for message in messages %}<div class="form-error" role="status">{{ message }}</div>{% endfor %}</section>{% endif %}
       <section class="panel" aria-labelledby="sync-issues-heading">
-        <div class="panel-head"><div><h2 id="sync-issues-heading">Failed syncs</h2><p>Provider error details are kept private. Retry a sync or reconnect Google Calendar.</p></div><a class="btn btn-soft" href="{% url 'practice_settings:integrations' %}">Reconnect Google</a></div>
+        <div class="panel-head"><div><h2 id="sync-issues-heading">{% translate "Failed syncs" %}</h2><p>{% translate "Provider error details are kept private. Retry a sync or reconnect Google Calendar." %}</p></div><a class="btn btn-soft" href="{% url 'practice_settings:integrations' %}">{% translate "Reconnect Google" %}</a></div>
         {% if sync_issues %}
-          <div class="table-wrap"><table><thead><tr><th scope="col">Client</th><th scope="col">Appointment</th><th scope="col">Therapist</th><th scope="col">Action</th></tr></thead><tbody>
-          {% for appointment in sync_issues %}<tr><td>{{ appointment.client }}</td><td>{{ appointment.starts_at|date:"M j, Y g:i A" }}</td><td>{{ appointment.therapist }}</td><td><form method="post" action="{% url 'appointments:google_sync' appointment.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'appointments:sync_issues' %}"><button class="btn btn-secondary" type="submit">Retry sync</button></form></td></tr>{% endfor %}
+          <div class="table-wrap"><table><thead><tr><th scope="col">{% translate "Client" %}</th><th scope="col">{% translate "Appointment" %}</th><th scope="col">{% translate "Therapist" %}</th><th scope="col">{% translate "Action" %}</th></tr></thead><tbody>
+          {% for appointment in sync_issues %}<tr><td>{{ appointment.client }}</td><td>{{ appointment.starts_at|regional_date:"M j, Y g:i A" }}</td><td>{{ appointment.therapist }}</td><td><form method="post" action="{% url 'appointments:google_sync' appointment.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'appointments:sync_issues' %}"><button class="btn btn-secondary" type="submit">{% translate "Retry sync" %}</button></form></td></tr>{% endfor %}
           </tbody></table></div>
-        {% else %}<p class="empty-state">No calendar sync issues need attention.</p>{% endif %}
+        {% else %}<p class="empty-state">{% translate "No calendar sync issues need attention." %}</p>{% endif %}
       </section>
     </main>
   </div>

@@ -1,14 +1,16 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 from django import forms
 
 from .models import Client
 
 
-class AdministrativeNoteForm(forms.Form):
+class AdministrativeNoteForm(InterfaceFormMixin, forms.Form):
     content = forms.CharField(max_length=4000, strip=True, label='Administrative note',
         widget=forms.Textarea(attrs={'rows': 3, 'placeholder': 'Record a call or an administrative update. Clinical notes belong in Clinical.'}))
 
 
-class ClientFormsShareForm(forms.Form):
+class ClientFormsShareForm(InterfaceFormMixin, forms.Form):
     templates = forms.ModelMultipleChoiceField(queryset=None, label='Forms to share', widget=forms.CheckboxSelectMultiple)
     notify = forms.BooleanField(required=False, initial=True, label='Send a generic email notification')
     invite_portal = forms.BooleanField(required=False, label='Create portal access and send an account setup invitation')
@@ -23,25 +25,25 @@ class ClientFormsShareForm(forms.Form):
     def clean_templates(self):
         templates = self.cleaned_data['templates']
         if templates.count() > 30:
-            raise forms.ValidationError('Share up to 30 forms at a time.')
+            raise forms.ValidationError(ui_text('Share up to 30 forms at a time.'))
         return templates
 
     def clean(self):
         data = super().clean()
         if data.get('invite_portal') and self.access:
-            self.add_error('invite_portal', 'Portal access already exists. Manage it separately if it is inactive.')
+            self.add_error('invite_portal', ui_text('Portal access already exists. Manage it separately if it is inactive.'))
         if data.get('notify'):
             if self.access:
                 if not self.access.is_active or not self.access.user.is_active or not self.access.user.email:
-                    self.add_error('notify', 'The portal account must be active and have an email address.')
+                    self.add_error('notify', ui_text('The portal account must be active and have an email address.'))
             elif not data.get('invite_portal'):
-                self.add_error('notify', 'Select portal invitation, or assign without an email.')
+                self.add_error('notify', ui_text('Select portal invitation, or assign without an email.'))
         if data.get('invite_portal') and not self.client.email:
-            self.add_error('invite_portal', 'Add the client email address before inviting them.')
+            self.add_error('invite_portal', ui_text('Add the client email address before inviting them.'))
         return data
 
 
-class ClientForm(forms.ModelForm):
+class ClientForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = Client
         fields = [
@@ -93,12 +95,12 @@ class ClientForm(forms.ModelForm):
         payer = data.get('insurance_payer')
         from apps.billing.insurance import available_payers
         if payer and payer.pk != self.instance.insurance_payer_id and not available_payers(self.practice).filter(pk=payer.pk).exists():
-            self.add_error('insurance_payer', 'Enable this payer in Insurance settings first.')
+            self.add_error('insurance_payer', ui_text('Enable this payer in Insurance settings first.'))
         if data['billing_type'] == 'insurance' and not payer:
-            self.add_error('insurance_payer', 'Choose an enabled insurance payer.')
+            self.add_error('insurance_payer', ui_text('Choose an enabled insurance payer.'))
         state = (data.get('insurance_state') or '').upper()
         if state and (len(state) != 2 or not state.isascii() or not state.isalpha()):
-            self.add_error('insurance_state', 'Use a two-letter US state code.')
+            self.add_error('insurance_state', ui_text('Use a two-letter US state code.'))
         data['insurance_state'] = state
         if payer:
             data['insurance_provider'] = payer.name

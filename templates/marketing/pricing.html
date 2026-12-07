@@ -1,6 +1,7 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% include "marketing/partials/seo.html" with seo_title="Pricing | NuviaMy Therapy Practice Management Software" seo_description="One complete plan at $39 per active user per month, or $421 per year. Start a 30-day free trial without a card. Applicable taxes are extra." seo_path="/pricing/" %}
@@ -39,58 +40,58 @@
 
   <main>
     <section class="pricing-hero">
-      <h1>Fair per-user pricing.</h1>
-      <p>One complete plan for solo therapists and teams. Choose monthly or annual billing.</p>
+      <h1>{% translate "Fair per-user pricing." %}</h1>
+      <p>{% translate "One complete plan for solo therapists and teams. Choose monthly or annual billing." %}</p>
     </section>
 
-    <section class="pricing-grid" aria-label="NuviaMy subscription plans">
+    <section class="pricing-grid" aria-label="{% filter force_escape %}{% translate "NuviaMy subscription plans" %}{% endfilter %}">
       <article class="pricing-card featured">
-        <div class="pricing-plan-summary"><span class="badge success">30-day free trial</span>
-        <p class="eyebrow">Per active user</p>
-        <h2>$39<span>/user/month</span></h2>
-        <p class="annual-price">$421/user/year with 10% annual discount</p>
-        <p>For solo therapists, growing groups, and clinics that want the same complete workflow without plan gates.</p>
+        <div class="pricing-plan-summary"><span class="badge success">{% translate "30-day free trial" %}</span>
+        <p class="eyebrow">{% translate "Per active user" %}</p>
+        <h2>$39<span>{% translate "/user/month" %}</span></h2>
+        <p class="annual-price">{% translate "$421/user/year with 10% annual discount" %}</p>
+        <p>{% translate "For solo therapists, growing groups, and clinics that want the same complete workflow without plan gates." %}</p>
         <div class="pricing-actions">
           {% if user.is_authenticated %}
-            <a class="btn btn-primary" href="{% url 'billing:subscribe' 'solo' 'monthly' %}">Subscribe monthly</a>
-            <a class="btn btn-ghost" href="{% url 'billing:subscribe' 'solo' 'yearly' %}">Subscribe annually</a>
+            <a class="btn btn-primary" href="{% url 'billing:subscribe' 'solo' 'monthly' %}">{% translate "Subscribe monthly" %}</a>
+            <a class="btn btn-ghost" href="{% url 'billing:subscribe' 'solo' 'yearly' %}">{% translate "Subscribe annually" %}</a>
           {% else %}
-            <a class="btn btn-primary" href="{% url 'signup' %}?plan=solo&period=monthly">Start free trial</a>
+            <a class="btn btn-primary" href="{% url 'signup' %}?plan=solo&period=monthly">{% translate "Start free trial" %}</a>
           {% endif %}
         </div>
-        <p class="pricing-trial-note">No card required for your 30-day trial. A paid subscription starts only when you choose it. Prices exclude applicable taxes; the final total is shown before payment.</p>
+        <p class="pricing-trial-note">{% translate "No card required for your 30-day trial. A paid subscription starts only when you choose it. Prices exclude applicable taxes; the final total is shown before payment." %}</p>
         </div>
-        <div class="pricing-plan-included"><h3>Your practice essentials</h3>
+        <div class="pricing-plan-included"><h3>{% translate "Your practice essentials" %}</h3>
         <ul>
-          <li>Client records, contact CSV import and appointment scheduling</li>
-          <li>Clinical notes, treatment plans and guided first steps</li>
-          <li>Billing, invoices, superbills, and documents</li>
-          <li>Intake, reminders, insurance settings, and Google integrations</li>
+          <li>{% translate "Client records, contact CSV import and appointment scheduling" %}</li>
+          <li>{% translate "Clinical notes, treatment plans and guided first steps" %}</li>
+          <li>{% translate "Billing, invoices, superbills, and documents" %}</li>
+          <li>{% translate "Intake, reminders, insurance settings, and Google integrations" %}</li>
         </ul>
-        <div class="pricing-seat-note"><strong>Who counts as a user?</strong><p>Active owners, full-access admins, and therapists count. One administrative assistant is included per practice. Additional assistants cost $39/month or $421/year each. Deactivated staff do not count.</p><p>Client portal users are included at no extra charge. Assistants manage scheduling and contacts without access to clinical records; owners can optionally grant administrative billing access.</p></div>
+        <div class="pricing-seat-note"><strong>{% translate "Who counts as a user?" %}</strong><p>{% translate "Active owners, full-access admins, and therapists count. One administrative assistant is included per practice. Additional assistants cost $39/month or $421/year each. Deactivated staff do not count." %}</p><p>{% translate "Client portal users are included at no extra charge. Assistants manage scheduling and contacts without access to clinical records; owners can optionally grant administrative billing access." %}</p></div>
         </div>
       </article>
     </section>
 
     <section class="marketing-section pricing-faq" id="faq">
-      <p class="eyebrow">Pricing FAQ</p>
-      <h2>A few helpful answers.</h2>
+      <p class="eyebrow">{% translate "Pricing FAQ" %}</p>
+      <h2>{% translate "A few helpful answers." %}</h2>
       <div class="marketing-grid two">
-        <article><h3>Can I pay monthly?</h3><p>Yes. Monthly per-user subscriptions are available, and yearly billing includes a 10% discount.</p></article>
-        <article><h3>Do yearly plans include a discount?</h3><p>Yes. Yearly billing includes a 10% discount compared with paying monthly for 12 months.</p></article>
-        <article><h3>Who counts as a user?</h3><p>Active owners, full-access admins, and therapists count. One active administrative assistant is included per practice; additional assistants use the standard seat price. Client portal users and deactivated staff are free.</p></article>
-        <article><h3>Is NuviaMy HIPAA certified?</h3><p>NuviaMy is HIPAA-aware and built around tenant isolation and secure defaults, but practices should complete their own compliance review before using it for production clinical operations.</p></article>
+        <article><h3>{% translate "Can I pay monthly?" %}</h3><p>{% translate "Yes. Monthly per-user subscriptions are available, and yearly billing includes a 10% discount." %}</p></article>
+        <article><h3>{% translate "Do yearly plans include a discount?" %}</h3><p>{% translate "Yes. Yearly billing includes a 10% discount compared with paying monthly for 12 months." %}</p></article>
+        <article><h3>{% translate "Who counts as a user?" %}</h3><p>{% translate "Active owners, full-access admins, and therapists count. One active administrative assistant is included per practice; additional assistants use the standard seat price. Client portal users and deactivated staff are free." %}</p></article>
+        <article><h3>{% translate "Is NuviaMy HIPAA certified?" %}</h3><p>{% translate "NuviaMy is HIPAA-aware and built around tenant isolation and secure defaults, but practices should complete their own compliance review before using it for production clinical operations." %}</p></article>
       </div>
     </section>
 
     <section class="marketing-cta">
-      <p class="eyebrow">Start monthly or save yearly</p>
-      <h2>Start with per-user pricing today.</h2>
-      <p>Start your 30-day free trial without a card. After the trial, choose monthly or annual billing through Stripe if you want to continue creating and updating records.</p>
-      <a class="btn btn-primary" href="{% url 'signup' %}?plan=solo&period=monthly">Create your practice workspace</a>
+      <p class="eyebrow">{% translate "Start monthly or save yearly" %}</p>
+      <h2>{% translate "Start with per-user pricing today." %}</h2>
+      <p>{% translate "Start your 30-day free trial without a card. After the trial, choose monthly or annual billing through Stripe if you want to continue creating and updating records." %}</p>
+      <a class="btn btn-primary" href="{% url 'signup' %}?plan=solo&period=monthly">{% translate "Create your practice workspace" %}</a>
     </section>
   </main>
-  <a class="back-to-top" href="#top" aria-label="Back to top">↑ Top</a>
+  <a class="back-to-top" href="#top" aria-label="{% filter force_escape %}{% translate "Back to top" %}{% endfilter %}">{% translate "↑ Top" %}</a>
 {% include 'marketing/partials/footer.html' %}
 {% include 'partials/security_session.html' %}</body>
 </html>

@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -6,11 +7,11 @@ class UserProfile(models.Model):
     """Application role and practice membership for a Django user."""
 
     class Role(models.TextChoices):
-        OWNER = "owner", "Practice Owner"
-        THERAPIST = "therapist", "Therapist"
-        ADMIN = "admin", "Practice Admin"
-        ASSISTANT = "assistant", "Administrative assistant"
-        CLIENT = "client", "Client"
+        OWNER = "owner", ui_text("Practice Owner")
+        THERAPIST = "therapist", ui_text("Therapist")
+        ADMIN = "admin", ui_text("Practice Admin")
+        ASSISTANT = "assistant", ui_text("Administrative assistant")
+        CLIENT = "client", ui_text("Client")
 
     user = models.OneToOneField(
         "auth.User",
@@ -24,9 +25,9 @@ class UserProfile(models.Model):
     )
     role = models.CharField(max_length=20, choices=Role.choices)
     class Theme(models.TextChoices):
-        GARDEN = "garden", "Pink & sage"
-        ROSE = "rose", "Rose & cream"
-        COASTAL = "coastal", "Coastal blue"
+        GARDEN = "garden", ui_text("Pink & sage")
+        ROSE = "rose", ui_text("Rose & cream")
+        COASTAL = "coastal", ui_text("Coastal blue")
 
     workspace_theme = models.CharField(max_length=16, choices=Theme.choices, default=Theme.GARDEN)
     phone = models.CharField(max_length=20, blank=True)

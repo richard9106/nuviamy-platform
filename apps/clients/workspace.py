@@ -1,4 +1,5 @@
 """Client chart actions with explicit preview and tenant-scoped writes."""
+from django.utils.translation import gettext_lazy as ui_text
 import hashlib
 import json
 import uuid
@@ -49,7 +50,7 @@ class AdministrativeNoteCreateView(ClientChartActionView):
     def post(self, request, pk):
         form = AdministrativeNoteForm(request.POST)
         if not form.is_valid():
-            messages.error(request, 'Enter an administrative note of up to 4,000 characters.')
+            messages.error(request, ui_text('Enter an administrative note of up to 4,000 characters.'))
             from .views import ClientDetailView
             # Keep the entered note in the rendered form rather than losing it on redirect.
             view = ClientDetailView()
@@ -65,7 +66,7 @@ class AdministrativeNoteCreateView(ClientChartActionView):
             note.save()
             log_audit_event(request, AuditLog.Action.CREATE, 'clients.ClientAdministrativeNote', note.pk,
                             practice=self.practice, metadata={'client_id': pk})
-        messages.success(request, 'Administrative note added. It is visible only to authorized practice staff.')
+        messages.success(request, ui_text('Administrative note added. It is visible only to authorized practice staff.'))
         return redirect(reverse('clients:detail', args=[pk]) + '#client-activity')
 
 
@@ -91,7 +92,7 @@ class ClientFormsShareView(ClientChartActionView):
                 if data['client'] != pk or data['actor'] != request.user.pk:
                     raise signing.BadSignature
             except (signing.BadSignature, KeyError, TypeError):
-                messages.error(request, 'The review expired. Select the forms again.')
+                messages.error(request, ui_text('The review expired. Select the forms again.'))
                 return redirect('clients:share_forms', pk=pk)
             form = ClientFormsShareForm(data, practice=self.practice, client=self.client_record)
             return self.page(request, form)
@@ -113,13 +114,13 @@ class ClientFormsShareView(ClientChartActionView):
             if data['client'] != pk or data['actor'] != request.user.pk or request.POST.get('confirm') != 'on':
                 raise signing.BadSignature
         except (signing.BadSignature, KeyError, TypeError):
-            messages.error(request, 'The review expired or was changed. Select and review the forms again.')
+            messages.error(request, ui_text('The review expired or was changed. Select and review the forms again.'))
             return redirect('clients:share_forms', pk=pk)
         with transaction.atomic():
             self.client_record = Client.objects.select_for_update().get(pk=pk, practice=self.practice)
             digest = hashlib.sha256(token.encode()).hexdigest()
             if ClientFormDelivery.objects.filter(token_digest=digest, practice=self.practice, client=self.client_record).exists():
-                messages.info(request, 'This request has already been processed; no duplicate forms or emails were sent.')
+                messages.info(request, ui_text('This request has already been processed; no duplicate forms or emails were sent.'))
                 from apps.dashboard.first_session import in_guide
                 if in_guide(request):
                     return redirect('getting_started')
@@ -129,23 +130,23 @@ class ClientFormsShareView(ClientChartActionView):
                 return self.page(request, form)
             selected_templates = list(form.cleaned_data['templates'].select_for_update().order_by('pk'))
             if templates_digest(selected_templates) != data.get('templates_digest'):
-                form.add_error(None, 'The selected forms changed. Review them again before sending.')
+                form.add_error(None, ui_text('The selected forms changed. Review them again before sending.'))
                 return self.page(request, form)
             target = form.access.user.email if form.access else self.client_record.email
             if target != data['email']:
-                form.add_error(None, 'The recipient changed. Review the forms again before sending.')
+                form.add_error(None, ui_text('The recipient changed. Review the forms again before sending.'))
                 return self.page(request, form)
             access = form.access
             if data['invite_portal']:
                 portal_form = ClientPortalAccessForm({'client': pk, 'username': suggest_portal_username(self.client_record),
                     'email': self.client_record.email, 'is_active': True}, practice=self.practice)
                 if not portal_form.is_valid():
-                    form.add_error(None, 'Portal access could not be created. Review this client’s portal settings and email address.')
+                    form.add_error(None, ui_text('Portal access could not be created. Review this client’s portal settings and email address.'))
                     return self.page(request, form)
                 try:
                     access = portal_form.save()
                 except ValidationError:
-                    form.add_error(None, 'Portal access could not be created. Review the client details.')
+                    form.add_error(None, ui_text('Portal access could not be created. Review the client details.'))
                     return self.page(request, form)
                 log_audit_event(request, AuditLog.Action.CREATE, 'portal.ClientPortalAccess', access.pk,
                     practice=self.practice, metadata={'client_id': pk, 'portal_user_id': access.user_id})
@@ -178,7 +179,7 @@ class ClientFormsShareView(ClientChartActionView):
                     ClientFormDelivery.objects.filter(pk=delivery.pk, practice=self.practice,
                         client=self.client_record).update(delivery_status='sent' if sent else 'failed')
                 transaction.on_commit(deliver, robust=True)
-        messages.success(request, 'Forms assigned. Existing incomplete copies were kept. Check email delivery below.')
+        messages.success(request, ui_text('Forms assigned. Existing incomplete copies were kept. Check email delivery below.'))
         from apps.dashboard.first_session import in_guide, metric
         if in_guide(request):
             metric('done_forms')

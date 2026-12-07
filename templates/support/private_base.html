@@ -1,13 +1,14 @@
-{% load static %}<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>{% block page_title %}Support requests{% endblock %} · NuviaMy</title>
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}"><head>
+<script src="{% url 'javascript_catalog' %}" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>{% block page_title %}{% translate "Support requests" %}{% endblock %} {% translate "· NuviaMy" %}</title>
 <link rel="stylesheet" href="{% static 'dashboard.css' %}"><link rel="stylesheet" href="{% static 'support.css' %}"></head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page"><div class="app-shell">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page"><div class="app-shell">
 {% block support_sidebar %}{% include 'partials/sidebar.html' with card_title='Product support' card_text='Follow your requests inside your authenticated workspace.' %}{% endblock %}
 <main class="app-main support-workspace">
 {% include 'partials/workspace_status.html' %}
-<header class="topbar"><div><p class="eyebrow">{% block support_eyebrow %}NuviaMy support{% endblock %}</p><h1>{% block support_title %}My support requests{% endblock %}</h1></div>
-<div class="inline-actions">{% block support_actions %}<a class="btn btn-secondary" href="{% url 'support_requests' %}">My requests</a><a class="btn btn-primary" href="{% url 'support_contact' %}">New request</a>{% endblock %}</div></header>
-<p class="support-boundary">{% block support_boundary %}For product and account help. Do not include client names, clinical records, passwords or payment card details. For medical or urgent care, contact the treating professional or local emergency services.{% endblock %}</p>
+<header class="topbar"><div><p class="eyebrow">{% block support_eyebrow %}{% translate "NuviaMy support" %}{% endblock %}</p><h1>{% block support_title %}{% translate "My support requests" %}{% endblock %}</h1></div>
+<div class="inline-actions">{% block support_actions %}<a class="btn btn-secondary" href="{% url 'support_requests' %}">{% translate "My requests" %}</a><a class="btn btn-primary" href="{% url 'support_contact' %}">{% translate "New request" %}</a>{% endblock %}</div></header>
+<p class="support-boundary">{% block support_boundary %}{% translate "For product and account help. Do not include client names, clinical records, passwords or payment card details. For medical or urgent care, contact the treating professional or local emergency services." %}{% endblock %}</p>
 {% block support_content %}{% endblock %}
 </main></div></body></html>

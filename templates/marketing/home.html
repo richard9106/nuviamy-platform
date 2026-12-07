@@ -1,6 +1,7 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% include "marketing/partials/seo.html" with seo_title="NuviaMy | EHR & Therapy Practice Management Software" seo_description="NuviaMy EHR and practice management software for therapists connects clinical notes, scheduling, forms and billing. Try 30 days free, no card required." seo_path="/" %}
@@ -27,105 +28,104 @@
   <main>
     <section class="marketing-hero">
       <div class="hero-copy">
-        <p class="eyebrow coral-eyebrow">For independent therapists & small teams</p>
-        <h1>More time for care.
-Less time on admin.</h1>
-        <p>Start your practice with less overwhelm. Scheduling, clinical notes, forms, billing and a client portal in one clear workspace—with a guided start and personal setup help for founding therapists.</p>
-        <div class="hero-actions"><a class="btn btn-primary" href="{% url 'signup' %}">Start your free trial</a><a class="btn btn-secondary" href="{% url 'pricing' %}">View pricing</a></div>
-        <p class="hero-trial">30 days free · No card required</p>
+        <p class="eyebrow coral-eyebrow">{% translate "For independent therapists &amp; small teams" %}</p>
+        <h1>{% translate "More time for care.\nLess time on admin." %}</h1>
+        <p>{% translate "Start your practice with less overwhelm. Scheduling, clinical notes, forms, billing and a client portal in one clear workspace—with a guided start and personal setup help for founding therapists." %}</p>
+        <div class="hero-actions"><a class="btn btn-primary" href="{% url 'signup' %}">{% translate "Start your free trial" %}</a><a class="btn btn-secondary" href="{% url 'pricing' %}">{% translate "View pricing" %}</a></div>
+        <p class="hero-trial">{% translate "30 days free · No card required" %}</p>
       </div>
-      <figure class="product-preview hero-product"><div class="preview-bar"><span class="preview-dots" aria-hidden="true">● ● ●</span><span>Your practice at a glance</span><span class="badge brand">Product preview</span></div><a href="#product-tour" aria-label="Explore the NuviaMy product tour"><img src="{% static 'marketing/product-overview-evergreen.jpg' %}" width="973" height="830" alt="NuviaMy dashboard showing sessions, active clients and follow-up tasks in a fictional demo practice" fetchpriority="high"></a><figcaption>Actual NuviaMy interface · Fictional demonstration data</figcaption></figure>
+      <figure class="product-preview hero-product"><div class="preview-bar"><span class="preview-dots" aria-hidden="true">● ● ●</span><span>{% translate "Your practice at a glance" %}</span><span class="badge brand">{% translate "Product preview" %}</span></div><a href="#product-tour" aria-label="{% filter force_escape %}{% translate "Explore the NuviaMy product tour" %}{% endfilter %}"><img src="{% static 'marketing/product-overview-evergreen.jpg' %}" width="973" height="830" alt="{% filter force_escape %}{% translate "NuviaMy dashboard showing sessions, active clients and follow-up tasks in a fictional demo practice" %}{% endfilter %}" fetchpriority="high"></a><figcaption>{% translate "Actual NuviaMy interface · Fictional demonstration data" %}</figcaption></figure>
     </section>
 
-    <aside class="security-highlights" aria-label="Infrastructure safeguards">
+    <aside class="security-highlights" aria-label="{% filter force_escape %}{% translate "Infrastructure safeguards" %}{% endfilter %}">
       <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Encrypted storage</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 15 6-6M7 14l-2 2a3.5 3.5 0 0 0 5 5l4-4a3.5 3.5 0 0 0 0-5M17 10l2-2a3.5 3.5 0 0 0-5-5l-4 4a3.5 3.5 0 0 0 0 5"/></svg><span>Secure connections</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><span>AWS BAA in place</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>{% translate "Encrypted storage" %}</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 15 6-6M7 14l-2 2a3.5 3.5 0 0 0 5 5l4-4a3.5 3.5 0 0 0 0-5M17 10l2-2a3.5 3.5 0 0 0-5-5l-4 4a3.5 3.5 0 0 0 0 5"/></svg><span>{% translate "Secure connections" %}</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><span>{% translate "AWS BAA in place" %}</span></li>
       </ul>
-      <a href="#security">About our safeguards <span aria-hidden="true">→</span></a>
+      <a href="#security">{% translate "About our safeguards" %} <span aria-hidden="true">→</span></a>
     </aside>
 
     <section class="marketing-section founder-start" id="a-clearer-start" aria-labelledby="clearer-start-title">
-      <div class="section-heading"><p class="eyebrow">A smaller learning curve. A more personal start.</p><h2 id="clearer-start-title">You care for people. We’ll help you get set up.</h2><p>Built for independent therapists starting a private practice and small teams who want their everyday essentials together.</p></div>
+      <div class="section-heading"><p class="eyebrow">{% translate "A smaller learning curve. A more personal start." %}</p><h2 id="clearer-start-title">{% translate "You care for people. We’ll help you get set up." %}</h2><p>{% translate "Built for independent therapists starting a private practice and small teams who want their everyday essentials together." %}</p></div>
       <div class="marketing-grid three start-benefits">
-        <article><span class="badge brand">One clear plan</span><h3>$39 per active user / month</h3><p>One administrative assistant included per practice, with separate access to protect clinical records. Client portal accounts are included. Annual billing is $421 per user.</p><p class="muted">Taxes and payment processing fees are separate. Active owners, full-access admins and therapists count. Additional assistants use the standard seat price.</p><a class="inline-link" href="{% url 'pricing' %}">See what’s included →</a></article>
-        <article><span class="badge brand">A guided beginning</span><h3>Your first session, step by step</h3><p>Set availability, add a client, assign an intake form, schedule a session and write your first note. Follow your progress inside the app.</p><a class="inline-link" href="{% if user.is_authenticated %}{% url 'getting_started' %}{% else %}{% url 'signup' %}{% endif %}">Start your practice workspace →</a></article>
-        <article><span class="badge brand">Personal setup support</span><h3>Get set up with confidence</h3><p>Founding therapists can request a complimentary 20-minute setup call. Bring your questions about using NuviaMy; we’ll arrange a suitable time together.</p><a class="inline-link" href="{% url 'support_contact' %}?intent=welcome">Request a setup call →</a></article>
+        <article><span class="badge brand">{% translate "One clear plan" %}</span><h3>{% translate "$39 per active user / month" %}</h3><p>{% translate "One administrative assistant included per practice, with separate access to protect clinical records. Client portal accounts are included. Annual billing is $421 per user." %}</p><p class="muted">{% translate "Taxes and payment processing fees are separate. Active owners, full-access admins and therapists count. Additional assistants use the standard seat price." %}</p><a class="inline-link" href="{% url 'pricing' %}">{% translate "See what’s included →" %}</a></article>
+        <article><span class="badge brand">{% translate "A guided beginning" %}</span><h3>{% translate "Your first session, step by step" %}</h3><p>{% translate "Set availability, add a client, assign an intake form, schedule a session and write your first note. Follow your progress inside the app." %}</p><a class="inline-link" href="{% if user.is_authenticated %}{% url 'getting_started' %}{% else %}{% url 'signup' %}{% endif %}">{% translate "Start your practice workspace →" %}</a></article>
+        <article><span class="badge brand">{% translate "Personal setup support" %}</span><h3>{% translate "Get set up with confidence" %}</h3><p>{% translate "Founding therapists can request a complimentary 20-minute setup call. Bring your questions about using NuviaMy; we’ll arrange a suitable time together." %}</p><a class="inline-link" href="{% url 'support_contact' %}?intent=welcome">{% translate "Request a setup call →" %}</a></article>
       </div>
-      <p class="start-offer-note">50 founding therapist places · Apply for up to 6 months free. Invitations are reviewed individually. <a href="{% url 'founding_therapists' %}">See the offer and request an invitation →</a></p>
+      <p class="start-offer-note">{% translate "50 founding therapist places · Apply for up to 6 months free. Invitations are reviewed individually." %} <a href="{% url 'founding_therapists' %}">{% translate "See the offer and request an invitation →" %}</a></p>
     </section>
     <section class="marketing-section care-story" aria-labelledby="care-story-title">
-      <figure><img src="{% static 'marketing/therapy-session-welcome.webp' %}" width="1200" height="800" loading="lazy" decoding="async" alt="Illustrative scene of a therapist listening attentively to an adult in a warm, welcoming office"><figcaption>AI-generated illustration of a therapy setting; not a NuviaMy client testimonial.</figcaption></figure>
-      <div><p class="eyebrow">Keep the focus on care</p><h2 id="care-story-title">Make room for the conversation.</h2><p>Find the client’s forms, appointments and session notes in a connected workspace. Less searching between tools, more clarity about what needs your attention.</p><h3>Bring your contacts. Keep control.</h3><p>Import a contact CSV, preview the results and skip duplicates before confirming. Existing records stay unchanged, and importing does not send messages to clients.</p><a class="inline-link" href="{% if user.is_authenticated %}{% url 'clients:import' %}{% else %}{% url 'signup' %}{% endif %}">Explore a simpler start →</a></div>
+      <figure><img src="{% static 'marketing/therapy-session-welcome.webp' %}" width="1200" height="800" loading="lazy" decoding="async" alt="{% filter force_escape %}{% translate "Illustrative scene of a therapist listening attentively to an adult in a warm, welcoming office" %}{% endfilter %}"><figcaption>{% translate "AI-generated illustration of a therapy setting; not a NuviaMy client testimonial." %}</figcaption></figure>
+      <div><p class="eyebrow">{% translate "Keep the focus on care" %}</p><h2 id="care-story-title">{% translate "Make room for the conversation." %}</h2><p>{% translate "Find the client’s forms, appointments and session notes in a connected workspace. Less searching between tools, more clarity about what needs your attention." %}</p><h3>{% translate "Bring your contacts. Keep control." %}</h3><p>{% translate "Import a contact CSV, preview the results and skip duplicates before confirming. Existing records stay unchanged, and importing does not send messages to clients." %}</p><a class="inline-link" href="{% if user.is_authenticated %}{% url 'clients:import' %}{% else %}{% url 'signup' %}{% endif %}">{% translate "Explore a simpler start →" %}</a></div>
     </section>
 
     {% include 'marketing/partials/product_tour.html' %}
 
     <section class="marketing-section feature-proof" id="features">
       <div class="section-heading">
-        <p class="eyebrow">Complete Practice Platform</p>
-        <h2>Your therapy EHR and practice tools, together.</h2>
-        <p>An electronic health record (EHR) keeps clinical documentation connected to each client. NuviaMy brings notes and treatment plans together with scheduling, billing, forms and portal access.</p>
+        <p class="eyebrow">{% translate "Complete Practice Platform" %}</p>
+        <h2>{% translate "Your therapy EHR and practice tools, together." %}</h2>
+        <p>{% translate "An electronic health record (EHR) keeps clinical documentation connected to each client. NuviaMy brings notes and treatment plans together with scheduling, billing, forms and portal access." %}</p>
       </div>
       <div class="proof-layout">
         <figure class="proof-photo-card">
-          <img class="marketing-photo" src="{% static 'marketing/therapist-client-session.webp' %}" alt="Therapist and client session in a welcoming practice environment" width="900" height="1350" loading="lazy">
-          <figcaption><strong>Feature proof</strong><span>Clinical workflows stay connected to client care.</span></figcaption>
+          <img class="marketing-photo" src="{% static 'marketing/therapist-client-session.webp' %}" alt="{% filter force_escape %}{% translate "Therapist and client session in a welcoming practice environment" %}{% endfilter %}" width="900" height="1350" loading="lazy">
+          <figcaption><strong>{% translate "Feature proof" %}</strong><span>{% translate "Clinical workflows stay connected to client care." %}</span></figcaption>
         </figure>
         <div class="marketing-grid three feature-grid">
-          <article><h3>Therapy scheduling software</h3><p>Book sessions, manage recurring appointments, prevent therapist conflicts, configure availability, and sync appointments with Google Calendar.</p></article>
-          <article><h3>Clinical notes and treatment plans</h3><p>Write progress notes, intake notes, general notes, treatment plans, diagnoses, goals, objectives, interventions, and review reminders.</p></article>
-          <article><h3>Client portal and intake forms</h3><p>Give clients a protected portal for upcoming sessions, invoices, visible documents, intake packets, and appointment change requests.</p></article>
-          <article><h3>Billing and superbills</h3><p>Create invoices, session packages, package usage, printable invoices, superbills, insurance payer settings, and billing follow-up tasks.</p></article>
-          <article><h3>Documents and Google Drive</h3><p>Upload practice documents, control client visibility, export documents to Google Drive, and keep NuviaMy as the source of truth.</p></article>
-          <article><h3>Reminders and requests</h3><p>Send Gmail-powered appointment reminders and manage client portal requests from a practice-scoped inbox.</p></article>
+          <article><h3>{% translate "Therapy scheduling software" %}</h3><p>{% translate "Book sessions, manage recurring appointments, prevent therapist conflicts, configure availability, and sync appointments with Google Calendar." %}</p></article>
+          <article><h3>{% translate "Clinical notes and treatment plans" %}</h3><p>{% translate "Write progress notes, intake notes, general notes, treatment plans, diagnoses, goals, objectives, interventions, and review reminders." %}</p></article>
+          <article><h3>{% translate "Client portal and intake forms" %}</h3><p>{% translate "Give clients a protected portal for upcoming sessions, invoices, visible documents, intake packets, and appointment change requests." %}</p></article>
+          <article><h3>{% translate "Billing and superbills" %}</h3><p>{% translate "Create invoices, session packages, package usage, printable invoices, superbills, insurance payer settings, and billing follow-up tasks." %}</p></article>
+          <article><h3>{% translate "Documents and Google Drive" %}</h3><p>{% translate "Upload practice documents, control client visibility, export documents to Google Drive, and keep NuviaMy as the source of truth." %}</p></article>
+          <article><h3>{% translate "Reminders and requests" %}</h3><p>{% translate "Send Gmail-powered appointment reminders and manage client portal requests from a practice-scoped inbox." %}</p></article>
         </div>
       </div>
     </section>
 
-    <section class="marketing-section content-links" aria-label="Therapy software guides">
-      <p class="eyebrow coral-eyebrow">Therapy software guides</p>
-      <h2>Explore focused resources for mental health practice software.</h2>
+    <section class="marketing-section content-links" aria-label="{% filter force_escape %}{% translate "Therapy software guides" %}{% endfilter %}">
+      <p class="eyebrow coral-eyebrow">{% translate "Therapy software guides" %}</p>
+      <h2>{% translate "Explore focused resources for mental health practice software." %}</h2>
       <div class="marketing-grid three">
-        <article><h3><a href="{% url 'therapy_practice_management' %}">EHR and practice management for therapists</a></h3><p>How private practices can bring scheduling, documentation, billing, and client communication into one trusted workspace.</p></article>
-        <article><h3><a href="{% url 'therapy_scheduling_software' %}">Therapy scheduling software</a></h3><p>Availability, recurring appointments, reminders, Google Calendar workflows, and request handling for therapists.</p></article>
-        <article><h3><a href="{% url 'clinical_notes_software' %}">Clinical notes software</a></h3><p>Progress notes, intake notes, treatment plans, diagnoses, goals, and review routines built for mental health teams.</p></article>
-        <article><h3><a href="{% url 'client_portal_software' %}">Client portal software</a></h3><p>Appointment visibility, intake packets, documents, invoices, and requests in a dedicated client-facing portal.</p></article>
-        <article><h3><a href="{% url 'mental_health_billing_software' %}">Mental health billing software</a></h3><p>Invoices, superbills, session packages, payer settings, and billing follow-up connected to client care.</p></article>
+        <article><h3><a href="{% url 'therapy_practice_management' %}">{% translate "EHR and practice management for therapists" %}</a></h3><p>{% translate "How private practices can bring scheduling, documentation, billing, and client communication into one trusted workspace." %}</p></article>
+        <article><h3><a href="{% url 'therapy_scheduling_software' %}">{% translate "Therapy scheduling software" %}</a></h3><p>{% translate "Availability, recurring appointments, reminders, Google Calendar workflows, and request handling for therapists." %}</p></article>
+        <article><h3><a href="{% url 'clinical_notes_software' %}">{% translate "Clinical notes software" %}</a></h3><p>{% translate "Progress notes, intake notes, treatment plans, diagnoses, goals, and review routines built for mental health teams." %}</p></article>
+        <article><h3><a href="{% url 'client_portal_software' %}">{% translate "Client portal software" %}</a></h3><p>{% translate "Appointment visibility, intake packets, documents, invoices, and requests in a dedicated client-facing portal." %}</p></article>
+        <article><h3><a href="{% url 'mental_health_billing_software' %}">{% translate "Mental health billing software" %}</a></h3><p>{% translate "Invoices, superbills, session packages, payer settings, and billing follow-up connected to client care." %}</p></article>
       </div>
     </section>
 
     <section class="marketing-band team-operations" id="workflows">
       <figure class="operations-photo-card">
-        <img class="marketing-photo" src="{% static 'marketing/therapists-collaborating.webp' %}" alt="Mental health clinic team collaborating around practice workflows" width="1200" height="800" loading="lazy">
-        <figcaption>AI-generated illustration of collaborating therapists; not a NuviaMy customer testimonial.</figcaption>
+        <img class="marketing-photo" src="{% static 'marketing/therapists-collaborating.webp' %}" alt="{% filter force_escape %}{% translate "Mental health clinic team collaborating around practice workflows" %}{% endfilter %}" width="1200" height="800" loading="lazy">
+        <figcaption>{% translate "AI-generated illustration of collaborating therapists; not a NuviaMy customer testimonial." %}</figcaption>
       </figure>
       <div>
-        <p class="eyebrow">Built for Mental Health Teams</p>
-        <h2>For solo therapists, group practices, counselors, psychologists, and behavioral health clinics.</h2>
-        <p>Start with one clinician or coordinate a team. Keep each client’s appointments, documentation and invoices connected as your practice grows.</p><a class="inline-link" href="{% url 'therapy_practice_management' %}">Explore your practice workflow →</a>
+        <p class="eyebrow">{% translate "Built for Mental Health Teams" %}</p>
+        <h2>{% translate "For solo therapists, group practices, counselors, psychologists, and behavioral health clinics." %}</h2>
+        <p>{% translate "Start with one clinician or coordinate a team. Keep each client’s appointments, documentation and invoices connected as your practice grows." %}</p><a class="inline-link" href="{% url 'therapy_practice_management' %}">{% translate "Explore your practice workflow →" %}</a>
       </div>
     </section>
 
     <section class="marketing-section" id="security">
-      <p class="eyebrow">Security-Minded Foundation</p>
-      <h2>Designed with healthcare privacy patterns from the start.</h2>
-      <p>Production storage is encrypted at rest, and connections to NuviaMy use HTTPS. We have a Business Associate Addendum (BAA) with AWS for eligible infrastructure services. This agreement covers our AWS infrastructure; your practice’s obligations and other integrations require separate consideration.</p>
+      <p class="eyebrow">{% translate "Security-Minded Foundation" %}</p>
+      <h2>{% translate "Designed with healthcare privacy patterns from the start." %}</h2>
+      <p>{% translate "Production storage is encrypted at rest, and connections to NuviaMy use HTTPS. We have a Business Associate Addendum (BAA) with AWS for eligible infrastructure services. This agreement covers our AWS infrastructure; your practice’s obligations and other integrations require separate consideration." %}</p>
       <div class="marketing-grid two">
-        <article><h3>A workspace for your practice</h3><p>Keep your team’s client records together in a practice-specific workspace, with access based on each person’s role.</p></article>
-        <article><h3>Client-only portal access</h3><p>Clients have a separate portal for their appointments, forms, shared documents and invoices. Your team controls what is shared.</p></article>
+        <article><h3>{% translate "A workspace for your practice" %}</h3><p>{% translate "Keep your team’s client records together in a practice-specific workspace, with access based on each person’s role." %}</p></article>
+        <article><h3>{% translate "Client-only portal access" %}</h3><p>{% translate "Clients have a separate portal for their appointments, forms, shared documents and invoices. Your team controls what is shared." %}</p></article>
       </div>
     </section>
 
     <section class="marketing-cta">
-      <p class="eyebrow">NuviaMy for Therapists</p>
-      <h2>Launch a calmer therapy practice workspace.</h2>
-      <p>No card required. When you’re ready, one complete plan is $39 per active user per month or $421 per year, excluding applicable taxes.</p>
-      <a class="btn btn-primary" href="{% url 'signup' %}">Start your 30-day free trial</a>
+      <p class="eyebrow">{% translate "NuviaMy for Therapists" %}</p>
+      <h2>{% translate "Launch a calmer therapy practice workspace." %}</h2>
+      <p>{% translate "No card required. When you’re ready, one complete plan is $39 per active user per month or $421 per year, excluding applicable taxes." %}</p>
+      <a class="btn btn-primary" href="{% url 'signup' %}">{% translate "Start your 30-day free trial" %}</a>
     </section>
   </main>
-  <a class="back-to-top" href="#top" aria-label="Back to top">↑ Top</a>
+  <a class="back-to-top" href="#top" aria-label="{% filter force_escape %}{% translate "Back to top" %}{% endfilter %}">{% translate "↑ Top" %}</a>
 {% include 'marketing/partials/footer.html' %}
 {% include 'partials/security_session.html' %}</body>
 </html>

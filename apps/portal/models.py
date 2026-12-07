@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 import uuid
 from copy import deepcopy
 
@@ -31,17 +32,17 @@ class ClientPortalAccess(models.Model):
 
 class ClientPortalRequest(models.Model):
     class Category(models.TextChoices):
-        INITIAL_CONSULTATION = 'initial_consultation', 'Initial consultation request'
-        RESCHEDULE = "reschedule", "I need to reschedule"
-        CANCELLATION = "cancellation", "I need to cancel"
-        BILLING = "billing", "Billing question"
-        DOCUMENT = "document", "Document question"
-        GENERAL = "general", "General message"
+        INITIAL_CONSULTATION = 'initial_consultation', ui_text('Initial consultation request')
+        RESCHEDULE = "reschedule", ui_text("I need to reschedule")
+        CANCELLATION = "cancellation", ui_text("I need to cancel")
+        BILLING = "billing", ui_text("Billing question")
+        DOCUMENT = "document", ui_text("Document question")
+        GENERAL = "general", ui_text("General message")
 
     class Status(models.TextChoices):
-        NEW = "new", "New"
-        REVIEWED = "reviewed", "Reviewed"
-        RESOLVED = "resolved", "Resolved"
+        NEW = "new", ui_text("New")
+        REVIEWED = "reviewed", ui_text("Reviewed")
+        RESOLVED = "resolved", ui_text("Resolved")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="portal_requests")
     client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="portal_requests")
@@ -82,8 +83,8 @@ class ClientPortalRequest(models.Model):
 
 class PortalConversation(models.Model):
     class Status(models.TextChoices):
-        OPEN = "open", "Open"
-        RESOLVED = "resolved", "Resolved"
+        OPEN = "open", ui_text("Open")
+        RESOLVED = "resolved", ui_text("Resolved")
 
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="portal_conversations")
@@ -109,8 +110,8 @@ class PortalConversation(models.Model):
 
 class PortalMessage(models.Model):
     class AuthorKind(models.TextChoices):
-        CLIENT = "client", "Client"
-        STAFF = "staff", "Practice team"
+        CLIENT = "client", ui_text("Client")
+        STAFF = "staff", ui_text("Practice team")
 
     conversation = models.ForeignKey(PortalConversation, on_delete=models.CASCADE, related_name="messages")
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="portal_messages")
@@ -133,9 +134,9 @@ class PortalMessage(models.Model):
 
 class PublicBookingRequest(models.Model):
     class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
-        APPROVED = "approved", "Approved"
-        DECLINED = "declined", "Declined"
+        PENDING = "pending", ui_text("Pending")
+        APPROVED = "approved", ui_text("Approved")
+        DECLINED = "declined", ui_text("Declined")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="public_booking_requests")
     client = models.ForeignKey("clients.Client", on_delete=models.SET_NULL, null=True, blank=True, related_name="public_booking_requests")
@@ -206,7 +207,7 @@ class IntakePacketTemplate(models.Model):
         if self.measure_code:
             from .measures import DEFINITIONS, questions_for
             if self.measure_code not in DEFINITIONS or self.questions != questions_for(self.measure_code):
-                raise ValidationError('Standard measure questions cannot be changed.')
+                raise ValidationError(ui_text('Standard measure questions cannot be changed.'))
 
     @property
     def page_count(self):
@@ -223,9 +224,9 @@ class IntakePacketTemplate(models.Model):
 
 class ClientIntakeAssignment(models.Model):
     class Status(models.TextChoices):
-        ASSIGNED = "assigned", "Assigned"
-        SUBMITTED = "submitted", "Submitted"
-        REVIEWED = "reviewed", "Reviewed"
+        ASSIGNED = "assigned", ui_text("Assigned")
+        SUBMITTED = "submitted", ui_text("Submitted")
+        REVIEWED = "reviewed", ui_text("Reviewed")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="intake_assignments")
     client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="intake_assignments")
@@ -248,9 +249,9 @@ class ClientIntakeAssignment(models.Model):
             original = type(self).objects.get(pk=self.pk)
             for field in ('practice_id', 'client_id', 'template_id', 'template_snapshot', 'answers', 'submitted_at'):
                 if getattr(self, field) != getattr(original, field):
-                    raise ValidationError('Signed form contents cannot be changed.')
+                    raise ValidationError(ui_text('Signed form contents cannot be changed.'))
             if self.status not in {self.Status.SUBMITTED, self.Status.REVIEWED}:
-                raise ValidationError('A signed form cannot return to draft.')
+                raise ValidationError(ui_text('A signed form cannot return to draft.'))
         if self._state.adding and not self.template_snapshot:
             self.template_snapshot = {
                 "name": self.template.name,
@@ -351,13 +352,13 @@ class PortalProfileSubmission(models.Model):
 
 class IntakeSignatureQuerySet(models.QuerySet):
     def update(self, **kwargs):
-        raise ValidationError('Submitted signatures cannot be changed.')
+        raise ValidationError(ui_text('Submitted signatures cannot be changed.'))
 
     def delete(self):
-        raise ValidationError('Submitted signatures cannot be deleted.')
+        raise ValidationError(ui_text('Submitted signatures cannot be deleted.'))
 
     def bulk_update(self, *args, **kwargs):
-        raise ValidationError('Submitted signatures cannot be changed.')
+        raise ValidationError(ui_text('Submitted signatures cannot be changed.'))
 
 
 class ClientIntakeSignature(models.Model):
@@ -372,21 +373,21 @@ class ClientIntakeSignature(models.Model):
 
     def clean(self):
         if not self.assignment.requires_signature or self.assignment.status == ClientIntakeAssignment.Status.ASSIGNED:
-            raise ValidationError('Review and submit the assigned form before signing.')
+            raise ValidationError(ui_text('Review and submit the assigned form before signing.'))
         if self.relationship != 'self' or not ClientPortalAccess.objects.filter(user_id=self.signed_by_id,
             practice_id=self.assignment.practice_id, client_id=self.assignment.client_id, is_active=True).exists():
-            raise ValidationError('Only the linked client may sign this form.')
+            raise ValidationError(ui_text('Only the linked client may sign this form.'))
         if self.digest != intake_signature_digest(self.assignment):
-            raise ValidationError('The signature does not match the form content.')
+            raise ValidationError(ui_text('The signature does not match the form content.'))
 
     def save(self, *args, **kwargs):
         if self.pk or not self._state.adding:
-            raise ValidationError('Submitted signatures cannot be changed.')
+            raise ValidationError(ui_text('Submitted signatures cannot be changed.'))
         self.full_clean()
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
-        raise ValidationError('Submitted signatures cannot be deleted.')
+        raise ValidationError(ui_text('Submitted signatures cannot be deleted.'))
 
 
 def intake_signature_digest(assignment):

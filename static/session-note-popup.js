@@ -1,4 +1,6 @@
 (() => {
+const ui = text => typeof gettext === 'function' ? gettext(text) : text;
+(() => {
   const dialog = document.getElementById('session-note-popup');
   if (!dialog || !dialog.showModal) return;
   const content = dialog.querySelector('[data-note-popup-content]');
@@ -18,7 +20,7 @@
     loading?.abort();
     const controller = new AbortController();
     loading = controller;
-    content.textContent = 'Loading note form…';
+    content.textContent = ui("Loading note form\u2026");
     dialog.showModal();
     try {
       const response = await fetch(link.href, {signal: controller.signal, headers: {'X-Requested-With': 'XMLHttpRequest'}});
@@ -29,10 +31,10 @@
       content.querySelector('[name="content"]')?.focus();
     } catch {
       if (controller.signal.aborted) return;
-      content.textContent = 'The form could not be loaded. ';
+      content.textContent = ui("The form could not be loaded. ");
       const fallback = document.createElement('a');
       fallback.href = link.href;
-      fallback.textContent = 'Open note form';
+      fallback.textContent = ui("Open note form");
       content.append(fallback);
     }
   });
@@ -58,8 +60,10 @@
     } catch {
       let error = form.querySelector('[data-submit-error]');
       if (!error) { error = document.createElement('p'); error.dataset.submitError = ''; error.className = 'form-error'; error.setAttribute('role', 'alert'); form.prepend(error); }
-      error.textContent = 'Could not confirm the save. Your text is still here; check your connection before retrying.';
+      error.textContent = ui("Could not confirm the save. Your text is still here; check your connection before retrying.");
       button.disabled = false;
     } finally { saving = false; }
   });
+})();
+
 })();

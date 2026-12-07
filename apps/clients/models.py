@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 import uuid
 
 from django.core.exceptions import ValidationError
@@ -7,9 +8,9 @@ from apps.practices.fields import EncryptedTextField
 
 class Client(models.Model):
     class Status(models.TextChoices):
-        ACTIVE = "active", "Active"
-        INACTIVE = "inactive", "Inactive"
-        ARCHIVED = "archived", "Archive"
+        ACTIVE = "active", ui_text("Active")
+        INACTIVE = "inactive", ui_text("Inactive")
+        ARCHIVED = "archived", ui_text("Archive")
 
     practice = models.ForeignKey(
         "practices.Practice",
@@ -71,7 +72,7 @@ class Client(models.Model):
             and self.primary_therapist.practice != self.practice
         ):
             raise ValidationError(
-                "Primary therapist must belong to the same practice as the client."
+                ui_text("Primary therapist must belong to the same practice as the client.")
             )
 
     def __str__(self):
@@ -91,7 +92,7 @@ class ClientAdministrativeNote(models.Model):
 
     def clean(self):
         if self.client_id and self.client.practice_id != self.practice_id:
-            raise ValidationError('Client must belong to the same practice.')
+            raise ValidationError(ui_text('Client must belong to the same practice.'))
 
 
 class ClientFormDelivery(models.Model):

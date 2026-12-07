@@ -1,41 +1,42 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Billing | NuviaMy</title>
+  <title>{% translate "Billing | NuviaMy" %}</title>
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Billing workspace' card_text='Track invoices, payments, and prepaid session packages.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
         <div class="quick-actions">
-          {% if workspace_permissions.billing.create %}<a class="btn btn-primary" href="{% url 'billing:invoice_create' %}" data-modal-target="invoice-create-modal">+ New invoice</a>
-          <a class="btn btn-secondary" href="{% url 'billing:package_create' %}" data-modal-target="package-create-modal">+ Session package</a>{% endif %}
-          <a class="btn btn-soft" href="{% url 'clients:list' %}">My patients</a>
+          {% if workspace_permissions.billing.create %}<a class="btn btn-primary" href="{% url 'billing:invoice_create' %}" data-modal-target="invoice-create-modal">{% translate "+ New invoice" %}</a>
+          <a class="btn btn-secondary" href="{% url 'billing:package_create' %}" data-modal-target="package-create-modal">{% translate "+ Session package" %}</a>{% endif %}
+          <a class="btn btn-soft" href="{% url 'clients:list' %}">{% translate "My patients" %}</a>
         </div>
-        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">Profile settings</a>{% if request.user.is_staff %}<a href="/admin/">Admin</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div></details>
+        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>{% if request.user.is_staff %}<a href="/admin/">{% translate "Admin" %}</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form></div></details>
       </section>
 
-      <header class="topbar compact-topbar"><div><p class="eyebrow">Billing</p><h1>Billing Workspace</h1></div></header>
+      <header class="topbar compact-topbar"><div><p class="eyebrow">{% translate "Billing" %}</p><h1>{% translate "Billing Workspace" %}</h1></div></header>
 
       <section class="billing-grid">
         <article class="panel billing-panel">
-          <div class="panel-head"><div><h2 id="billing-invoices-heading">Invoices</h2><p>Bill individual sessions or prepaid packages.</p></div><div class="inline-actions"><span class="badge brand">{{ invoices|length }} invoices</span>{% if workspace_permissions.billing.create %}<button class="btn btn-secondary" type="button" data-modal-target="payment-create-modal">Record payment</button>{% endif %}</div></div>
-          {% if request.GET.appointment %}<p role="status">Showing invoices linked to the selected session. <a class="inline-link" href="{% url 'billing:list' %}">Show all invoices</a></p>{% endif %}
+          <div class="panel-head"><div><h2 id="billing-invoices-heading">{% translate "Invoices" %}</h2><p>{% translate "Bill individual sessions or prepaid packages." %}</p></div><div class="inline-actions"><span class="badge brand">{{ invoices|length }} {% translate "invoices" %}</span>{% if workspace_permissions.billing.create %}<button class="btn btn-secondary" type="button" data-modal-target="payment-create-modal">{% translate "Record payment" %}</button>{% endif %}</div></div>
+          {% if request.GET.appointment %}<p role="status">{% translate "Showing invoices linked to the selected session." %} <a class="inline-link" href="{% url 'billing:list' %}">{% translate "Show all invoices" %}</a></p>{% endif %}
           <div class="table-wrap" role="region" aria-labelledby="billing-invoices-heading" aria-describedby="billing-invoices-scroll-help" tabindex="0">
-            <p class="sr-only" id="billing-invoices-scroll-help">Scroll horizontally to view all invoice columns.</p>
+            <p class="sr-only" id="billing-invoices-scroll-help">{% translate "Scroll horizontally to view all invoice columns." %}</p>
             <table>
-               <thead><tr><th scope="col">Invoice</th><th scope="col">Client / payer</th><th scope="col">Status</th><th scope="col">Amount</th><th scope="col">Paid</th><th scope="col">Balance</th><th scope="col">For</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+               <thead><tr><th scope="col">{% translate "Invoice" %}</th><th scope="col">{% translate "Client / payer" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Amount" %}</th><th scope="col">{% translate "Paid" %}</th><th scope="col">{% translate "Balance" %}</th><th scope="col">{% translate "For" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead>
               <tbody>
                 {% for invoice in invoices %}
-                   <tr><td>{{ invoice.invoice_number }}</td><td>{{ invoice.client }}<div>{% include "billing/partials/insurance_summary.html" %}</div></td><td>{{ invoice.get_status_display }}</td><td>${{ invoice.amount }}{% include "billing/partials/insurance_allocation.html" %}</td><td>${{ invoice.payment_total }}</td><td>${{ invoice.balance_due }}{% include "billing/partials/insurance_balances.html" %}</td><td>{% if invoice.package %}{{ invoice.package.name }}{% elif invoice.appointment %}Appointment{% else %}General{% endif %}</td><td class="invoice-actions-cell"><button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ invoice.invoice_number }}" aria-expanded="false" aria-controls="invoice-actions-{{ invoice.pk }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="invoice-actions-{{ invoice.pk }}" role="menu" hidden data-row-actions-menu>{% if workspace_permissions.billing.view %}<a role="menuitem" class="inline-link" href="{% url 'billing:invoice_print' invoice.pk %}" target="_blank" rel="noopener">Print invoice</a>{% if invoice.appointment %}<a role="menuitem" class="inline-link" href="{% url 'billing:invoice_superbill' invoice.pk %}" target="_blank" rel="noopener">Superbill</a>{% endif %}{% endif %}{% if invoice.status == 'draft' and workspace_permissions.billing.edit %}<a role="menuitem" class="inline-link" href="{% url 'billing:invoice_edit' invoice.pk %}" data-modal-target="invoice-modal-{{ invoice.pk }}">Edit invoice</a><form method="post" action="{% url 'billing:invoice_publish' invoice.pk %}" data-confirm-message="Publish this invoice to make it available for billing?">{% csrf_token %}<button role="menuitem" class="inline-button" type="submit">Publish</button></form>{% endif %}{% if invoice.status == 'draft' and workspace_permissions.billing.delete %}<form method="post" action="{% url 'billing:invoice_delete' invoice.pk %}" data-confirm-message="Delete this draft invoice? This cannot be undone.">{% csrf_token %}<button role="menuitem" class="inline-button" type="submit">Delete draft</button></form>{% endif %}</div></td></tr>
+                   <tr><td>{{ invoice.invoice_number }}</td><td>{{ invoice.client }}<div>{% include "billing/partials/insurance_summary.html" %}</div></td><td>{{ invoice.get_status_display }}</td><td>{{ invoice.amount|money:'USD' }}{% include "billing/partials/insurance_allocation.html" %}</td><td>{{ invoice.payment_total|money:'USD' }}</td><td>{{ invoice.balance_due|money:'USD' }}{% include "billing/partials/insurance_balances.html" %}</td><td>{% if invoice.package %}{{ invoice.package.name }}{% elif invoice.appointment %}{% translate "Appointment" %}{% else %}{% translate "General" %}{% endif %}</td><td class="invoice-actions-cell"><button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ invoice.invoice_number }}" aria-expanded="false" aria-controls="invoice-actions-{{ invoice.pk|unlocalize }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="invoice-actions-{{ invoice.pk|unlocalize }}" role="menu" hidden data-row-actions-menu>{% if workspace_permissions.billing.view %}<a role="menuitem" class="inline-link" href="{% url 'billing:invoice_print' invoice.pk %}" target="_blank" rel="noopener">{% translate "Print invoice" %}</a>{% if invoice.appointment %}<a role="menuitem" class="inline-link" href="{% url 'billing:invoice_superbill' invoice.pk %}" target="_blank" rel="noopener">{% translate "Superbill" %}</a>{% endif %}{% endif %}{% if invoice.status == 'draft' and workspace_permissions.billing.edit %}<a role="menuitem" class="inline-link" href="{% url 'billing:invoice_edit' invoice.pk %}" data-modal-target="invoice-modal-{{ invoice.pk|unlocalize }}">{% translate "Edit invoice" %}</a><form method="post" action="{% url 'billing:invoice_publish' invoice.pk %}" data-confirm-message="Publish this invoice to make it available for billing?">{% csrf_token %}<button role="menuitem" class="inline-button" type="submit">{% translate "Publish" %}</button></form>{% endif %}{% if invoice.status == 'draft' and workspace_permissions.billing.delete %}<form method="post" action="{% url 'billing:invoice_delete' invoice.pk %}" data-confirm-message="Delete this draft invoice? This cannot be undone.">{% csrf_token %}<button role="menuitem" class="inline-button" type="submit">{% translate "Delete draft" %}</button></form>{% endif %}</div></td></tr>
                 {% empty %}
-                   <tr><td colspan="8">No invoices yet.</td></tr>
+                   <tr><td colspan="8">{% translate "No invoices yet." %}</td></tr>
                 {% endfor %}
               </tbody>
             </table>
@@ -43,16 +44,16 @@
         </article>
 
         <article class="panel billing-panel">
-          <div class="panel-head"><div><h2 id="billing-packages-heading">Session packages</h2><p>Track prepaid blocks like 3 or 4 sessions.</p></div><span class="badge success">{{ packages|length }} packages</span></div>
+          <div class="panel-head"><div><h2 id="billing-packages-heading">{% translate "Session packages" %}</h2><p>{% translate "Track prepaid blocks like 3 or 4 sessions." %}</p></div><span class="badge success">{{ packages|length }} {% translate "packages" %}</span></div>
           <div class="table-wrap" role="region" aria-labelledby="billing-packages-heading" aria-describedby="billing-packages-scroll-help" tabindex="0">
-            <p class="sr-only" id="billing-packages-scroll-help">Scroll horizontally to view all session package columns.</p>
+            <p class="sr-only" id="billing-packages-scroll-help">{% translate "Scroll horizontally to view all session package columns." %}</p>
             <table>
-              <thead><tr><th scope="col">Package</th><th scope="col">Client</th><th scope="col">Used</th><th scope="col">Remaining</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <thead><tr><th scope="col">{% translate "Package" %}</th><th scope="col">{% translate "Client" %}</th><th scope="col">{% translate "Used" %}</th><th scope="col">{% translate "Remaining" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead>
               <tbody>
                 {% for package in packages %}
-                  <tr><td><strong>{{ package.name }}</strong><small class="table-subtext">{{ package.sessions_purchased }} purchased</small></td><td>{{ package.client }}</td><td>{{ package.sessions_used }} of {{ package.sessions_purchased }} used</td><td>{{ package.sessions_remaining }} remaining</td><td><span class="badge brand">{{ package.get_status_display }}</span></td><td class="invoice-actions-cell">{% if workspace_permissions.billing.edit %}<button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ package.name }}" aria-expanded="false" aria-controls="package-actions-{{ package.pk }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="package-actions-{{ package.pk }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'billing:package_edit' package.pk %}" data-modal-target="package-modal-{{ package.pk }}">Edit package</a></div>{% else %}<span class="sr-only">No actions available</span>{% endif %}</td></tr>
+                  <tr><td><strong>{{ package.name }}</strong><small class="table-subtext">{{ package.sessions_purchased }} {% translate "purchased" %}</small></td><td>{{ package.client }}</td><td>{{ package.sessions_used }} {% translate "of" %} {{ package.sessions_purchased }} {% translate "used" %}</td><td>{{ package.sessions_remaining }} {% translate "remaining" %}</td><td><span class="badge brand">{{ package.get_status_display }}</span></td><td class="invoice-actions-cell">{% if workspace_permissions.billing.edit %}<button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ package.name }}" aria-expanded="false" aria-controls="package-actions-{{ package.pk|unlocalize }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="package-actions-{{ package.pk|unlocalize }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'billing:package_edit' package.pk %}" data-modal-target="package-modal-{{ package.pk|unlocalize }}">{% translate "Edit package" %}</a></div>{% else %}<span class="sr-only">{% translate "No actions available" %}</span>{% endif %}</td></tr>
                 {% empty %}
-                  <tr><td colspan="6" class="empty-state">No session packages yet.</td></tr>
+                  <tr><td colspan="6" class="empty-state">{% translate "No session packages yet." %}</td></tr>
                 {% endfor %}
               </tbody>
             </table>
@@ -60,15 +61,15 @@
         </article>
       </section>
 
-      {% if workspace_permissions.billing.create %}<dialog class="modal-dialog" id="invoice-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">New Invoice</p><h2>Create invoice</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>{% include 'billing/partials/invoice_form.html' with action_url='billing:invoice_create' submit_label='Create invoice' %}</div></dialog>
-      <dialog class="modal-dialog" id="package-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">New Package</p><h2>Create prepaid package</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>{% include 'billing/partials/package_form.html' with action_url='billing:package_create' submit_label='Create package' %}</div></dialog>{% endif %}
-      {% if workspace_permissions.billing.create %}<dialog class="modal-dialog" id="payment-create-modal" aria-labelledby="record-payment-heading"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Manual payment</p><h2 id="record-payment-heading">Record payment</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>{% include 'billing/payment_form.html' with form=payment_form modal_form=True %}</div></dialog>{% endif %}
+      {% if workspace_permissions.billing.create %}<dialog class="modal-dialog" id="invoice-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "New Invoice" %}</p><h2>{% translate "Create invoice" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>{% include 'billing/partials/invoice_form.html' with action_url='billing:invoice_create' submit_label='Create invoice' %}</div></dialog>
+      <dialog class="modal-dialog" id="package-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "New Package" %}</p><h2>{% translate "Create prepaid package" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>{% include 'billing/partials/package_form.html' with action_url='billing:package_create' submit_label='Create package' %}</div></dialog>{% endif %}
+      {% if workspace_permissions.billing.create %}<dialog class="modal-dialog" id="payment-create-modal" aria-labelledby="record-payment-heading"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Manual payment" %}</p><h2 id="record-payment-heading">{% translate "Record payment" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>{% include 'billing/payment_form.html' with form=payment_form modal_form=True %}</div></dialog>{% endif %}
 
         {% for invoice in invoices %}{% if invoice.status == 'draft' and workspace_permissions.billing.edit %}
-         <dialog class="modal-dialog" id="invoice-modal-{{ invoice.pk }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Edit Invoice</p><h2>{{ invoice.invoice_number }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>{% include 'billing/partials/invoice_form.html' with action_url='billing:invoice_edit' object=invoice submit_label='Save changes' %}</div></dialog>
+         <dialog class="modal-dialog" id="invoice-modal-{{ invoice.pk|unlocalize }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Edit Invoice" %}</p><h2>{{ invoice.invoice_number }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>{% include 'billing/partials/invoice_form.html' with action_url='billing:invoice_edit' object=invoice submit_label='Save changes' %}</div></dialog>
        {% endif %}{% endfor %}
        {% for package in packages %}{% if workspace_permissions.billing.edit %}
-         <dialog class="modal-dialog" id="package-modal-{{ package.pk }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Edit Package</p><h2>{{ package.name }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>{% include 'billing/partials/package_form.html' with action_url='billing:package_edit' object=package submit_label='Save changes' %}</div></dialog>
+         <dialog class="modal-dialog" id="package-modal-{{ package.pk|unlocalize }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Edit Package" %}</p><h2>{{ package.name }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>{% include 'billing/partials/package_form.html' with action_url='billing:package_edit' object=package submit_label='Save changes' %}</div></dialog>
        {% endif %}{% endfor %}
     </main>
   </div>

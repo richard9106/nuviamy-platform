@@ -1,35 +1,36 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
-<html lang="en">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ form_title }} | NuviaMy</title>
+  <title>{{ form_title }} {% translate "| NuviaMy" %}</title>
   <link rel="stylesheet" href="{% static 'dashboard.css' %}">
   <link rel="stylesheet" href="{% static 'appointment-editor.css' %}">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Secure scheduling' card_text='Only clients and therapists from your practice can be selected.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
         <div class="quick-actions">
-          {% if workspace_permissions.clients.create %}<a class="btn btn-soft" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">+ New client</a>{% endif %}
-          {% if workspace_permissions.appointments.create %}<a class="btn btn-primary" href="{% url 'appointments:create' %}?next={{ calendar_return_url|urlencode }}">+ New appointment</a>{% endif %}
-          {% if workspace_permissions.clients.view %}<a class="btn btn-soft" href="{% url 'clients:list' %}">Client directory</a>{% endif %}
+          {% if workspace_permissions.clients.create %}<a class="btn btn-soft" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">{% translate "+ New client" %}</a>{% endif %}
+          {% if workspace_permissions.appointments.create %}<a class="btn btn-primary" href="{% url 'appointments:create' %}?next={{ calendar_return_url|urlencode|unlocalize }}">{% translate "+ New appointment" %}</a>{% endif %}
+          {% if workspace_permissions.clients.view %}<a class="btn btn-soft" href="{% url 'clients:list' %}">{% translate "Client directory" %}</a>{% endif %}
         </div>
         {% include 'partials/message_bell.html' %}{% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu">
           <summary>{{ request.user.first_name|default:request.user.username }}</summary>
           <div class="profile-menu-panel">
-            <a href="{% url 'profile_settings' %}">Profile settings</a>
+            <a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>
             {% if request.user.is_staff %}
-              <a href="/admin/">Admin</a>
+              <a href="/admin/">{% translate "Admin" %}</a>
             {% endif %}
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}
-              <button type="submit">Sign out</button>
+              <button type="submit">{% translate "Sign out" %}</button>
             </form>
           </div>
         </details>
@@ -37,7 +38,7 @@
 
       <header class="topbar compact-topbar">
         <div>
-          <p class="eyebrow">Appointments</p>
+          <p class="eyebrow">{% translate "Appointments" %}</p>
           <h1>{{ form_title }}</h1>
         </div>
       </header>
@@ -46,30 +47,30 @@
         <div class="modal-card">
           <div class="modal-head">
             <div>
-              <p class="eyebrow">New Client</p>
-              <h2>Create a client profile</h2>
+              <p class="eyebrow">{% translate "New Client" %}</p>
+              <h2>{% translate "Create a client profile" %}</h2>
             </div>
-            <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+            <button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button>
           </div>
           <form class="appointment-form" method="post" enctype="multipart/form-data" action="{% url 'clients:create' %}">
             {% csrf_token %}
             <div class="field-grid two">
-              <div class="field"><label for="appointment-form-client-create-first-name">First name</label><input id="appointment-form-client-create-first-name" name="first_name" required></div>
-              <div class="field"><label for="appointment-form-client-create-last-name">Last name</label><input id="appointment-form-client-create-last-name" name="last_name" required></div>
-              <div class="field"><label for="appointment-form-client-create-photo">Profile photo</label><input id="appointment-form-client-create-photo" name="profile_photo" type="file" accept="image/*"></div>
-              <div class="field"><label for="appointment-form-client-create-email">Email</label><input id="appointment-form-client-create-email" name="email" type="email"></div>
-              <div class="field"><label for="appointment-form-client-create-phone">Phone</label><input id="appointment-form-client-create-phone" name="phone"></div>
-              <div class="field"><label for="appointment-form-client-create-dob">Date of birth</label><input id="appointment-form-client-create-dob" name="date_of_birth" type="date"></div>
-              <div class="field"><label for="appointment-form-client-create-status">Status</label><select id="appointment-form-client-create-status" name="status" required><option value="active">Active</option><option value="inactive">Inactive</option><option value="archived">Archive</option></select></div>
-              <div class="field"><label for="appointment-form-client-create-therapist">Primary therapist</label><select id="appointment-form-client-create-therapist" name="primary_therapist"><option value="">Unassigned</option>{% for therapist in client_therapists %}<option value="{{ therapist.pk }}">{{ therapist }}</option>{% endfor %}</select></div>
-              <div class="field"><label for="appointment-form-client-create-insurance">Insurance provider</label><input id="appointment-form-client-create-insurance" name="insurance_provider"></div>
-              <div class="field"><label for="appointment-form-client-create-member">Insurance member ID</label><input id="appointment-form-client-create-member" name="insurance_member_id"></div>
-              <div class="field"><label for="appointment-form-client-create-emergency-name">Emergency contact name</label><input id="appointment-form-client-create-emergency-name" name="emergency_contact_name"></div>
-              <div class="field"><label for="appointment-form-client-create-emergency-phone">Emergency contact phone</label><input id="appointment-form-client-create-emergency-phone" name="emergency_contact_phone"></div>
-              <div class="field full"><label for="appointment-form-client-create-address-1">Address line 1</label><input id="appointment-form-client-create-address-1" name="address_line1"></div>
-              <div class="field full"><label for="appointment-form-client-create-address-2">Address line 2</label><input id="appointment-form-client-create-address-2" name="address_line2"></div>
+              <div class="field"><label for="appointment-form-client-create-first-name">{% translate "First name" %}</label><input id="appointment-form-client-create-first-name" name="first_name" required></div>
+              <div class="field"><label for="appointment-form-client-create-last-name">{% translate "Last name" %}</label><input id="appointment-form-client-create-last-name" name="last_name" required></div>
+              <div class="field"><label for="appointment-form-client-create-photo">{% translate "Profile photo" %}</label><input id="appointment-form-client-create-photo" name="profile_photo" type="file" accept="image/*"></div>
+              <div class="field"><label for="appointment-form-client-create-email">{% translate "Email" %}</label><input id="appointment-form-client-create-email" name="email" type="email"></div>
+              <div class="field"><label for="appointment-form-client-create-phone">{% translate "Phone" %}</label><input id="appointment-form-client-create-phone" name="phone"></div>
+              <div class="field"><label for="appointment-form-client-create-dob">{% translate "Date of birth" %}</label><input id="appointment-form-client-create-dob" name="date_of_birth" type="date"></div>
+              <div class="field"><label for="appointment-form-client-create-status">{% translate "Status" %}</label><select id="appointment-form-client-create-status" name="status" required><option value="active">{% translate "Active" %}</option><option value="inactive">{% translate "Inactive" %}</option><option value="archived">{% translate "Archive" %}</option></select></div>
+              <div class="field"><label for="appointment-form-client-create-therapist">{% translate "Primary therapist" %}</label><select id="appointment-form-client-create-therapist" name="primary_therapist"><option value="">{% translate "Unassigned" %}</option>{% for therapist in client_therapists %}<option value="{{ therapist.pk|unlocalize }}">{{ therapist }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="appointment-form-client-create-insurance">{% translate "Insurance provider" %}</label><input id="appointment-form-client-create-insurance" name="insurance_provider"></div>
+              <div class="field"><label for="appointment-form-client-create-member">{% translate "Insurance member ID" %}</label><input id="appointment-form-client-create-member" name="insurance_member_id"></div>
+              <div class="field"><label for="appointment-form-client-create-emergency-name">{% translate "Emergency contact name" %}</label><input id="appointment-form-client-create-emergency-name" name="emergency_contact_name"></div>
+              <div class="field"><label for="appointment-form-client-create-emergency-phone">{% translate "Emergency contact phone" %}</label><input id="appointment-form-client-create-emergency-phone" name="emergency_contact_phone"></div>
+              <div class="field full"><label for="appointment-form-client-create-address-1">{% translate "Address line 1" %}</label><input id="appointment-form-client-create-address-1" name="address_line1"></div>
+              <div class="field full"><label for="appointment-form-client-create-address-2">{% translate "Address line 2" %}</label><input id="appointment-form-client-create-address-2" name="address_line2"></div>
             </div>
-            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Create client</button></div>
+            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Create client" %}</button></div>
           </form>
         </div>
       </dialog>
@@ -79,12 +80,12 @@
         <div class="panel-head">
           <div>
             <h2>{{ form_heading }}</h2>
-            <p>Choose a client, therapist, time, and care format.</p>
+            <p>{% translate "Choose a client, therapist, time, and care format." %}</p>
           </div>
         </div>
 
         <form id="appointment-form" class="appointment-form" method="post" novalidate>{% include 'dashboard/partials_first_session_return.html' %}
-          {% csrf_token %}<input type="hidden" name="next" value="{{ calendar_return_url }}">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ calendar_return_url|unlocalize }}">
           {% if form.non_field_errors %}
             <div class="form-error">{{ form.non_field_errors }}</div>
           {% endif %}
@@ -92,7 +93,7 @@
           <div class="field-grid two">
             {% for field in form %}{% if object.pk or field.name not in recurrence_field_names %}
               <div class="field {% if field.name == 'notes' %}full{% endif %}">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                <label for="{{ field.id_for_label|unlocalize }}">{{ field.label }}</label>
                 {{ field }}
                 {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
                 {% if field.errors %}{{ field.errors }}{% endif %}
@@ -103,13 +104,13 @@
           {% if not object.pk %}{% include 'appointments/partials/recurrence_fields.html' with recurrence_form=form %}{% endif %}
           {% if object.pk %}
             {% if google_calendar_connected or object.external_event_id %}<div class="sync-panel">
-              <strong>Google Calendar sync: {{ object.get_sync_status_display }}</strong>
-              {% if object.external_event_url %}<a class="inline-link" href="{{ object.external_event_url }}" target="_blank" rel="noopener">Open Google event</a>{% endif %}
-              {% if object.sync_error %}<p class="form-error">Google Calendar could not sync this appointment. Try again or reconnect Google.</p>{% endif %}
+              <strong>{% translate "Google Calendar sync:" %} {{ object.get_sync_status_display }}</strong>
+              {% if object.external_event_url %}<a class="inline-link" href="{{ object.external_event_url|unlocalize }}" target="_blank" rel="noopener">{% translate "Open Google event" %}</a>{% endif %}
+              {% if object.sync_error %}<p class="form-error">{% translate "Google Calendar could not sync this appointment. Try again or reconnect Google." %}</p>{% endif %}
             </div>{% endif %}
             <div class="sync-panel">
-              <strong>Reminder: {{ object.get_reminder_status_display }}</strong>
-              {% if object.reminder_sent_at %}<p>Sent {{ object.reminder_sent_at|date:"M j, Y g:i A" }}</p>{% endif %}
+              <strong>{% translate "Reminder:" %} {{ object.get_reminder_status_display }}</strong>
+              {% if object.reminder_sent_at %}<p>{% translate "Sent" %} {{ object.reminder_sent_at|regional_date:"M j, Y g:i A" }}</p>{% endif %}
               {% if object.reminder_error %}<p class="form-error">{{ object.reminder_error }}</p>{% endif %}
             </div>
           {% endif %}
@@ -117,21 +118,21 @@
         </form>
 
         <div class="form-actions split-actions">
-          {% if object.pk and object.status == 'scheduled' and workspace_permissions.appointments.edit %}<form method="post" action="{% url 'appointments:cancel' object.pk %}" data-confirm-message="Cancel this appointment? Its record, notes, and invoices will be kept.">{% csrf_token %}<input type="hidden" name="next" value="{{ calendar_return_url }}"><button class="btn btn-danger" type="submit">Cancel appointment</button></form>{% endif %}
+          {% if object.pk and object.status == 'scheduled' and workspace_permissions.appointments.edit %}<form method="post" action="{% url 'appointments:cancel' object.pk %}" data-confirm-message="Cancel this appointment? Its record, notes, and invoices will be kept.">{% csrf_token %}<input type="hidden" name="next" value="{{ calendar_return_url|unlocalize }}"><button class="btn btn-danger" type="submit">{% translate "Cancel appointment" %}</button></form>{% endif %}
           {% if show_delete_action and workspace_permissions.appointments.delete %}
             <form method="post" action="{% url 'appointments:delete' object.pk %}" data-confirm-message="Delete this appointment? Its calendar record will be removed.">
-              {% csrf_token %}<input type="hidden" name="next" value="{{ calendar_return_url }}">
-              <button class="btn btn-danger" type="submit">Delete appointment</button>
+              {% csrf_token %}<input type="hidden" name="next" value="{{ calendar_return_url|unlocalize }}">
+              <button class="btn btn-danger" type="submit">{% translate "Delete appointment" %}</button>
             </form>
           {% endif %}
           {% if object.series_id %}
-            <form method="post" action="{% url 'appointments:series_cancel' object.pk %}" data-confirm-message="Cancel this appointment and all future sessions in this series?">{% csrf_token %}<input type="hidden" name="next" value="{{ calendar_return_url }}"><button class="btn btn-danger" type="submit">Cancel this and future sessions</button></form>
+            <form method="post" action="{% url 'appointments:series_cancel' object.pk %}" data-confirm-message="Cancel this appointment and all future sessions in this series?">{% csrf_token %}<input type="hidden" name="next" value="{{ calendar_return_url|unlocalize }}"><button class="btn btn-danger" type="submit">{% translate "Cancel this and future sessions" %}</button></form>
           {% endif %}
           <div class="form-actions">
-            <a class="btn btn-secondary" href="{{ calendar_return_url }}">Back to calendar</a>
-            {% if object.pk and object.status == 'scheduled' %}<button class="btn btn-soft" type="button" data-edit-reschedule>Reschedule</button>{% endif %}
-            {% if object.pk and google_calendar_connected %}<button class="btn btn-soft" type="submit" form="appointment-form" formaction="{% url 'appointments:google_sync' object.pk %}">Sync to Google</button>{% endif %}
-            {% if object.series_id %}<button class="btn btn-soft" type="submit" form="appointment-form" formaction="{% url 'appointments:series_update' object.pk %}">Save this and future sessions</button>{% endif %}
+            <a class="btn btn-secondary" href="{{ calendar_return_url|unlocalize }}">{% translate "Back to calendar" %}</a>
+            {% if object.pk and object.status == 'scheduled' %}<button class="btn btn-soft" type="button" data-edit-reschedule>{% translate "Reschedule" %}</button>{% endif %}
+            {% if object.pk and google_calendar_connected %}<button class="btn btn-soft" type="submit" form="appointment-form" formaction="{% url 'appointments:google_sync' object.pk %}">{% translate "Sync to Google" %}</button>{% endif %}
+            {% if object.series_id %}<button class="btn btn-soft" type="submit" form="appointment-form" formaction="{% url 'appointments:series_update' object.pk %}">{% translate "Save this and future sessions" %}</button>{% endif %}
             <button class="btn btn-primary" type="submit" form="appointment-form">{{ submit_label }}</button>
           </div>
         </div>

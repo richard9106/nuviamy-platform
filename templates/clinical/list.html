@@ -1,67 +1,68 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clinical Notes | NuviaMy</title>
+  <title>{% translate "Clinical Notes | NuviaMy" %}</title>
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Notes & treatment' card_text='Document sessions and connect progress to active care plans.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
         <div class="quick-actions">
-          {% if workspace_permissions.clinical.create %}<a class="btn btn-primary" href="{% url 'clinical:create' %}" data-modal-target="note-create-modal">+ New note</a>{% endif %}
-          <a class="btn btn-secondary" href="{% url 'clinical:treatment_plans' %}">Treatment plans</a>
-          <a class="btn btn-soft" href="{% url 'appointments:list' %}">Practice calendar</a>
+          {% if workspace_permissions.clinical.create %}<a class="btn btn-primary" href="{% url 'clinical:create' %}" data-modal-target="note-create-modal">{% translate "+ New note" %}</a>{% endif %}
+          <a class="btn btn-secondary" href="{% url 'clinical:treatment_plans' %}">{% translate "Treatment plans" %}</a>
+          <a class="btn btn-soft" href="{% url 'appointments:list' %}">{% translate "Practice calendar" %}</a>
         </div>
-        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">Profile settings</a>{% if request.user.is_staff %}<a href="/admin/">Admin</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div></details>
+        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>{% if request.user.is_staff %}<a href="/admin/">{% translate "Admin" %}</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form></div></details>
       </section>
 
-      <header class="topbar compact-topbar"><div><p class="eyebrow">Notes & Treatment</p><h1>Notes</h1></div></header>
+      <header class="topbar compact-topbar"><div><p class="eyebrow">{% translate "Notes &amp; Treatment" %}</p><h1>{% translate "Notes" %}</h1></div></header>
 
       <section class="panel notes-panel">
         <div class="panel-head">
-          <div><h2>{{ practice.name|default:"Practice" }} notes</h2><p>Review, edit, lock, and manage clinical documentation.</p></div>
-          <span class="badge brand">{{ notes|length }} notes</span>
+          <div><h2>{{ practice.name|default:"Practice" }} {% translate "notes" %}</h2><p>{% translate "Review, edit, lock, and manage clinical documentation." %}</p></div>
+          <span class="badge brand">{{ notes|length }} {% translate "notes" %}</span>
         </div>
         <div class="notes-workspace">
           <details class="filter-sidebar" open>
-            <summary><span>Filters</span><strong>Show / hide</strong></summary>
-            <form class="filter-stack" method="get" aria-label="Filter clinical notes">
-              <div class="field"><label for="filter-q">Search</label><input id="filter-q" name="q" type="search" value="{{ note_filters.q }}" placeholder="Client, note, progress, plan"></div>
-              <div class="field"><label for="filter-client">Client</label><select id="filter-client" name="client"><option value="">All clients</option>{% for client in note_clients %}<option value="{{ client.pk }}" {% if note_filters.client == client.pk|stringformat:"s" %}selected{% endif %}>{{ client }}</option>{% endfor %}</select></div>
-              <div class="field"><label for="filter-therapist">Therapist</label><select id="filter-therapist" name="therapist"><option value="">All therapists</option>{% for therapist in note_therapists %}<option value="{{ therapist.pk }}" {% if note_filters.therapist == therapist.pk|stringformat:"s" %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>
-              <div class="field"><label for="filter-appointment">Session</label><select id="filter-appointment" name="appointment"><option value="">All sessions</option>{% for appointment in note_appointments %}<option value="{{ appointment.pk }}" {% if note_filters.appointment == appointment.pk|stringformat:"s" %}selected{% endif %}>{{ appointment.client }} · {{ appointment.starts_at|date:"M j g:i A" }}</option>{% endfor %}</select></div>
-              <div class="field"><label for="filter-note-type">Note type</label><select id="filter-note-type" name="note_type"><option value="">All types</option>{% for value,label in note_type_choices %}<option value="{{ value }}" {% if note_filters.note_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-              <div class="field"><label for="filter-status">Status</label><select id="filter-status" name="status"><option value="">All statuses</option><option value="draft" {% if note_filters.status == "draft" %}selected{% endif %}>Draft</option><option value="locked" {% if note_filters.status == "locked" %}selected{% endif %}>Locked · unsigned</option><option value="signed" {% if note_filters.status == "signed" %}selected{% endif %}>Signed</option></select></div>
-              <div class="field"><label for="filter-date-from">Updated from</label><input id="filter-date-from" name="date_from" type="date" value="{{ note_filters.date_from }}"></div>
-              <div class="field"><label for="filter-date-to">Updated to</label><input id="filter-date-to" name="date_to" type="date" value="{{ note_filters.date_to }}"></div>
-              <div class="filter-actions"><button class="btn btn-primary" type="submit">Apply filters</button><a class="btn btn-secondary" href="{% url 'clinical:list' %}">Clear</a></div>
+            <summary><span>{% translate "Filters" %}</span><strong>{% translate "Show / hide" %}</strong></summary>
+            <form class="filter-stack" method="get" aria-label="{% filter force_escape %}{% translate "Filter clinical notes" %}{% endfilter %}">
+              <div class="field"><label for="filter-q">{% translate "Search" %}</label><input id="filter-q" name="q" type="search" value="{{ note_filters.q|unlocalize }}" placeholder="{% filter force_escape %}{% translate "Client, note, progress, plan" %}{% endfilter %}"></div>
+              <div class="field"><label for="filter-client">{% translate "Client" %}</label><select id="filter-client" name="client"><option value="">{% translate "All clients" %}</option>{% for client in note_clients %}<option value="{{ client.pk|unlocalize }}" {% if note_filters.client == client.pk|stringformat:"s" %}selected{% endif %}>{{ client }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="filter-therapist">{% translate "Therapist" %}</label><select id="filter-therapist" name="therapist"><option value="">{% translate "All therapists" %}</option>{% for therapist in note_therapists %}<option value="{{ therapist.pk|unlocalize }}" {% if note_filters.therapist == therapist.pk|stringformat:"s" %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="filter-appointment">{% translate "Session" %}</label><select id="filter-appointment" name="appointment"><option value="">{% translate "All sessions" %}</option>{% for appointment in note_appointments %}<option value="{{ appointment.pk|unlocalize }}" {% if note_filters.appointment == appointment.pk|stringformat:"s" %}selected{% endif %}>{{ appointment.client }} · {{ appointment.starts_at|regional_date:"M j g:i A" }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="filter-note-type">{% translate "Note type" %}</label><select id="filter-note-type" name="note_type"><option value="">{% translate "All types" %}</option>{% for value,label in note_type_choices %}<option value="{{ value|unlocalize }}" {% if note_filters.note_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="filter-status">{% translate "Status" %}</label><select id="filter-status" name="status"><option value="">{% translate "All statuses" %}</option><option value="draft" {% if note_filters.status == "draft" %}selected{% endif %}>{% translate "Draft" %}</option><option value="locked" {% if note_filters.status == "locked" %}selected{% endif %}>{% translate "Locked · unsigned" %}</option><option value="signed" {% if note_filters.status == "signed" %}selected{% endif %}>{% translate "Signed" %}</option></select></div>
+              <div class="field"><label for="filter-date-from">{% translate "Updated from" %}</label><input id="filter-date-from" name="date_from" type="date" value="{{ note_filters.date_from|unlocalize }}"></div>
+              <div class="field"><label for="filter-date-to">{% translate "Updated to" %}</label><input id="filter-date-to" name="date_to" type="date" value="{{ note_filters.date_to|unlocalize }}"></div>
+              <div class="filter-actions"><button class="btn btn-primary" type="submit">{% translate "Apply filters" %}</button><a class="btn btn-secondary" href="{% url 'clinical:list' %}">{% translate "Clear" %}</a></div>
             </form>
           </details>
-          <div class="notes-list clinical-note-tree" aria-label="Clinical notes grouped by client">
+          <div class="notes-list clinical-note-tree" aria-label="{% filter force_escape %}{% translate "Clinical notes grouped by client" %}{% endfilter %}">
             {% for group in note_groups %}
               <details class="client-note-group" {% if note_filters.client %}open{% endif %}>
-                <summary><span class="client-avatar small" aria-hidden="true">{{ group.client.first_name|first }}{{ group.client.last_name|first }}</span><span><strong>{{ group.client }}</strong><small>{{ group.notes|length }} note{{ group.notes|length|pluralize }} in this view</small></span><span class="badge brand">Open notes</span></summary>
+                <summary><span class="client-avatar small" aria-hidden="true">{{ group.client.first_name|first }}{{ group.client.last_name|first }}</span><span><strong>{{ group.client }}</strong><small>{{ group.notes|length }} {% translate "note" %}{{ group.notes|length|pluralize }} {% translate "in this view" %}</small></span><span class="badge brand">{% translate "Open notes" %}</span></summary>
                 <div class="client-note-children">
                   {% for note in group.notes %}
                     <article class="note-tree-item">
-                      <button class="note-tree-trigger" type="button" data-modal-target="note-detail-modal-{{ note.pk }}" aria-label="Open {{ note.get_note_type_display }} for {{ note.client }}">
-                        <span><strong>{{ note.get_note_type_display }}</strong><small>{{ note.updated_at|date:"M j, Y g:i A" }} with {{ note.therapist.user.get_full_name|default:note.therapist.user.username }}</small></span>
-                        <span class="badge {% if note.signed_at %}success{% else %}brand{% endif %}">{% if note.signed_at %}Signed{% elif note.is_locked %}Locked · unsigned{% else %}Draft{% endif %}</span>
+                      <button class="note-tree-trigger" type="button" data-modal-target="note-detail-modal-{{ note.pk|unlocalize }}" aria-label="Open {{ note.get_note_type_display }} for {{ note.client }}">
+                        <span><strong>{{ note.get_note_type_display }}</strong><small>{{ note.updated_at|regional_date:"M j, Y g:i A" }} {% translate "with" %} {{ note.therapist.user.get_full_name|default:note.therapist.user.username }}</small></span>
+                        <span class="badge {% if note.signed_at %}success{% else %}brand{% endif %}">{% if note.signed_at %}{% translate "Signed" %}{% elif note.is_locked %}{% translate "Locked · unsigned" %}{% else %}{% translate "Draft" %}{% endif %}</span>
                       </button>
                       <p class="note-preview">{{ note.content|default:"No content yet."|truncatechars:180 }}</p>
-                      {% if note.treatment_plan %}<p class="sync-meta">Treatment plan: {{ note.treatment_plan.title }}</p>{% endif %}
+                      {% if note.treatment_plan %}<p class="sync-meta">{% translate "Treatment plan:" %} {{ note.treatment_plan.title }}</p>{% endif %}
                     </article>
                   {% endfor %}
                 </div>
               </details>
             {% empty %}
-              <p class="empty-state">No clinical notes match these filters.</p>
+              <p class="empty-state">{% translate "No clinical notes match these filters." %}</p>
             {% endfor %}
           </div>
         </div>
@@ -70,47 +71,47 @@
       {% if workspace_permissions.clinical.create %}
       <dialog class="modal-dialog" id="note-create-modal">
         <div class="modal-card">
-          <div class="modal-head"><div><p class="eyebrow">New Clinical Note</p><h2>Document a client session</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+          <div class="modal-head"><div><p class="eyebrow">{% translate "New Clinical Note" %}</p><h2>{% translate "Document a client session" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
           <form class="appointment-form" method="post" action="{% url 'clinical:create' %}">
             {% csrf_token %}
               <div class="field-grid two">
-                <div class="field"><label for="note-create-client">Client</label><select id="note-create-client" name="client" required>{% for client in note_clients %}<option value="{{ client.pk }}">{{ client }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="note-create-therapist">Therapist</label><select id="note-create-therapist" name="therapist" required>{% for therapist in note_therapists %}<option value="{{ therapist.pk }}">{{ therapist }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="note-create-appointment">Appointment</label><select id="note-create-appointment" name="appointment"><option value="">No appointment</option>{% for appointment in note_appointments %}<option value="{{ appointment.pk }}">{{ appointment.client }} at {{ appointment.starts_at|date:"M j g:i A" }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="note-create-treatment-plan">Treatment plan</label><select id="note-create-treatment-plan" name="treatment_plan"><option value="">No treatment plan</option>{% for plan in note_treatment_plans %}<option value="{{ plan.pk }}">{{ plan.client }} · {{ plan.title }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="note-create-type">Note type</label><select id="note-create-type" name="note_type" required><option value="progress_note">Progress Note</option><option value="intake_note">Intake Note</option><option value="treatment_plan">Treatment Plan</option><option value="general_note">General Note</option></select></div>
-                <div class="field full"><label for="note-create-content">Content</label><textarea id="note-create-content" name="content" rows="8"></textarea></div>
-                <div class="field full"><label for="note-create-treatment-progress">Treatment plan progress</label><textarea id="note-create-treatment-progress" name="treatment_progress" rows="4" placeholder="Document progress against plan goals or objectives."></textarea></div>
-                <div class="field checkbox-field"><label><input name="is_locked" type="checkbox"> Lock without signing</label></div>
+                <div class="field"><label for="note-create-client">{% translate "Client" %}</label><select id="note-create-client" name="client" required>{% for client in note_clients %}<option value="{{ client.pk|unlocalize }}">{{ client }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="note-create-therapist">{% translate "Therapist" %}</label><select id="note-create-therapist" name="therapist" required>{% for therapist in note_therapists %}<option value="{{ therapist.pk|unlocalize }}">{{ therapist }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="note-create-appointment">{% translate "Appointment" %}</label><select id="note-create-appointment" name="appointment"><option value="">{% translate "No appointment" %}</option>{% for appointment in note_appointments %}<option value="{{ appointment.pk|unlocalize }}">{{ appointment.client }} {% translate "at" %} {{ appointment.starts_at|regional_date:"M j g:i A" }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="note-create-treatment-plan">{% translate "Treatment plan" %}</label><select id="note-create-treatment-plan" name="treatment_plan"><option value="">{% translate "No treatment plan" %}</option>{% for plan in note_treatment_plans %}<option value="{{ plan.pk|unlocalize }}">{{ plan.client }} · {{ plan.title }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="note-create-type">{% translate "Note type" %}</label><select id="note-create-type" name="note_type" required><option value="progress_note">{% translate "Progress Note" %}</option><option value="intake_note">{% translate "Intake Note" %}</option><option value="treatment_plan">{% translate "Treatment Plan" %}</option><option value="general_note">{% translate "General Note" %}</option></select></div>
+                <div class="field full"><label for="note-create-content">{% translate "Content" %}</label><textarea id="note-create-content" name="content" rows="8"></textarea></div>
+                <div class="field full"><label for="note-create-treatment-progress">{% translate "Treatment plan progress" %}</label><textarea id="note-create-treatment-progress" name="treatment_progress" rows="4" placeholder="Document progress against plan goals or objectives."></textarea></div>
+                <div class="field checkbox-field"><label><input name="is_locked" type="checkbox"> {% translate "Lock without signing" %}</label></div>
               </div>
-            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Create note</button></div>
+            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Create note" %}</button></div>
           </form>
         </div>
       </dialog>
       {% endif %}
 
       {% for note in notes %}
-        <dialog class="modal-dialog" id="note-detail-modal-{{ note.pk }}">
+        <dialog class="modal-dialog" id="note-detail-modal-{{ note.pk|unlocalize }}">
           <div class="modal-card">
-            <div class="modal-head"><div><p class="eyebrow">Clinical Note</p><h2>{{ note.get_note_type_display }} for {{ note.client }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+            <div class="modal-head"><div><p class="eyebrow">{% translate "Clinical Note" %}</p><h2>{{ note.get_note_type_display }} {% translate "for" %} {{ note.client }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
             <div class="note-detail-grid">
-              <div><span class="sync-meta">Client</span><strong>{{ note.client }}</strong></div>
-              <div><span class="sync-meta">Therapist</span><strong>{{ note.therapist.user.get_full_name|default:note.therapist.user.username }}</strong></div>
-              <div><span class="sync-meta">Updated</span><strong>{{ note.updated_at|date:"M j, Y g:i A" }}</strong></div>
-              <div><span class="sync-meta">Status</span><strong>{% if note.signed_at %}Signed{% elif note.is_locked %}Locked · unsigned{% else %}Draft{% endif %}</strong></div>
+              <div><span class="sync-meta">{% translate "Client" %}</span><strong>{{ note.client }}</strong></div>
+              <div><span class="sync-meta">{% translate "Therapist" %}</span><strong>{{ note.therapist.user.get_full_name|default:note.therapist.user.username }}</strong></div>
+              <div><span class="sync-meta">{% translate "Updated" %}</span><strong>{{ note.updated_at|regional_date:"M j, Y g:i A" }}</strong></div>
+              <div><span class="sync-meta">{% translate "Status" %}</span><strong>{% if note.signed_at %}{% translate "Signed" %}{% elif note.is_locked %}{% translate "Locked · unsigned" %}{% else %}{% translate "Draft" %}{% endif %}</strong></div>
             </div>
-            {% if note.appointment %}<p class="sync-panel"><strong>Session</strong><span>{{ note.appointment.starts_at|date:"M j, Y g:i A" }}</span></p>{% endif %}
-            {% if note.treatment_plan %}<p class="sync-panel"><strong>Treatment plan</strong><span>{{ note.treatment_plan.title }}</span></p>{% endif %}
-            <section class="note-detail-section" aria-label="Note content"><h3>Content</h3><p>{{ note.content|default:"No content yet."|linebreaksbr }}</p></section>
-            {% if note.treatment_progress %}<section class="note-detail-section" aria-label="Treatment progress"><h3>Treatment plan progress</h3><p>{{ note.treatment_progress|linebreaksbr }}</p></section>{% endif %}
-            {% if note.is_locked %}<p class="sync-meta" aria-label="Locked note status">Read-only clinical record. Locked {{ note.locked_at|date:"M j, Y g:i A" }}.</p>{% endif %}
-            {% if note.signed_at %}<p class="sync-meta">Signed by {{ note.signer_name }} · {{ note.signed_at|date:"M j, Y g:i A" }}</p>{% endif %}
-            <p><a class="inline-link" href="{% url 'clinical:sign' note.pk %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}&amp;via=notes&amp;appointment={{ note.appointment_id|default:'' }}{% endif %}">{% if note.signed_at %}View signed note{% else %}Review note &amp; signature{% endif %}</a></p>
+            {% if note.appointment %}<p class="sync-panel"><strong>{% translate "Session" %}</strong><span>{{ note.appointment.starts_at|regional_date:"M j, Y g:i A" }}</span></p>{% endif %}
+            {% if note.treatment_plan %}<p class="sync-panel"><strong>{% translate "Treatment plan" %}</strong><span>{{ note.treatment_plan.title }}</span></p>{% endif %}
+            <section class="note-detail-section" aria-label="{% filter force_escape %}{% translate "Note content" %}{% endfilter %}"><h3>{% translate "Content" %}</h3><p>{{ note.content|default:"No content yet."|linebreaksbr }}</p></section>
+            {% if note.treatment_progress %}<section class="note-detail-section" aria-label="{% filter force_escape %}{% translate "Treatment progress" %}{% endfilter %}"><h3>{% translate "Treatment plan progress" %}</h3><p>{{ note.treatment_progress|linebreaksbr }}</p></section>{% endif %}
+            {% if note.is_locked %}<p class="sync-meta" aria-label="{% filter force_escape %}{% translate "Locked note status" %}{% endfilter %}">{% translate "Read-only clinical record. Locked" %} {{ note.locked_at|regional_date:"M j, Y g:i A" }}.</p>{% endif %}
+            {% if note.signed_at %}<p class="sync-meta">{% translate "Signed by" %} {{ note.signer_name }} · {{ note.signed_at|regional_date:"M j, Y g:i A" }}</p>{% endif %}
+            <p><a class="inline-link" href="{% url 'clinical:sign' note.pk %}{% if request.GET.next %}?next={{ request.GET.next|urlencode|unlocalize }}&amp;via=notes&amp;appointment={{ note.appointment_id|default:''|unlocalize }}{% endif %}">{% if note.signed_at %}{% translate "View signed note" %}{% else %}{% translate "Review note &amp; signature" %}{% endif %}</a></p>
             <div class="form-actions split-actions">
-              <a class="btn btn-secondary" href="{% url 'clients:detail' note.client.pk %}">Open client</a>
+              <a class="btn btn-secondary" href="{% url 'clients:detail' note.client.pk %}">{% translate "Open client" %}</a>
               <div class="form-actions">
-                {% if not note.is_locked and workspace_permissions.clinical.delete %}<form method="post" action="{% url 'clinical:delete' note.pk %}" data-confirm-message="Delete this clinical note? This cannot be undone.">{% csrf_token %}<button class="btn btn-danger" type="submit">Delete note</button></form>{% endif %}
-                {% if not note.is_locked and workspace_permissions.clinical.edit %}<a class="btn btn-primary" href="{% url 'clinical:edit' note.pk %}">Edit note</a>{% endif %}
+                {% if not note.is_locked and workspace_permissions.clinical.delete %}<form method="post" action="{% url 'clinical:delete' note.pk %}" data-confirm-message="Delete this clinical note? This cannot be undone.">{% csrf_token %}<button class="btn btn-danger" type="submit">{% translate "Delete note" %}</button></form>{% endif %}
+                {% if not note.is_locked and workspace_permissions.clinical.edit %}<a class="btn btn-primary" href="{% url 'clinical:edit' note.pk %}">{% translate "Edit note" %}</a>{% endif %}
               </div>
             </div>
           </div>
@@ -118,22 +119,22 @@
       {% endfor %}
 
       {% for note in notes %}{% if not note.is_locked and workspace_permissions.clinical.edit %}
-        <dialog class="modal-dialog" id="note-modal-{{ note.pk }}">
+        <dialog class="modal-dialog" id="note-modal-{{ note.pk|unlocalize }}">
           <div class="modal-card">
-            <div class="modal-head"><div><p class="eyebrow">Edit Clinical Note</p><h2>{{ note.client }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+            <div class="modal-head"><div><p class="eyebrow">{% translate "Edit Clinical Note" %}</p><h2>{{ note.client }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
             <form class="appointment-form" method="post" action="{% url 'clinical:edit' note.pk %}">
               {% csrf_token %}
               <div class="field-grid two">
-                <div class="field"><label for="note-client-{{ note.pk }}">Client</label><select id="note-client-{{ note.pk }}" name="client" required>{% for client in note_clients %}<option value="{{ client.pk }}" {% if client.pk == note.client_id %}selected{% endif %}>{{ client }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="note-therapist-{{ note.pk }}">Therapist</label><select id="note-therapist-{{ note.pk }}" name="therapist" required>{% for therapist in note_therapists %}<option value="{{ therapist.pk }}" {% if therapist.pk == note.therapist_id %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="note-appointment-{{ note.pk }}">Appointment</label><select id="note-appointment-{{ note.pk }}" name="appointment"><option value="">No appointment</option>{% for appointment in note_appointments %}<option value="{{ appointment.pk }}" {% if note.appointment_id == appointment.pk %}selected{% endif %}>{{ appointment.client }} at {{ appointment.starts_at|date:"M j g:i A" }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="note-treatment-plan-{{ note.pk }}">Treatment plan</label><select id="note-treatment-plan-{{ note.pk }}" name="treatment_plan"><option value="">No treatment plan</option>{% for plan in note_treatment_plans %}<option value="{{ plan.pk }}" {% if note.treatment_plan_id == plan.pk %}selected{% endif %}>{{ plan.client }} · {{ plan.title }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="note-type-{{ note.pk }}">Note type</label><select id="note-type-{{ note.pk }}" name="note_type" required><option value="progress_note" {% if note.note_type == 'progress_note' %}selected{% endif %}>Progress Note</option><option value="intake_note" {% if note.note_type == 'intake_note' %}selected{% endif %}>Intake Note</option><option value="treatment_plan" {% if note.note_type == 'treatment_plan' %}selected{% endif %}>Treatment Plan</option><option value="general_note" {% if note.note_type == 'general_note' %}selected{% endif %}>General Note</option></select></div>
-                <div class="field full"><label for="note-content-{{ note.pk }}">Content</label><textarea id="note-content-{{ note.pk }}" name="content" rows="8">{{ note.content }}</textarea></div>
-                <div class="field full"><label for="note-treatment-progress-{{ note.pk }}">Treatment plan progress</label><textarea id="note-treatment-progress-{{ note.pk }}" name="treatment_progress" rows="4">{{ note.treatment_progress }}</textarea></div>
-                <div class="field checkbox-field"><label><input name="is_locked" type="checkbox" {% if note.is_locked %}checked{% endif %}> Lock without signing</label></div>
+                <div class="field"><label for="note-client-{{ note.pk|unlocalize }}">{% translate "Client" %}</label><select id="note-client-{{ note.pk|unlocalize }}" name="client" required>{% for client in note_clients %}<option value="{{ client.pk|unlocalize }}" {% if client.pk == note.client_id %}selected{% endif %}>{{ client }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="note-therapist-{{ note.pk|unlocalize }}">{% translate "Therapist" %}</label><select id="note-therapist-{{ note.pk|unlocalize }}" name="therapist" required>{% for therapist in note_therapists %}<option value="{{ therapist.pk|unlocalize }}" {% if therapist.pk == note.therapist_id %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="note-appointment-{{ note.pk|unlocalize }}">{% translate "Appointment" %}</label><select id="note-appointment-{{ note.pk|unlocalize }}" name="appointment"><option value="">{% translate "No appointment" %}</option>{% for appointment in note_appointments %}<option value="{{ appointment.pk|unlocalize }}" {% if note.appointment_id == appointment.pk %}selected{% endif %}>{{ appointment.client }} {% translate "at" %} {{ appointment.starts_at|regional_date:"M j g:i A" }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="note-treatment-plan-{{ note.pk|unlocalize }}">{% translate "Treatment plan" %}</label><select id="note-treatment-plan-{{ note.pk|unlocalize }}" name="treatment_plan"><option value="">{% translate "No treatment plan" %}</option>{% for plan in note_treatment_plans %}<option value="{{ plan.pk|unlocalize }}" {% if note.treatment_plan_id == plan.pk %}selected{% endif %}>{{ plan.client }} · {{ plan.title }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="note-type-{{ note.pk|unlocalize }}">{% translate "Note type" %}</label><select id="note-type-{{ note.pk|unlocalize }}" name="note_type" required><option value="progress_note" {% if note.note_type == 'progress_note' %}selected{% endif %}>{% translate "Progress Note" %}</option><option value="intake_note" {% if note.note_type == 'intake_note' %}selected{% endif %}>{% translate "Intake Note" %}</option><option value="treatment_plan" {% if note.note_type == 'treatment_plan' %}selected{% endif %}>{% translate "Treatment Plan" %}</option><option value="general_note" {% if note.note_type == 'general_note' %}selected{% endif %}>{% translate "General Note" %}</option></select></div>
+                <div class="field full"><label for="note-content-{{ note.pk|unlocalize }}">{% translate "Content" %}</label><textarea id="note-content-{{ note.pk|unlocalize }}" name="content" rows="8">{{ note.content }}</textarea></div>
+                <div class="field full"><label for="note-treatment-progress-{{ note.pk|unlocalize }}">{% translate "Treatment plan progress" %}</label><textarea id="note-treatment-progress-{{ note.pk|unlocalize }}" name="treatment_progress" rows="4">{{ note.treatment_progress }}</textarea></div>
+                <div class="field checkbox-field"><label><input name="is_locked" type="checkbox" {% if note.is_locked %}checked{% endif %}> {% translate "Lock without signing" %}</label></div>
               </div>
-              <div class="form-actions split-actions">{% if workspace_permissions.clinical.delete %}<button class="btn btn-danger" type="submit" formaction="{% url 'clinical:delete' note.pk %}" data-confirm-message="Delete this clinical note? This cannot be undone.">Delete note</button>{% endif %}<div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div></div>
+              <div class="form-actions split-actions">{% if workspace_permissions.clinical.delete %}<button class="btn btn-danger" type="submit" formaction="{% url 'clinical:delete' note.pk %}" data-confirm-message="Delete this clinical note? This cannot be undone.">{% translate "Delete note" %}</button>{% endif %}<div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button></div></div>
             </form>
           </div>
         </dialog>

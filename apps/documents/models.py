@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.core.exceptions import ValidationError
 from django.db import models
 from uuid import uuid4
@@ -10,22 +11,22 @@ def client_document_upload_path(instance, filename):
 
 class ClientDocument(models.Model):
     class DocumentType(models.TextChoices):
-        CONSENT = "consent", "Consent Form"
-        INTAKE = "intake", "Intake Form"
-        INSURANCE = "insurance", "Insurance Document"
-        CLINICAL = "clinical", "Clinical Document"
-        OTHER = "other", "Other"
+        CONSENT = "consent", ui_text("Consent Form")
+        INTAKE = "intake", ui_text("Intake Form")
+        INSURANCE = "insurance", ui_text("Insurance Document")
+        CLINICAL = "clinical", ui_text("Clinical Document")
+        OTHER = "other", ui_text("Other")
 
     class ExternalStorageProvider(models.TextChoices):
-        NONE = "none", "None"
-        GOOGLE_DRIVE = "google_drive", "Google Drive"
+        NONE = "none", ui_text("None")
+        GOOGLE_DRIVE = "google_drive", ui_text("Google Drive")
 
     class SyncStatus(models.TextChoices):
-        NOT_SYNCED = "not_synced", "Not Synced"
-        PENDING = "pending", "Pending"
-        SYNCED = "synced", "Synced"
-        FAILED = "failed", "Failed"
-        DISABLED = "disabled", "Disabled"
+        NOT_SYNCED = "not_synced", ui_text("Not Synced")
+        PENDING = "pending", ui_text("Pending")
+        SYNCED = "synced", ui_text("Synced")
+        FAILED = "failed", ui_text("Failed")
+        DISABLED = "disabled", ui_text("Disabled")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="documents")
     client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="documents")

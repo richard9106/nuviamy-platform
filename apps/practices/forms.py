@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 from django import forms
 
 from .models import ExternalIntegration
@@ -7,7 +9,7 @@ from .google_policy import CALENDAR_SCOPE
 GOOGLE_SCOPE_MAP = {'calendar_enabled': CALENDAR_SCOPE}
 
 
-class GoogleOAuthSelectionForm(forms.ModelForm):
+class GoogleOAuthSelectionForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = ExternalIntegration
         fields = ['calendar_enabled', 'notes']
@@ -26,7 +28,7 @@ class GoogleOAuthSelectionForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         if not any(cleaned_data.get(field) for field in GOOGLE_SCOPE_MAP):
-            raise forms.ValidationError('Select at least one Google capability before connecting.')
+            raise forms.ValidationError(ui_text('Select at least one Google capability before connecting.'))
         return cleaned_data
 
     def get_enabled_scopes(self):
@@ -42,7 +44,7 @@ class GoogleOAuthSelectionForm(forms.ModelForm):
         return integration
 
 
-class DropboxIntegrationForm(forms.ModelForm):
+class DropboxIntegrationForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = ExternalIntegration
         fields = ['file_storage_enabled', 'default_folder', 'notes']
@@ -71,7 +73,7 @@ class DropboxIntegrationForm(forms.ModelForm):
         return integration
 
 
-class GmailSendForm(forms.Form):
+class GmailSendForm(InterfaceFormMixin, forms.Form):
     to_email = forms.EmailField(label='To')
     subject = forms.CharField(max_length=160)
     body = forms.CharField(widget=forms.Textarea(attrs={'rows': 6}))

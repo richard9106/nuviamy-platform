@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 import stripe
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -150,19 +151,19 @@ class AddonView(LoginRequiredMixin, View):
             if action == "checkout":
                 require_access(request.user, write=True)
                 if request.POST.get("accept_price") != "yes":
-                    raise ValidationError("Review the monthly price before continuing.")
+                    raise ValidationError(ui_text("Review the monthly price before continuing."))
                 return redirect(billing.checkout(request, practice))
             if action == "cancel":
                 billing.cancel(getattr(practice, "ai_addon", None))
                 messages.success(
-                    request, "Cancellation requested for the end of the paid period."
+                    request, ui_text("Cancellation requested for the end of the paid period.")
                 )
             else:
                 raise Http404
         except (ValidationError, stripe.error.StripeError):
             messages.error(
                 request,
-                "The assistant subscription could not be updated. Check your subscription status before trying again, or contact support.",
+                ui_text("The assistant subscription could not be updated. Check your subscription status before trying again, or contact support."),
             )
         from .access import enabled
 

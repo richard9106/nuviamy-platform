@@ -1,16 +1,17 @@
-{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Billing details | NuviaMy</title><link rel="stylesheet" href="{% static 'dashboard.css' %}"><link rel="stylesheet" href="{% static 'professional-billing.css' %}"></head>
+{% load i18n %}{% load static %}<!doctype html>{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}"><head>
+<script src="{% url 'javascript_catalog' %}" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% translate "Billing details | NuviaMy" %}</title><link rel="stylesheet" href="{% static 'dashboard.css' %}"><link rel="stylesheet" href="{% static 'professional-billing.css' %}"></head>
 <body class="signup-page"><main class="professional-billing"><section class="login-card">
-<a class="brand" href="{% url 'dashboard' %}">NuviaMy</a><h1>Billing details</h1>
-<p>Enter the billing details for your business or professional practice.</p>
-<p class="billing-summary">{{ quantity }} active user{{ quantity|pluralize }} · {% if period == 'yearly' %}$421 per user/year{% else %}$39 per user/month{% endif %}</p>
-{% if stripe_test %}<p class="billing-summary">Test checkout — no real payment. Use fictional billing details.</p>{% endif %}
-<form method="post">{% csrf_token %}<input type="hidden" name="billing_terms_version" value="{{ billing_terms_version }}">
-{% if form.errors %}<p role="alert">Please check the fields below.</p>{{ form.country.errors }}{{ form.billing_terms_version.errors }}{% endif %}
+<a class="brand" href="{% url 'dashboard' %}">NuviaMy</a><h1>{% translate "Billing details" %}</h1>
+<p>{% translate "Enter the billing details for your business or professional practice." %}</p>
+<p class="billing-summary">{{ quantity }} {% translate "active user" %}{{ quantity|pluralize }} · {% if period == 'yearly' %}{% translate "$421 per user/year" %}{% else %}{% translate "$39 per user/month" %}{% endif %}</p>
+{% if stripe_test %}<p class="billing-summary">{% translate "Test checkout — no real payment. Use fictional billing details." %}</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="billing_terms_version" value="{{ billing_terms_version|unlocalize }}">
+{% if form.errors %}<p role="alert">{% translate "Please check the fields below." %}</p>{{ form.country.errors }}{{ form.billing_terms_version.errors }}{% endif %}
 <div class="professional-billing-fields">
-{% for field in form.visible_fields %}<div class="billing-field billing-field-{{ field.name }}">
-{% if field.name == 'accept_billing_terms' %}<label class="professional-declaration">{{ field }}<span>I have read and accept the <a href="{% url 'terms_of_service' %}#subscription-conditions" target="_blank" rel="noopener">subscription terms<span class="sr-only"> (opens in a new tab)</span></a>.</span></label>{% elif field.name == 'professional_purchase' %}<label class="professional-declaration">{{ field }}<span>{{ field.label }}</span></label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} (optional){% endif %}</label>{{ field }}{% endif %}
-<small id="{{ field.name }}-help">{{ field.help_text }}</small><div id="{{ field.name }}-errors">{{ field.errors }}</div></div>{% endfor %}
+{% for field in form.visible_fields %}<div class="billing-field billing-field-{{ field.name|unlocalize }}">
+{% if field.name == 'accept_billing_terms' %}<label class="professional-declaration">{{ field }}<span>{% translate "I have read and accept the" %} <a href="{% url 'terms_of_service' %}#subscription-conditions" target="_blank" rel="noopener">{% translate "subscription terms" %}<span class="sr-only"> {% translate "(opens in a new tab)" %}</span></a>.</span></label>{% elif field.name == 'professional_purchase' %}<label class="professional-declaration">{{ field }}<span>{{ field.label }}</span></label>{% else %}<label for="{{ field.id_for_label|unlocalize }}">{{ field.label }}{% if not field.field.required %} {% translate "(optional)" %}{% endif %}</label>{{ field }}{% endif %}
+<small id="{{ field.name|unlocalize }}-help">{{ field.help_text }}</small><div id="{{ field.name|unlocalize }}-errors">{{ field.errors }}</div></div>{% endfor %}
 </div>
-<div class="hero-actions"><a class="btn btn-secondary" href="{% url 'billing:subscription_access' %}">Back</a><button class="btn btn-primary" type="submit">Continue to secure checkout</button></div>
-<p class="muted">Stripe will show your final total before you confirm payment. Billing starts after confirmation.</p>
+<div class="hero-actions"><a class="btn btn-secondary" href="{% url 'billing:subscription_access' %}">{% translate "Back" %}</a><button class="btn btn-primary" type="submit">{% translate "Continue to secure checkout" %}</button></div>
+<p class="muted">{% translate "Stripe will show your final total before you confirm payment. Billing starts after confirmation." %}</p>
 </form></section></main><script src="{% static 'professional-billing.js' %}" defer></script></body></html>

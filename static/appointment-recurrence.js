@@ -60,7 +60,7 @@ function appointmentRecurrenceDates(startText, interval, days, mode, count, unti
       if (!repeating) {title.textContent='One appointment.';if(submit)submit.textContent=submitLabel;return;}
       try {
         const dates = appointmentRecurrenceDates(start.value, Number(form.elements.recurrence_interval.value), weekdays.filter(input=>input.checked).map(input=>Number(input.value)), mode, Number(form.elements.repeat_weekly_count.value), form.elements.recurrence_until.value);
-        const display = value => new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(new Date(`${value}T12:00:00`));
+        const display = value => new Intl.DateTimeFormat(document.documentElement?.lang || 'en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(new Date(`${value}T12:00:00`));
         if(submit)submit.textContent=`Create ${dates.length} appointment${dates.length===1?'':'s'}`;
         title.textContent=`${dates.length} session${dates.length===1?'':'s'} · Last: ${display(dates.at(-1))}`;
         dates.slice(0,4).forEach(date=>{const item=document.createElement('li');item.textContent=display(date);preview.append(item);});

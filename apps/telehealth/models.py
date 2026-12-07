@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.conf import settings
@@ -6,18 +7,18 @@ import uuid
 
 class TelehealthRoom(models.Model):
     class Provider(models.TextChoices):
-        MANUAL = "manual", "Manual Link"
-        ZOOM = "zoom", "Zoom"
-        DAILY = "daily", "Daily"
-        TWILIO = "twilio", "Twilio"
-        CHIME = 'chime', 'NuviaMy video'
+        MANUAL = "manual", ui_text("Manual Link")
+        ZOOM = "zoom", ui_text("Zoom")
+        DAILY = "daily", ui_text("Daily")
+        TWILIO = "twilio", ui_text("Twilio")
+        CHIME = 'chime', ui_text('NuviaMy video')
 
     class Status(models.TextChoices):
-        CREATED = "created", "Created"
-        ACTIVE = "active", "Active"
-        ENDED = "ended", "Ended"
-        CANCELLED = "cancelled", "Cancelled"
-        CLOSING = 'closing', 'Closing'
+        CREATED = "created", ui_text("Created")
+        ACTIVE = "active", ui_text("Active")
+        ENDED = "ended", ui_text("Ended")
+        CANCELLED = "cancelled", ui_text("Cancelled")
+        CLOSING = 'closing', ui_text('Closing')
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="telehealth_rooms")
     appointment = models.OneToOneField("appointments.Appointment", on_delete=models.CASCADE, related_name="telehealth_room")
@@ -47,13 +48,13 @@ class TelehealthRoom(models.Model):
 
 class VideoParticipant(models.Model):
     class Role(models.TextChoices):
-        HOST = 'host', 'Therapist'
-        PATIENT = 'patient', 'Patient'
+        HOST = 'host', ui_text('Therapist')
+        PATIENT = 'patient', ui_text('Patient')
 
     class State(models.TextChoices):
-        WAITING = 'waiting', 'Waiting'
-        ADMITTED = 'admitted', 'Admitted'
-        LEFT = 'left', 'Left'
+        WAITING = 'waiting', ui_text('Waiting')
+        ADMITTED = 'admitted', ui_text('Admitted')
+        LEFT = 'left', ui_text('Left')
 
     room = models.ForeignKey(TelehealthRoom, on_delete=models.CASCADE, related_name='participants')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

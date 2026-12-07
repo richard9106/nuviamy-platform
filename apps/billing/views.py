@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from apps.dashboard.first_session import FirstSessionCaptureMixin
 from datetime import datetime, timedelta, timezone as dt_timezone
 
@@ -204,7 +205,7 @@ class PaymentCreateView(LoginRequiredMixin, PracticePermissionMixin, PracticeCon
         if invoice.billing_type == 'insurance':
             cap = invoice.insurance_balance_due if form.cleaned_data['method'] == 'insurance' else invoice.client_balance_due
         if form.cleaned_data['amount'] > cap:
-            form.add_error('amount', 'The available balance changed. Review the payment allocation.')
+            form.add_error('amount', ui_text('The available balance changed. Review the payment allocation.'))
             return self.form_invalid(form)
         response = super().form_valid(form)
         invoice = self.object.invoice
@@ -242,7 +243,7 @@ class InvoiceCreateView(FirstSessionCaptureMixin, LoginRequiredMixin, PracticePe
             locked = Invoice.objects.select_for_update().get(pk=self.object.pk, practice=self.get_practice())
             financial = {'client', 'amount', 'billing_type', 'client_responsibility', 'service_code', 'insurance_state'}
             if locked.status != Invoice.Status.DRAFT or (locked.payments.exists() and financial.intersection(form.changed_data)):
-                form.add_error(None, 'The invoice has been published or payments were recorded. Refresh before editing.')
+                form.add_error(None, ui_text('The invoice has been published or payments were recorded. Refresh before editing.'))
                 return self.form_invalid(form)
         action = AuditLog.Action.UPDATE if self.object else AuditLog.Action.CREATE
         response = super().form_valid(form)
@@ -585,7 +586,7 @@ class InsurancePayerDeleteView(LoginRequiredMixin, PracticePermissionMixin, Prac
         self.object.save(update_fields=['active', 'updated_at'])
         log_audit_event(self.request, AuditLog.Action.UPDATE, 'billing.InsurancePayer', self.object.pk,
                         practice=self.object.practice, metadata={'active': False})
-        messages.success(self.request, 'Payer disabled; rates and historical records were retained.')
+        messages.success(self.request, ui_text('Payer disabled; rates and historical records were retained.'))
         return redirect('settings:insurance')
 
 
@@ -650,11 +651,11 @@ class StripeSubscribeView(LoginRequiredMixin, PracticePermissionMixin, ClientPor
         if self.plan not in PracticeSubscription.Plan.values or self.period not in PracticeSubscription.BillingPeriod.values:
             return HttpResponseBadRequest('Unknown subscription plan.')
         if not practice:
-            messages.error(request, 'Create a practice workspace before starting a subscription.')
+            messages.error(request, ui_text('Create a practice workspace before starting a subscription.'))
             return redirect('signup')
         practice = Practice.objects.select_for_update().get(pk=practice.pk)
         if not settings.STRIPE_SECRET_KEY or not price_id:
-            messages.error(request, 'Online subscription checkout is not configured yet. Please contact NuviaMy support.')
+            messages.error(request, ui_text('Online subscription checkout is not configured yet. Please contact NuviaMy support.'))
             return redirect('pricing')
 
         stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -662,7 +663,7 @@ class StripeSubscribeView(LoginRequiredMixin, PracticePermissionMixin, ClientPor
         if subscription and subscription.stripe_subscription_id and subscription.status not in {
             PracticeSubscription.Status.CANCELED, 'incomplete_expired', PracticeSubscription.Status.INCOMPLETE,
         }:
-            messages.info(request, 'Manage your existing subscription to update payment details or change billing.')
+            messages.info(request, ui_text('Manage your existing subscription to update payment details or change billing.'))
             return redirect('billing:subscription_access')
         saved_details = {**request.session.get(f'billing_details_{practice.pk}', {}), 'professional_purchase': False, 'accept_billing_terms': False, 'billing_terms_version': BILLING_TERMS_VERSION}
         form = ProfessionalBillingForm(request.POST if request.method == 'POST' else None, initial=saved_details)
@@ -695,7 +696,7 @@ class StripeSubscribeView(LoginRequiredMixin, PracticePermissionMixin, ClientPor
                     subscription.stripe_customer_id = customer_id
                     subscription.save(update_fields=['stripe_customer_id'])
             except stripe.error.StripeError:
-                messages.error(request, 'We could not configure your subscription invoice. Please try again or contact support.')
+                messages.error(request, ui_text('We could not configure your subscription invoice. Please try again or contact support.'))
                 return redirect('billing:subscription_access')
         log_audit_event(request, AuditLog.Action.CREATE, 'subscription_billing_declaration', practice=practice,
                         metadata={'declaration_version':'international-professional-v1', 'billing_details':billing_details,
@@ -721,7 +722,7 @@ class StripeSubscribeView(LoginRequiredMixin, PracticePermissionMixin, ClientPor
                         return redirect(previous.url)
                     stripe.checkout.Session.expire(previous.id)
             except stripe.error.StripeError:
-                messages.error(request, 'We could not check your pending checkout. Please try again or contact support.')
+                messages.error(request, ui_text('We could not check your pending checkout. Please try again or contact support.'))
                 return redirect('billing:subscription_access')
         session_kwargs = {
             'mode': 'subscription',
@@ -746,7 +747,7 @@ class StripeSubscribeView(LoginRequiredMixin, PracticePermissionMixin, ClientPor
         try:
             session = stripe.checkout.Session.create(**session_kwargs)
         except stripe.error.StripeError:
-            messages.error(request, 'Checkout is temporarily unavailable. Please try again or contact support.')
+            messages.error(request, ui_text('Checkout is temporarily unavailable. Please try again or contact support.'))
             return redirect('billing:subscription_access')
         PracticeSubscription.objects.update_or_create(
             practice=practice,
@@ -794,7 +795,7 @@ class StripeCustomerPortalView(LoginRequiredMixin, PracticePermissionMixin, Clie
         practice = get_practice_for_user(request.user)
         subscription = getattr(practice, 'subscription', None) if practice else None
         if not settings.STRIPE_SECRET_KEY or not subscription or not subscription.stripe_customer_id:
-            messages.error(request, 'Stripe billing management is not available for this account yet.')
+            messages.error(request, ui_text('Stripe billing management is not available for this account yet.'))
             return redirect('profile_settings')
 
         stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -804,7 +805,7 @@ class StripeCustomerPortalView(LoginRequiredMixin, PracticePermissionMixin, Clie
                 return_url=request.build_absolute_uri(reverse('profile_settings')),
             )
         except stripe.error.StripeError:
-            messages.error(request, 'Stripe could not open billing management. Please try again later.')
+            messages.error(request, ui_text('Stripe could not open billing management. Please try again later.'))
             return redirect('profile_settings')
         return redirect(session.url)
 
@@ -822,17 +823,17 @@ class StripeChangePlanView(LoginRequiredMixin, PracticePermissionMixin, ClientPo
         if plan not in PracticeSubscription.Plan.values or period not in PracticeSubscription.BillingPeriod.values:
             return HttpResponseBadRequest('Unknown subscription plan.')
         if not practice:
-            messages.error(request, 'Create a practice workspace before changing plans.')
+            messages.error(request, ui_text('Create a practice workspace before changing plans.'))
             return redirect('signup')
 
         subscription = getattr(practice, 'subscription', None)
         if not subscription or not subscription.stripe_subscription_id:
             return redirect('billing:subscribe', plan=plan, period=period)
         if subscription.plan == plan and subscription.billing_period == period:
-            messages.info(request, 'That plan is already active for this practice.')
+            messages.info(request, ui_text('That plan is already active for this practice.'))
             return redirect('profile_settings')
         if not settings.STRIPE_SECRET_KEY or not price_id:
-            messages.error(request, 'Online subscription changes are not configured yet. Please contact NuviaMy support.')
+            messages.error(request, ui_text('Online subscription changes are not configured yet. Please contact NuviaMy support.'))
             return redirect('profile_settings')
 
         stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -841,7 +842,7 @@ class StripeChangePlanView(LoginRequiredMixin, PracticePermissionMixin, ClientPo
             stripe_subscription = stripe.Subscription.retrieve(subscription.stripe_subscription_id)
             items = stripe_subscription.get('items', {}).get('data', [])
             if not items:
-                messages.error(request, 'Stripe could not find the active subscription item. Please contact NuviaMy support.')
+                messages.error(request, ui_text('Stripe could not find the active subscription item. Please contact NuviaMy support.'))
                 return redirect('profile_settings')
             stripe.Subscription.modify(
                 subscription.stripe_subscription_id,
@@ -850,7 +851,7 @@ class StripeChangePlanView(LoginRequiredMixin, PracticePermissionMixin, ClientPo
                 metadata={'practice_id': str(practice.pk), 'plan': plan, 'period': period},
             )
         except stripe.error.StripeError:
-            messages.error(request, 'Stripe could not change your plan. Please try again later.')
+            messages.error(request, ui_text('Stripe could not change your plan. Please try again later.'))
             return redirect('profile_settings')
 
         subscription.plan = plan

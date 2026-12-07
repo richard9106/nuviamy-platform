@@ -28,3 +28,13 @@ for slug in ARTICLES:
 if client.get('/login/', secure=True).status_code != 200:
     raise RuntimeError('Login page does not render from the deployment image.')
 print('Packaged assets and login page are available in a fresh container.')
+
+# Compiled catalogs must ship with the image, without gettext build tools at runtime.
+client.cookies['django_language'] = 'es'
+response = client.get('/login/', secure=True)
+if response.status_code != 200 or 'Iniciar sesión | NuviaMy' not in response.content.decode():
+    raise RuntimeError('Packaged Spanish login/catalog unavailable.')
+response = client.get('/language/catalog.js', secure=True)
+if response.status_code != 200 or 'Paso %(step)s de %(total)s' not in response.content.decode():
+    raise RuntimeError('Packaged Spanish JavaScript catalog unavailable.')
+print('Packaged Spanish interface catalogs are available.')

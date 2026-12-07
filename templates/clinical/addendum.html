@@ -1,60 +1,61 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
-<html lang="en">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Addendum | NuviaMy</title>
+<title>{% translate "Addendum | NuviaMy" %}</title>
 <link rel="stylesheet" href="{% static 'dashboard.css' %}">
 {% include 'partials/signature_assets.html' %}
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page note-review-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page note-review-page">
 <div class="app-shell">{% include 'partials/sidebar.html' %}<main class="app-main">{% include 'partials/workspace_status.html' %}<article class="panel note-review">
 <header class="note-review-header">
 <div>
-<p class="note-review-eyebrow">Signed session note</p>
+<p class="note-review-eyebrow">{% translate "Signed session note" %}</p>
 <h1>{{ note.client }}</h1>
-<p>Add information without changing the original note.</p>
+<p>{% translate "Add information without changing the original note." %}</p>
 </div>
-<span class="badge success">Original remains read-only</span>
+<span class="badge success">{% translate "Original remains read-only" %}</span>
 </header>
 <dl class="note-review-metadata">
 <div>
-<dt>Session</dt>
-<dd>{{ note.appointment.starts_at|date:"M j, Y g:i A"|default:"No linked session" }}</dd>
+<dt>{% translate "Session" %}</dt>
+<dd>{{ note.appointment.starts_at|regional_date:"M j, Y g:i A"|default:"No linked session" }}</dd>
 </div>
 <div>
-<dt>Original signer</dt>
+<dt>{% translate "Original signer" %}</dt>
 <dd>{{ note.signer_name }}</dd>
 </div>
 </dl>
-{% if review %}<h2>Review addendum</h2>{{ form.non_field_errors }}<section class="note-review-content">
+{% if review %}<h2>{% translate "Review addendum" %}</h2>{{ form.non_field_errors }}<section class="note-review-content">
 <h3>{{ review.reason }}</h3>
 <div class="note-review-text">{{ review.content|linebreaks }}</div>
 </section>
 <form method="post" class="note-sign-form note-review-signature">{% csrf_token %}<input type="hidden" name="action" value="sign">
-<input type="hidden" name="review_token" value="{{ review_token }}">
-<input type="hidden" name="reason" value="{{ review.reason }}">
-<input type="hidden" name="content" value="{{ review.content }}">{% if navigation_next %}<input type="hidden" name="next" value="{{ navigation_next }}">{% endif %}
+<input type="hidden" name="review_token" value="{{ review_token|unlocalize }}">
+<input type="hidden" name="reason" value="{{ review.reason|unlocalize }}">
+<input type="hidden" name="content" value="{{ review.content|unlocalize }}">{% if navigation_next %}<input type="hidden" name="next" value="{{ navigation_next|unlocalize }}">{% endif %}
 {% include 'partials/signature_card.html' with signer_name=request.user.get_full_name|default:request.user.username signer_role='Responsible therapist' %}
 <label>
-<input type="checkbox" name="confirm_signature" required> <span>I reviewed this addendum and attest that it accurately records the correction or additional information.</span>
+<input type="checkbox" name="confirm_signature" required> <span>{% translate "I reviewed this addendum and attest that it accurately records the correction or additional information." %}</span>
 </label>
-<p class="sync-meta">Signing records your identity and time. The addendum will be read-only.</p>
-<button class="btn btn-primary" type="submit">Sign addendum</button>
+<p class="sync-meta">{% translate "Signing records your identity and time. The addendum will be read-only." %}</p>
+<button class="btn btn-primary" type="submit">{% translate "Sign addendum" %}</button>
 </form>
 <form method="post">{% csrf_token %}<input type="hidden" name="action" value="edit">
-<input type="hidden" name="reason" value="{{ review.reason }}">
-<input type="hidden" name="content" value="{{ review.content }}">{% if navigation_next %}<input type="hidden" name="next" value="{{ navigation_next }}">{% endif %}<button class="btn btn-secondary" type="submit">Edit draft</button>
+<input type="hidden" name="reason" value="{{ review.reason|unlocalize }}">
+<input type="hidden" name="content" value="{{ review.content|unlocalize }}">{% if navigation_next %}<input type="hidden" name="next" value="{{ navigation_next|unlocalize }}">{% endif %}<button class="btn btn-secondary" type="submit">{% translate "Edit draft" %}</button>
 </form>{% else %}
-<form method="post" class="appointment-form">{% csrf_token %}<input type="hidden" name="action" value="review">{% if navigation_next %}<input type="hidden" name="next" value="{{ navigation_next }}">{% endif %}{{ form.non_field_errors }}<p class="sync-meta">This draft is not saved until you sign it. Review it again after making changes.</p>
+<form method="post" class="appointment-form">{% csrf_token %}<input type="hidden" name="action" value="review">{% if navigation_next %}<input type="hidden" name="next" value="{{ navigation_next|unlocalize }}">{% endif %}{{ form.non_field_errors }}<p class="sync-meta">{% translate "This draft is not saved until you sign it. Review it again after making changes." %}</p>
 <div class="field-grid">
 <div class="field full">{{ form.reason.label_tag }}{{ form.reason }}{{ form.reason.errors }}</div>
 <div class="field full">{{ form.content.label_tag }}{{ form.content }}{{ form.content.errors }}</div>
 </div>
 <div class="form-actions">
-<a class="btn btn-secondary" href="{{ review_url }}" data-leave-addendum>Back to original</a>
-<button class="btn btn-primary" type="submit">Review addendum</button>
+<a class="btn btn-secondary" href="{{ review_url|unlocalize }}" data-leave-addendum>{% translate "Back to original" %}</a>
+<button class="btn btn-primary" type="submit">{% translate "Review addendum" %}</button>
 </div>
 </form>{% endif %}</article>
 </main>

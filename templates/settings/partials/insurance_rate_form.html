@@ -1,13 +1,13 @@
-<form class="appointment-form" method="post" action="{% if object %}{% url action_url object.pk %}{% else %}{% url action_url %}{% endif %}">
+{% load i18n %}<form class="appointment-form" method="post" action="{% if object %}{% url action_url object.pk %}{% else %}{% url action_url %}{% endif %}">
   {% csrf_token %}
   <div class="field-grid two">
-    <div class="field"><label>Payer</label><select name="payer" required><option value="">Choose an enabled payer</option>{% if object %}<option value="{{ object.payer_id }}" selected>{{ object.payer.name }} (current record)</option>{% endif %}{% for payer in rate_form.fields.payer.queryset %}{% if payer.pk != object.payer_id %}<option value="{{ payer.pk }}">{{ payer.name }}</option>{% endif %}{% endfor %}</select></div>
-    <div class="field"><label>State</label><input name="state" maxlength="2" placeholder="CA" value="{{ object.state }}" required></div>
-    <div class="field"><label>Service code</label><select name="service_code" required>{% for value,label in rate_form.fields.service_code.choices %}<option value="{{ value }}" {% if object.service_code == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-    <div class="field"><label>Service label</label><input name="service_label" value="{{ object.service_label }}" placeholder="Optional custom label"></div>
-    <div class="field"><label>Contracted total (including client share)</label><input name="reimbursement_amount" type="number" step="0.01" min="0" value="{{ object.reimbursement_amount }}"></div>
-    <div class="field checkbox-field"><label><input name="active" type="checkbox" {% if object.active or not object %}checked{% endif %}> Active</label></div>
-    <div class="field full"><label>Notes</label><textarea name="notes" rows="3">{{ object.notes }}</textarea></div>
+    <div class="field"><label>{% translate "Payer" %}</label><select name="payer" required><option value="">{% translate "Choose an enabled payer" %}</option>{% if object %}<option value="{{ object.payer_id|unlocalize }}" selected>{{ object.payer.name }} {% translate "(current record)" %}</option>{% endif %}{% for payer in rate_form.fields.payer.queryset %}{% if payer.pk != object.payer_id %}<option value="{{ payer.pk|unlocalize }}">{{ payer.name }}</option>{% endif %}{% endfor %}</select></div>
+    <div class="field"><label>{% translate "State" %}</label><input name="state" maxlength="2" placeholder="{% filter force_escape %}{% translate "CA" %}{% endfilter %}" value="{{ object.state|unlocalize }}" required></div>
+    <div class="field"><label>{% translate "Service code" %}</label><select name="service_code" required>{% for value,label in rate_form.fields.service_code.choices %}<option value="{{ value|unlocalize }}" {% if object.service_code == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{% translate "Service label" %}</label><input name="service_label" value="{{ object.service_label|unlocalize }}" placeholder="{% filter force_escape %}{% translate "Optional custom label" %}{% endfilter %}"></div>
+    <div class="field"><label>{% translate "Contracted total (including client share)" %}</label><input name="reimbursement_amount" type="number" step="0.01" min="0" value="{{ object.reimbursement_amount|unlocalize }}"></div>
+    <div class="field checkbox-field"><label><input name="active" type="checkbox" {% if object.active or not object %}checked{% endif %}> {% translate "Active" %}</label></div>
+    <div class="field full"><label>{% translate "Notes" %}</label><textarea name="notes" rows="3">{{ object.notes }}</textarea></div>
   </div>
-  <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">{{ submit_label }}</button></div>
+  <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{{ submit_label }}</button></div>
 </form>

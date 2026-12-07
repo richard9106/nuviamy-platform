@@ -1,114 +1,115 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create your practice | NuviaMy</title>
+  <title>{% translate "Create your practice | NuviaMy" %}</title>
   <link rel="icon" href="{% static 'favicon.png' %}" type="image/png" sizes="512x512">
   <link rel="stylesheet" href="{% static 'dashboard.css' %}">
   <link rel="stylesheet" href="{% static 'signup.css' %}">
   {% include 'partials/password_tools_assets.html' %}
   <script src="{% static 'signup.js' %}" defer></script>
-  <script src="{% static 'marketing/source-links.js' %}" data-source="{{ request.marketing_source }}" data-article="{{ request.blog_article|default:'' }}" defer></script>
+  {% localize off %}<script src="{% static 'marketing/source-links.js' %}" data-source="{{ request.marketing_source|unlocalize }}" data-article="{{ request.blog_article|default:'' }}" defer></script>{% endlocalize %}
 </head>
 <body class="signup-page">
   <main class="signup-shell">
-    <section class="signup-intro" aria-label="Welcome to NuviaMy">
-      <a class="brand brand-large" href="{% url 'home' %}" aria-label="NuviaMy home">
+    <section class="signup-intro" aria-label="{% filter force_escape %}{% translate "Welcome to NuviaMy" %}{% endfilter %}">
+      <a class="brand brand-large" href="{% url 'home' %}" aria-label="{% filter force_escape %}{% translate "NuviaMy home" %}{% endfilter %}">
         <span class="logo-mark" aria-hidden="true">{% include 'partials/brand_symbol.html' %}</span><span>NuviaMy</span>
-      </a>
-      <p class="eyebrow">A calmer start</p>
-      <h1>Create your practice workspace.</h1>
-      <p>A few small steps. One place for your clients, sessions and follow-up.</p>
-      <div class="signup-trial"><strong>{% if form.invitation_months %}{{ form.invitation_months }} months free · one internal user{% else %}Your 30-day free trial{% endif %}</strong><span>No card required. No automatic charges.</span></div>
-      <div class="signup-intro-note"><span aria-hidden="true">{% include 'partials/brand_symbol.html' %}</span><p>Set up at your own pace.<br>You can finish optional details later.</p></div>
-      <a class="signup-home" href="{% url 'home' %}">← Back to home</a>
+      </a>{% include 'partials/language_switcher.html' %}
+      <p class="eyebrow">{% translate "A calmer start" %}</p>
+      <h1>{% translate "Create your practice workspace." %}</h1>
+      <p>{% translate "A few small steps. One place for your clients, sessions and follow-up." %}</p>
+      <div class="signup-trial"><strong>{% if form.invitation_months %}{{ form.invitation_months }} {% translate "months free · one internal user" %}{% else %}{% translate "Your 30-day free trial" %}{% endif %}</strong><span>{% translate "No card required. No automatic charges." %}</span></div>
+      <div class="signup-intro-note"><span aria-hidden="true">{% include 'partials/brand_symbol.html' %}</span><p>{% translate "Set up at your own pace." %}<br>{% translate "You can finish optional details later." %}</p></div>
+      <a class="signup-home" href="{% url 'home' %}">{% translate "← Back to home" %}</a>
     </section>
-    <section class="signup-card" aria-label="Create your account">
+    <section class="signup-card" aria-label="{% filter force_escape %}{% translate "Create your account" %}{% endfilter %}">
       <form method="post" class="signup-form" data-signup-wizard novalidate>
         {% csrf_token %}{{ form.invitation }}{{ form.agreement_digest }}
         <input type="hidden" name="marketing_article" value="{{ request.blog_article|default:'' }}">
-        <input type="hidden" name="plan" value="{{ selected_plan }}">
-        <input type="hidden" name="period" value="{{ selected_period }}">
+        <input type="hidden" name="plan" value="{{ selected_plan|unlocalize }}">
+        <input type="hidden" name="period" value="{{ selected_period|unlocalize }}">
         <div class="signup-progress" data-signup-progress hidden>
-          <div class="signup-progress-heading"><span data-signup-counter role="status" aria-live="polite">Step 1 of 4</span><span>No card required</span></div>
-          <ol aria-label="Registration progress">
-            <li data-signup-indicator aria-current="step"><span>1</span>Account</li>
-            <li data-signup-indicator><span>2</span>Practice</li>
-            <li data-signup-indicator><span>3</span>Professional</li>
-            <li data-signup-indicator><span>4</span>Review</li>
+          <div class="signup-progress-heading"><span data-signup-counter role="status" aria-live="polite">{% translate "Step 1 of 4" %}</span><span>{% translate "No card required" %}</span></div>
+          <ol aria-label="{% filter force_escape %}{% translate "Registration progress" %}{% endfilter %}">
+            <li data-signup-indicator aria-current="step"><span>1</span>{% translate "Account" %}</li>
+            <li data-signup-indicator><span>2</span>{% translate "Practice" %}</li>
+            <li data-signup-indicator><span>3</span>{% translate "Professional" %}</li>
+            <li data-signup-indicator><span>4</span>{% translate "Review" %}</li>
           </ol>
         </div>
-        {% if form.errors %}<div class="form-error" role="alert">Please review the highlighted fields. Passwords must be entered again before you continue.{{ form.non_field_errors }}{{ form.agreement_digest.errors }}</div>{% endif %}
+        {% if form.errors %}<div class="form-error" role="alert">{% translate "Please review the highlighted fields. Passwords must be entered again before you continue." %}{{ form.non_field_errors }}{{ form.agreement_digest.errors }}</div>{% endif %}
 
         <section class="signup-step" data-signup-step="Account">
-          <h2 tabindex="-1">First, your account.</h2>
-          <p class="signup-step-intro">Your own secure sign-in for your practice.</p>
-          <fieldset><legend class="signup-sr-only">Owner account</legend><div class="field-grid two">
-            <div class="field"><label for="id_first_name">First name</label>{{ form.first_name }}{{ form.first_name.errors }}</div>
-            <div class="field"><label for="id_last_name">Last name</label>{{ form.last_name }}{{ form.last_name.errors }}</div>
-            <div class="field full"><label for="id_email">Email</label>{{ form.email }}{{ form.email.errors }}</div>
-            <div class="field"><label for="id_password1">Password</label>{% include 'partials/password_field.html' with field=form.password1 %}{{ form.password1.errors }}</div>
-            <div class="field"><label for="id_password2">Confirm password</label>{% include 'partials/password_field.html' with field=form.password2 %}{{ form.password2.errors }}</div>
+          <h2 tabindex="-1">{% translate "First, your account." %}</h2>
+          <p class="signup-step-intro">{% translate "Your own secure sign-in for your practice." %}</p>
+          <fieldset><legend class="signup-sr-only">{% translate "Owner account" %}</legend><div class="field-grid two">
+            <div class="field"><label for="id_first_name">{% translate "First name" %}</label>{{ form.first_name }}{{ form.first_name.errors }}</div>
+            <div class="field"><label for="id_last_name">{% translate "Last name" %}</label>{{ form.last_name }}{{ form.last_name.errors }}</div>
+            <div class="field full"><label for="id_email">{% translate "Email" %}</label>{{ form.email }}{{ form.email.errors }}</div>
+            <div class="field"><label for="id_password1">{% translate "Password" %}</label>{% include 'partials/password_field.html' with field=form.password1 %}{{ form.password1.errors }}</div>
+            <div class="field"><label for="id_password2">{% translate "Confirm password" %}</label>{% include 'partials/password_field.html' with field=form.password2 %}{{ form.password2.errors }}</div>
             <div class="field full">{% include 'partials/password_requirements.html' with field=form.password1 requirements_id='signup-password-requirements' minimum_length=form.password_minimum_length %}</div>
           </div></fieldset>
         </section>
 
         <section class="signup-step" data-signup-step="Practice">
-          <h2 tabindex="-1">Make it your practice.</h2>
-          <p class="signup-step-intro">Tell us a little about the workspace you’re creating.</p>
-          <fieldset><legend class="signup-sr-only">Practice details</legend><div class="field-grid two">
-            <div class="field full"><label for="id_practice_name">Practice name</label>{{ form.practice_name }}{{ form.practice_name.errors }}</div>
-            <div class="field full"><label for="id_practice_type">Practice type</label>{{ form.practice_type }}{{ form.practice_type.errors }}</div>
+          <h2 tabindex="-1">{% translate "Make it your practice." %}</h2>
+          <p class="signup-step-intro">{% translate "Tell us a little about the workspace you’re creating." %}</p>
+          <fieldset><legend class="signup-sr-only">{% translate "Practice details" %}</legend><div class="field-grid two">
+            <div class="field full"><label for="id_practice_name">{% translate "Practice name" %}</label>{{ form.practice_name }}{{ form.practice_name.errors }}</div>
+            <div class="field full"><label for="id_practice_type">{% translate "Practice type" %}</label>{{ form.practice_type }}{{ form.practice_type.errors }}</div>
           </div>
-          <details class="signup-optional"{% if form.practice_email.errors or form.practice_phone.errors %} open{% endif %}><summary>Practice contact details <span>Optional</span></summary><div class="field-grid two">
-            <div class="field"><label for="id_practice_email">Practice email</label>{{ form.practice_email }}{{ form.practice_email.errors }}</div>
-            <div class="field"><label for="id_practice_phone">Practice phone</label>{{ form.practice_phone }}{{ form.practice_phone.errors }}</div>
+          <details class="signup-optional"{% if form.practice_email.errors or form.practice_phone.errors %} open{% endif %}><summary>{% translate "Practice contact details" %} <span>{% translate "Optional" %}</span></summary><div class="field-grid two">
+            <div class="field"><label for="id_practice_email">{% translate "Practice email" %}</label>{{ form.practice_email }}{{ form.practice_email.errors }}</div>
+            <div class="field"><label for="id_practice_phone">{% translate "Practice phone" %}</label>{{ form.practice_phone }}{{ form.practice_phone.errors }}</div>
           </div></details></fieldset>
         </section>
 
         <section class="signup-step" data-signup-step="Professional">
-          <h2 tabindex="-1">Your professional profile.</h2>
-          <p class="signup-step-intro">Add the license details for your therapist profile.</p>
-          <fieldset><legend class="signup-sr-only">Therapist license</legend><div class="field-grid two">
-            <div class="field"><label for="id_license_number">License number</label>{{ form.license_number }}{{ form.license_number.errors }}</div>
-            <div class="field"><label for="id_license_state">License state</label>{{ form.license_state }}{{ form.license_state.errors }}</div>
-            <div class="field full"><label for="id_specialty">Specialty <span class="signup-optional-label">Optional</span></label>{{ form.specialty }}{{ form.specialty.errors }}</div>
+          <h2 tabindex="-1">{% translate "Your professional profile." %}</h2>
+          <p class="signup-step-intro">{% translate "Add the license details for your therapist profile." %}</p>
+          <fieldset><legend class="signup-sr-only">{% translate "Therapist license" %}</legend><div class="field-grid two">
+            <div class="field"><label for="id_license_number">{% translate "License number" %}</label>{{ form.license_number }}{{ form.license_number.errors }}</div>
+            <div class="field"><label for="id_license_state">{% translate "License state" %}</label>{{ form.license_state }}{{ form.license_state.errors }}</div>
+            <div class="field full"><label for="id_specialty">{% translate "Specialty" %} <span class="signup-optional-label">{% translate "Optional" %}</span></label>{{ form.specialty }}{{ form.specialty.errors }}</div>
           </div></fieldset>
         </section>
 
         <section class="signup-step" data-signup-step="Review">
-          <h2 tabindex="-1">Review and start.</h2>
-          <p class="signup-step-intro">Confirm who you represent and review your practice agreements.</p>
+          <h2 tabindex="-1">{% translate "Review and start." %}</h2>
+          <p class="signup-step-intro">{% translate "Confirm who you represent and review your practice agreements." %}</p>
           <dl class="signup-review" data-signup-review hidden>
-            <div><dt>Your account</dt><dd data-review-account></dd></div>
-            <div><dt>Your practice</dt><dd data-review-practice></dd></div>
+            <div><dt>{% translate "Your account" %}</dt><dd data-review-account></dd></div>
+            <div><dt>{% translate "Your practice" %}</dt><dd data-review-practice></dd></div>
           </dl>
-          <fieldset><legend>Practice agreement details</legend><div class="field-grid two">
+          <fieldset><legend>{% translate "Practice agreement details" %}</legend><div class="field-grid two">
             <div class="field full"><label for="id_legal_name">{{ form.legal_name.label }}</label>{{ form.legal_name }}{{ form.legal_name.errors }}</div>
             <div class="field full"><label for="id_registered_address">{{ form.registered_address.label }}</label>{{ form.registered_address }}{{ form.registered_address.errors }}</div>
             <div class="field full"><label for="id_representative_title">{{ form.representative_title.label }}</label>{{ form.representative_title }}{{ form.representative_title.errors }}</div>
           </div></fieldset>
           <details class="signup-optional"{% if form.offer_code.value or form.offer_code.errors %} open{% endif %}>
-            <summary>Have a personal offer code?</summary>
+            <summary>{% translate "Have a personal offer code?" %}</summary>
             <div class="field"><label for="id_offer_code">{{ form.offer_code.label }}</label>{{ form.offer_code }}{{ form.offer_code.errors }}</div>
-            <p>Use the email your code was issued to. A valid founding therapist code activates six months free for one internal user instead of the standard 30 days.</p>
+            <p>{% translate "Use the email your code was issued to. A valid founding therapist code activates six months free for one internal user instead of the standard 30 days." %}</p>
           </details>
-          <div class="sync-panel signup-access-note"><strong>Free access — no payment commitment</strong><p>No card required. You won’t be charged automatically. When free access ends, choose a subscription or keep read-only access to existing records. Authorized users can export practice data.</p></div>
+          <div class="sync-panel signup-access-note"><strong>{% translate "Free access — no payment commitment" %}</strong><p>{% translate "No card required. You won’t be charged automatically. When free access ends, choose a subscription or keep read-only access to existing records. Authorized users can export practice data." %}</p></div>
           <div class="signup-terms">
-            <p><a href="{% url 'standard_agreement_offer' %}" target="_blank" rel="noopener">Read the Terms, DPA, applicable BAA and Processing Schedule (opens a new tab)</a>.</p>
-            <p>Use real client data only within the scope of these agreements. Special record categories and external clinical integrations require a separate arrangement.</p>
+            <p><a href="{% url 'standard_agreement_offer' %}" target="_blank" rel="noopener">{% translate "Read the Terms, DPA, applicable BAA and Processing Schedule (opens a new tab)" %}</a>.</p>
+            <p>{% translate "Use real client data only within the scope of these agreements. Special record categories and external clinical integrations require a separate arrangement." %}</p>
             <label class="signup-terms-check" for="id_accept_terms">{{ form.accept_terms }} <span>{{ form.accept_terms.label }}</span></label>
             <div id="terms-errors">{{ form.accept_terms.errors }}</div>
-            <p id="terms-help">These agreements cover your trial and paid subscription. I acknowledge the <a href="{% url 'privacy_policy' %}" target="_blank" rel="noopener">privacy notice (opens a new tab)</a>.</p>
+            <p id="terms-help">{% translate "These agreements cover your trial and paid subscription. I acknowledge the" %} <a href="{% url 'privacy_policy' %}" target="_blank" rel="noopener">{% translate "privacy notice (opens a new tab)" %}</a>.</p>
           </div>
         </section>
         <div class="signup-navigation">
-          <button type="button" class="btn btn-secondary" data-signup-back hidden>← Back</button>
-          <button type="button" class="btn btn-primary" data-signup-next hidden>Continue →</button>
-          <button class="btn btn-primary signup-submit" type="submit" data-signup-submit>Create account and start free access</button>
+          <button type="button" class="btn btn-secondary" data-signup-back hidden>{% translate "← Back" %}</button>
+          <button type="button" class="btn btn-primary" data-signup-next hidden>{% translate "Continue →" %}</button>
+          <button class="btn btn-primary signup-submit" type="submit" data-signup-submit>{% translate "Create account and start free access" %}</button>
         </div>
-        <p class="signup-footnote">Already have an account? <a href="{% url 'login' %}">Sign in</a>.</p>
+        <p class="signup-footnote">{% translate "Already have an account?" %} <a href="{% url 'login' %}">{% translate "Sign in" %}</a>.</p>
       </form>
     </section>
   </main>

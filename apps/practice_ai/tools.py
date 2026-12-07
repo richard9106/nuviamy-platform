@@ -1,4 +1,5 @@
 """Deterministic, local tool executor. Never sends records or results to the model."""
+from django.utils.translation import gettext_lazy as ui_text
 
 import re
 from datetime import timedelta
@@ -38,7 +39,7 @@ def local_form(plan, user):
     form = ActionRequestForm(payload, tool=plan.tool, practice=plan.practice, user=user)
     if not form.is_valid():
         raise ValidationError(
-            "The selected records or details are no longer available. Prepare a new request."
+            ui_text("The selected records or details are no longer available. Prepare a new request.")
         )
     return form
 
@@ -83,7 +84,7 @@ def objects_for(plan, user):
             .exists()
         ):
             raise ValidationError(
-                "This session already has an invoice. Review it in Billing."
+                ui_text("This session already has an invoice. Review it in Billing.")
             )
         obj = Invoice(
             practice=practice,
@@ -118,7 +119,7 @@ def objects_for(plan, user):
             or existing.filter(starts_at__lt=end, ends_at__gt=start).exists()
         ):
             raise ValidationError(
-                "This date already has an overlapping availability change. Review it in Calendar."
+                ui_text("This date already has an overlapping availability change. Review it in Calendar.")
             )
         obj = PracticeAvailabilityOverride(
             practice=practice,

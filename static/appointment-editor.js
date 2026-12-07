@@ -1,4 +1,6 @@
 (() => {
+const ui = text => typeof gettext === 'function' ? gettext(text) : text;
+(() => {
   const drawers = [...document.querySelectorAll('[data-appointment-drawer]')];
   const snapshots = new WeakMap();
   let trigger = null;
@@ -102,7 +104,7 @@
       list.hidden = !matches.length;
       search.setAttribute('aria-expanded', String(Boolean(matches.length)));
       status.hidden = Boolean(matches.length);
-      status.textContent = 'No matching clients.';
+      status.textContent = ui("No matching clients.");
     };
     client.hidden = true; client.required = false;
     picker.hidden = false; search.required = true;
@@ -188,4 +190,6 @@
     sessionStorage.removeItem('nuviamy.calendar.scroll');
     if (saved && Date.now() - saved.at < 60000) requestAnimationFrame(() => window.scrollTo(saved.x, saved.y));
   } catch (_) { /* Optional viewport storage. */ }
+})();
+
 })();

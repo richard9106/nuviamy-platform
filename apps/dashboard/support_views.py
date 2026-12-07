@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
@@ -61,7 +62,7 @@ class SupportTicketDetailView(SupportWorkspaceMixin, PostRateLimitMixin, FormVie
     def form_valid(self, form):
         self.ticket = get_object_or_404(self.tickets().select_for_update(), pk=self.ticket.pk)
         if self.ticket.status == SupportTicket.Status.CLOSED:
-            form.add_error(None, 'This request is closed. Create a new request if you still need help.')
+            form.add_error(None, ui_text('This request is closed. Create a new request if you still need help.'))
             return self.form_invalid(form)
         message = SupportMessage.objects.create(ticket=self.ticket, author=self.request.user,
                                       body=form.cleaned_data['message'])
@@ -138,7 +139,7 @@ class SupportInboxDetailView(SupportOperatorMixin, PostRateLimitMixin, FormView)
             status_form = SupportStatusForm(request.POST)
             if not status_form.is_valid():
                 form = self.get_form()
-                form.add_error(None, 'Choose a valid request status.')
+                form.add_error(None, ui_text('Choose a valid request status.'))
                 return self.form_invalid(form)
             previous_status = self.ticket.status
             self.ticket.status = status_form.cleaned_data['status']
@@ -148,16 +149,16 @@ class SupportInboxDetailView(SupportOperatorMixin, PostRateLimitMixin, FormView)
                     self.ticket.pk, practice=self.ticket.practice, platform=True,
                     metadata={'event': 'operator_support_status', 'from': previous_status,
                               'to': self.ticket.status})
-            messages.success(request, 'Request status updated.')
+            messages.success(request, ui_text('Request status updated.'))
         elif action == 'reply':
             form = self.get_form()
             if not form.is_valid():
                 return self.form_invalid(form)
             if self.ticket.status == SupportTicket.Status.CLOSED:
-                form.add_error(None, 'Reopen this request before replying.')
+                form.add_error(None, ui_text('Reopen this request before replying.'))
                 return self.form_invalid(form)
             if not self.ticket.requester_id:
-                form.add_error(None, 'This sender has no linked account. Use their contact email to follow up.')
+                form.add_error(None, ui_text('This sender has no linked account. Use their contact email to follow up.'))
                 return self.form_invalid(form)
             reply = SupportMessage.objects.create(ticket=self.ticket, author=request.user,
                 is_operator=True, body=form.cleaned_data['message'])
@@ -165,9 +166,9 @@ class SupportInboxDetailView(SupportOperatorMixin, PostRateLimitMixin, FormView)
                 reply.pk, practice=self.ticket.practice, platform=True,
                 metadata={'event': 'operator_support_reply'})
             transaction.on_commit(lambda: notify_support(self.ticket, customer=True))
-            messages.success(request, "Reply saved in the requester's support conversation.")
+            messages.success(request, ui_text("Reply saved in the requester's support conversation."))
         else:
             form = self.get_form()
-            form.add_error(None, 'Choose an available action.')
+            form.add_error(None, ui_text('Choose an available action.'))
             return self.form_invalid(form)
         return redirect('staff_support_detail', pk=self.ticket.pk)

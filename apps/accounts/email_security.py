@@ -1,4 +1,5 @@
 """Single-use, session-bound email verification; plaintext codes are never persisted."""
+from apps.accounts.localized_forms import InterfaceFormMixin
 from .review_access import requires_email_verification
 import secrets
 import time
@@ -36,7 +37,7 @@ def code_digest(challenge, code):
     return salted_hmac('email-login-code', challenge + ':' + code, algorithm='sha256').hexdigest()
 
 
-class EmailCodeForm(forms.Form):
+class EmailCodeForm(InterfaceFormMixin, forms.Form):
     code = forms.RegexField(r'^[0-9]{6}$', label='Verification code', max_length=6,
         widget=forms.TextInput(attrs={'inputmode': 'numeric', 'autocomplete': 'one-time-code',
                                      'autofocus': True, 'placeholder': '000000'}),

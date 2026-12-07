@@ -1,34 +1,35 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
-<html lang="en">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clients | NuviaMy</title>
+  <title>{% translate "Clients | NuviaMy" %}</title>
   <link rel="stylesheet" href="{% static 'dashboard.css' %}"><link rel="stylesheet" href="{% static 'client-workspace.css' %}">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Client records' card_text='Profiles are scoped to your practice and ready for scheduling workflows.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
         <div class="quick-actions">
-           {% if workspace_permissions.clients.create %}<a class="btn btn-primary" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">+ New client</a><a class="btn btn-secondary" href="{% url 'clients:import' %}">Import contacts</a>{% endif %}
-           {% if workspace_permissions.appointments.create %}<a class="btn btn-secondary" href="{% url 'appointments:create' %}" data-modal-target="appointment-create-modal">+ New appointment</a>{% endif %}
-           {% if workspace_permissions.appointments.view %}<a class="btn btn-soft" href="{% url 'appointments:list' %}">Practice calendar</a>{% endif %}
+           {% if workspace_permissions.clients.create %}<a class="btn btn-primary" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">{% translate "+ New client" %}</a><a class="btn btn-secondary" href="{% url 'clients:import' %}">{% translate "Import contacts" %}</a>{% endif %}
+           {% if workspace_permissions.appointments.create %}<a class="btn btn-secondary" href="{% url 'appointments:create' %}" data-modal-target="appointment-create-modal">{% translate "+ New appointment" %}</a>{% endif %}
+           {% if workspace_permissions.appointments.view %}<a class="btn btn-soft" href="{% url 'appointments:list' %}">{% translate "Practice calendar" %}</a>{% endif %}
         </div>
         {% include 'partials/message_bell.html' %}{% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu">
           <summary>{{ request.user.first_name|default:request.user.username }}</summary>
           <div class="profile-menu-panel">
-            <a href="{% url 'profile_settings' %}">Profile settings</a>
+            <a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>
             {% if request.user.is_staff %}
-              <a href="/admin/">Admin</a>
+              <a href="/admin/">{% translate "Admin" %}</a>
             {% endif %}
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}
-              <button type="submit">Sign out</button>
+              <button type="submit">{% translate "Sign out" %}</button>
             </form>
           </div>
         </details>
@@ -36,303 +37,303 @@
 
       <header class="topbar compact-topbar">
         <div>
-          <p class="eyebrow">Clients</p>
-          <h1>Client Directory</h1>
+          <p class="eyebrow">{% translate "Clients" %}</p>
+          <h1>{% translate "Client Directory" %}</h1>
         </div>
       </header>
 
       <section class="panel clients-panel">
         <div class="panel-head">
           <div>
-            <h2 id="client-directory-heading">My patients</h2>
-            <p>Manage demographics, contact details, status, and therapist assignment.</p>
+            <h2 id="client-directory-heading">{% translate "My patients" %}</h2>
+            <p>{% translate "Manage demographics, contact details, status, and therapist assignment." %}</p>
           </div>
-          <span class="badge brand">{{ paginator.count }} clients</span>
+          <span class="badge brand">{{ paginator.count }} {% translate "clients" %}</span>
         </div>
 
-        <form method="get" class="client-activity-filters" role="search"><label>Search clients<input type="search" name="q" value="{{ client_search }}" placeholder="Name, email or phone" maxlength="160"></label><label>Status<select name="status"><option value="">All statuses</option><option value="active" {% if client_status == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if client_status == 'inactive' %}selected{% endif %}>Inactive</option><option value="archived" {% if client_status == 'archived' %}selected{% endif %}>Archived</option></select></label><button class="btn btn-secondary" type="submit">Search</button>{% if client_search or client_status %}<a class="inline-link" href="{% url 'clients:list' %}">Clear filters</a>{% endif %}</form>
+        <form method="get" class="client-activity-filters" role="search"><label>{% translate "Search clients" %}<input type="search" name="q" value="{{ client_search|unlocalize }}" placeholder="{% filter force_escape %}{% translate "Name, email or phone" %}{% endfilter %}" maxlength="160"></label><label>{% translate "Status" %}<select name="status"><option value="">{% translate "All statuses" %}</option><option value="active" {% if client_status == 'active' %}selected{% endif %}>{% translate "Active" %}</option><option value="inactive" {% if client_status == 'inactive' %}selected{% endif %}>{% translate "Inactive" %}</option><option value="archived" {% if client_status == 'archived' %}selected{% endif %}>{% translate "Archived" %}</option></select></label><button class="btn btn-secondary" type="submit">{% translate "Search" %}</button>{% if client_search or client_status %}<a class="inline-link" href="{% url 'clients:list' %}">{% translate "Clear filters" %}</a>{% endif %}</form>
         <div class="client-tree-wrap" role="region" aria-labelledby="client-directory-heading" aria-describedby="client-directory-scroll-help" tabindex="0">
-          <p class="sr-only" id="client-directory-scroll-help">Scroll horizontally to view all client directory columns.</p>
+          <p class="sr-only" id="client-directory-scroll-help">{% translate "Scroll horizontally to view all client directory columns." %}</p>
           <table class="client-tree">
-            <thead><tr><th scope="col">Client</th><th scope="col">Therapist</th><th scope="col">Phone</th><th scope="col">Insurance</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <thead><tr><th scope="col">{% translate "Client" %}</th><th scope="col">{% translate "Therapist" %}</th><th scope="col">{% translate "Phone" %}</th><th scope="col">{% translate "Insurance" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Actions" %}</th></tr></thead>
             <tbody>
               {% for client in clients %}
                 <tr>
                   <td>
                     <div class="directory-identity">
                       <span class="avatar avatar-sm" aria-hidden="true">
-                        {% if client.profile_photo %}<img src="{{ client.profile_photo.url }}" alt="">{% else %}{{ client.first_name|first }}{{ client.last_name|first }}{% endif %}
+                        {% if client.profile_photo %}<img src="{{ client.profile_photo.url|unlocalize }}" alt="">{% else %}{{ client.first_name|first }}{{ client.last_name|first }}{% endif %}
                       </span>
                       <span class="directory-identity-copy"><a class="client-name-link" href="{% url 'clients:detail' client.pk %}"><strong>{{ client }}</strong></a><small>{{ client.email|default:"No email on file" }}</small></span>
                     </div>
                   </td>
-                  <td>{% if client.primary_therapist %}{{ client.primary_therapist.user.get_full_name|default:client.primary_therapist.user.username }}{% else %}<span class="muted-cell">Unassigned</span>{% endif %}</td>
+                  <td>{% if client.primary_therapist %}{{ client.primary_therapist.user.get_full_name|default:client.primary_therapist.user.username }}{% else %}<span class="muted-cell">{% translate "Unassigned" %}</span>{% endif %}</td>
                   <td>{{ client.phone|default:"Not provided" }}</td>
-                  <td>{% if client.billing_type == 'insurance' %}{{ client.insurance_payer.name|default:'Not linked' }}{% else %}Self-pay{% endif %}</td>
+                  <td>{% if client.billing_type == 'insurance' %}{{ client.insurance_payer.name|default:'Not linked' }}{% else %}{% translate "Self-pay" %}{% endif %}</td>
                   <td><span class="badge success">{{ client.get_status_display }}</span></td>
-                 <td><div class="tree-actions"><a class="inline-link" href="{% url 'clients:detail' client.pk %}">Open</a>{% if workspace_permissions.clients.edit %}<a class="inline-link" href="{% url 'clients:edit' client.pk %}" data-modal-target="client-modal-{{ client.pk }}">Edit</a>{% endif %}</div></td>
+                 <td><div class="tree-actions"><a class="inline-link" href="{% url 'clients:detail' client.pk %}">{% translate "Open" %}</a>{% if workspace_permissions.clients.edit %}<a class="inline-link" href="{% url 'clients:edit' client.pk %}" data-modal-target="client-modal-{{ client.pk|unlocalize }}">{% translate "Edit" %}</a>{% endif %}</div></td>
                 </tr>
               {% empty %}
-                <tr><td colspan="6" class="empty-state">No clients match this view. Clear the filters or create a client.</td></tr>
+                <tr><td colspan="6" class="empty-state">{% translate "No clients match this view. Clear the filters or create a client." %}</td></tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
       </section>
 
-      {% if workspace_permissions.clients.create %}<dialog class="modal-dialog client-drawer" id="client-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">New client</p><h2>Create client</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div><form class="appointment-form" method="post" enctype="multipart/form-data" action="{% url 'clients:create' %}">{% csrf_token %}<div class="client-drawer-fields">{% include 'clients/partials/profile_fields.html' with form=client_create_form %}</div><div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Create &amp; open client</button></div></form></div></dialog>{% endif %}
+      {% if workspace_permissions.clients.create %}<dialog class="modal-dialog client-drawer" id="client-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "New client" %}</p><h2>{% translate "Create client" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div><form class="appointment-form" method="post" enctype="multipart/form-data" action="{% url 'clients:create' %}">{% csrf_token %}<div class="client-drawer-fields">{% include 'clients/partials/profile_fields.html' with form=client_create_form %}</div><div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Create &amp; open client" %}</button></div></form></div></dialog>{% endif %}
 
-      {% if page_obj.has_other_pages %}<nav class="client-directory-pagination" aria-label="Client directory pages">{% if page_obj.has_previous %}<a class="btn btn-secondary" href="?page={{ page_obj.previous_page_number }}&amp;q={{ client_search|urlencode }}&amp;status={{ client_status|urlencode }}">Previous</a>{% endif %}<span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="btn btn-secondary" href="?page={{ page_obj.next_page_number }}&amp;q={{ client_search|urlencode }}&amp;status={{ client_status|urlencode }}">Next</a>{% endif %}</nav>{% endif %}
+      {% if page_obj.has_other_pages %}<nav class="client-directory-pagination" aria-label="{% filter force_escape %}{% translate "Client directory pages" %}{% endfilter %}">{% if page_obj.has_previous %}<a class="btn btn-secondary" href="?page={{ page_obj.previous_page_number|unlocalize }}&amp;q={{ client_search|urlencode|unlocalize }}&amp;status={{ client_status|urlencode|unlocalize }}">{% translate "Previous" %}</a>{% endif %}<span>{% translate "Page" %} {{ page_obj.number }} {% translate "of" %} {{ paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="btn btn-secondary" href="?page={{ page_obj.next_page_number|unlocalize }}&amp;q={{ client_search|urlencode|unlocalize }}&amp;status={{ client_status|urlencode|unlocalize }}">{% translate "Next" %}</a>{% endif %}</nav>{% endif %}
       <dialog class="modal-dialog" id="appointment-create-modal">
         <div class="modal-card">
           <div class="modal-head">
             <div>
-              <p class="eyebrow">New Appointment</p>
-              <h2>Schedule a session</h2>
+              <p class="eyebrow">{% translate "New Appointment" %}</p>
+              <h2>{% translate "Schedule a session" %}</h2>
             </div>
-            <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+            <button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button>
           </div>
           <form class="appointment-form" method="post" action="{% url 'appointments:create' %}">
             {% csrf_token %}
             <div class="field-grid two">
               <div class="field">
-                <label for="clients-appointment-client">Client</label>
+                <label for="clients-appointment-client">{% translate "Client" %}</label>
                 <select id="clients-appointment-client" name="client" required>
-                  {% for client in clients %}<option value="{{ client.pk }}">{{ client }}</option>{% endfor %}
+                  {% for client in clients %}<option value="{{ client.pk|unlocalize }}">{{ client }}</option>{% endfor %}
                 </select>
               </div>
               <div class="field">
-                <label for="clients-appointment-therapist">Therapist</label>
+                <label for="clients-appointment-therapist">{% translate "Therapist" %}</label>
                 <select id="clients-appointment-therapist" name="therapist" required>
-                  {% for therapist in client_therapists %}<option value="{{ therapist.pk }}">{{ therapist }}</option>{% endfor %}
+                  {% for therapist in client_therapists %}<option value="{{ therapist.pk|unlocalize }}">{{ therapist }}</option>{% endfor %}
                 </select>
               </div>
-              <div class="field"><label for="clients-appointment-start">Starts at</label><input id="clients-appointment-start" name="starts_at" type="datetime-local" required></div>
-              <div class="field"><label for="clients-appointment-end">Ends at</label><input id="clients-appointment-end" name="ends_at" type="datetime-local" required></div>
-              <div class="field"><label for="clients-appointment-type">Appointment type</label><select id="clients-appointment-type" name="appointment_type" required><option value="video">Video Call</option><option value="in_person">In Person</option><option value="phone">Phone Call</option></select></div>
-              <div class="field"><label for="clients-appointment-status">Status</label><select id="clients-appointment-status" name="status" required><option value="scheduled">Scheduled</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="no_show">No Show</option></select></div>
-              <div class="field"><label for="clients-appointment-location">Location</label><input id="clients-appointment-location" name="location"></div>
-              <div class="field"><label for="clients-appointment-url">Meeting URL</label><input id="clients-appointment-url" name="meeting_url" type="url"></div>
-              <div class="field full"><label for="clients-appointment-notes">Notes</label><textarea id="clients-appointment-notes" name="notes" rows="4"></textarea></div>
+              <div class="field"><label for="clients-appointment-start">{% translate "Starts at" %}</label><input id="clients-appointment-start" name="starts_at" type="datetime-local" required></div>
+              <div class="field"><label for="clients-appointment-end">{% translate "Ends at" %}</label><input id="clients-appointment-end" name="ends_at" type="datetime-local" required></div>
+              <div class="field"><label for="clients-appointment-type">{% translate "Appointment type" %}</label><select id="clients-appointment-type" name="appointment_type" required><option value="video">{% translate "Video Call" %}</option><option value="in_person">{% translate "In Person" %}</option><option value="phone">{% translate "Phone Call" %}</option></select></div>
+              <div class="field"><label for="clients-appointment-status">{% translate "Status" %}</label><select id="clients-appointment-status" name="status" required><option value="scheduled">{% translate "Scheduled" %}</option><option value="completed">{% translate "Completed" %}</option><option value="cancelled">{% translate "Cancelled" %}</option><option value="no_show">{% translate "No Show" %}</option></select></div>
+              <div class="field"><label for="clients-appointment-location">{% translate "Location" %}</label><input id="clients-appointment-location" name="location"></div>
+              <div class="field"><label for="clients-appointment-url">{% translate "Meeting URL" %}</label><input id="clients-appointment-url" name="meeting_url" type="url"></div>
+              <div class="field full"><label for="clients-appointment-notes">{% translate "Notes" %}</label><textarea id="clients-appointment-notes" name="notes" rows="4"></textarea></div>
             </div>
-            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Create appointment</button></div>
+            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Create appointment" %}</button></div>
           </form>
         </div>
       </dialog>
 
       {% for client in clients %}
-        <dialog class="modal-dialog" id="client-package-modal-{{ client.pk }}">
+        <dialog class="modal-dialog" id="client-package-modal-{{ client.pk|unlocalize }}">
           <div class="modal-card">
             <div class="modal-head">
               <div>
-                <p class="eyebrow">Assign Package</p>
+                <p class="eyebrow">{% translate "Assign Package" %}</p>
                 <h2>{{ client }}</h2>
               </div>
-              <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+              <button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button>
             </div>
 
             <form class="appointment-form" method="post" action="{% url 'billing:package_create' %}">
               {% csrf_token %}
               <div class="field-grid two">
                 <div class="field">
-                  <label for="client-package-client-{{ client.pk }}">Client</label>
-                  <select id="client-package-client-{{ client.pk }}" name="client" required>
-                    <option value="{{ client.pk }}" selected>{{ client }}</option>
+                  <label for="client-package-client-{{ client.pk|unlocalize }}">{% translate "Client" %}</label>
+                  <select id="client-package-client-{{ client.pk|unlocalize }}" name="client" required>
+                    <option value="{{ client.pk|unlocalize }}" selected>{{ client }}</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="client-package-template-{{ client.pk }}">Package template</label>
-                  <select id="client-package-template-{{ client.pk }}" name="template" data-package-template-select>
-                    <option value="">Custom package</option>
+                  <label for="client-package-template-{{ client.pk|unlocalize }}">{% translate "Package template" %}</label>
+                  <select id="client-package-template-{{ client.pk|unlocalize }}" name="template" data-package-template-select>
+                    <option value="">{% translate "Custom package" %}</option>
                     {% for template in billing_templates %}
-                      <option value="{{ template.pk }}" data-name="{{ template.name }}" data-sessions="{{ template.sessions_included }}" data-price="{{ template.price }}">{{ template.name }} - {{ template.sessions_included }} sessions - ${{ template.price }}</option>
+                      <option value="{{ template.pk|unlocalize }}" data-name="{{ template.name|unlocalize }}" data-sessions="{{ template.sessions_included|unlocalize }}" data-price="{{ template.price|unlocalize }}">{{ template.name }} - {{ template.sessions_included }} {% translate "sessions -" %} {{ template.price|money:'USD' }}</option>
                     {% endfor %}
                   </select>
                 </div>
                 <div class="field">
-                  <label for="client-package-name-{{ client.pk }}">Name</label>
-                  <input id="client-package-name-{{ client.pk }}" name="name" value="Therapy session package" required>
+                  <label for="client-package-name-{{ client.pk|unlocalize }}">{% translate "Name" %}</label>
+                  <input id="client-package-name-{{ client.pk|unlocalize }}" name="name" value="Therapy session package" required>
                 </div>
                 <div class="field">
-                  <label for="client-package-sessions-{{ client.pk }}">Sessions purchased</label>
-                  <input id="client-package-sessions-{{ client.pk }}" name="sessions_purchased" type="number" min="1" value="4" required>
+                  <label for="client-package-sessions-{{ client.pk|unlocalize }}">{% translate "Sessions purchased" %}</label>
+                  <input id="client-package-sessions-{{ client.pk|unlocalize }}" name="sessions_purchased" type="number" min="1" value="4" required>
                 </div>
                 <div class="field">
-                  <label for="client-package-used-{{ client.pk }}">Sessions used</label>
-                  <input id="client-package-used-{{ client.pk }}" name="sessions_used" type="number" min="0" value="0" required>
+                  <label for="client-package-used-{{ client.pk|unlocalize }}">{% translate "Sessions used" %}</label>
+                  <input id="client-package-used-{{ client.pk|unlocalize }}" name="sessions_used" type="number" min="0" value="0" required>
                 </div>
                 <div class="field">
-                  <label for="client-package-price-{{ client.pk }}">Total price</label>
-                  <input id="client-package-price-{{ client.pk }}" name="total_price" type="number" step="0.01" min="0" required>
+                  <label for="client-package-price-{{ client.pk|unlocalize }}">{% translate "Total price" %}</label>
+                  <input id="client-package-price-{{ client.pk|unlocalize }}" name="total_price" type="number" step="0.01" min="0" required>
                 </div>
                 <div class="field">
-                  <label for="client-package-status-{{ client.pk }}">Status</label>
-                  <select id="client-package-status-{{ client.pk }}" name="status" required>
-                    <option value="active">Active</option>
-                    <option value="completed">Completed</option>
-                    <option value="expired">Expired</option>
-                    <option value="refunded">Refunded</option>
+                  <label for="client-package-status-{{ client.pk|unlocalize }}">{% translate "Status" %}</label>
+                  <select id="client-package-status-{{ client.pk|unlocalize }}" name="status" required>
+                    <option value="active">{% translate "Active" %}</option>
+                    <option value="completed">{% translate "Completed" %}</option>
+                    <option value="expired">{% translate "Expired" %}</option>
+                    <option value="refunded">{% translate "Refunded" %}</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="client-package-purchased-{{ client.pk }}">Purchased at</label>
-                  <input id="client-package-purchased-{{ client.pk }}" name="purchased_at" type="date" value="{{ billing_today|date:'Y-m-d' }}" required>
+                  <label for="client-package-purchased-{{ client.pk|unlocalize }}">{% translate "Purchased at" %}</label>
+                  <input id="client-package-purchased-{{ client.pk|unlocalize }}" name="purchased_at" type="date" value="{{ billing_today|date:'Y-m-d'|unlocalize }}" required>
                 </div>
                 <div class="field">
-                  <label for="client-package-expires-{{ client.pk }}">Expires at</label>
-                  <input id="client-package-expires-{{ client.pk }}" name="expires_at" type="date">
+                  <label for="client-package-expires-{{ client.pk|unlocalize }}">{% translate "Expires at" %}</label>
+                  <input id="client-package-expires-{{ client.pk|unlocalize }}" name="expires_at" type="date">
                 </div>
                 <div class="field full">
-                  <label for="client-package-notes-{{ client.pk }}">Notes</label>
-                  <textarea id="client-package-notes-{{ client.pk }}" name="notes" rows="4"></textarea>
+                  <label for="client-package-notes-{{ client.pk|unlocalize }}">{% translate "Notes" %}</label>
+                  <textarea id="client-package-notes-{{ client.pk|unlocalize }}" name="notes" rows="4"></textarea>
                 </div>
               </div>
               <div class="form-actions">
-                <button class="btn btn-secondary" type="button" data-modal-close>Cancel</button>
-                <button class="btn btn-primary" type="submit">Assign package</button>
+                <button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button>
+                <button class="btn btn-primary" type="submit">{% translate "Assign package" %}</button>
               </div>
             </form>
           </div>
         </dialog>
 
-        <dialog class="modal-dialog" id="client-note-modal-{{ client.pk }}">
+        <dialog class="modal-dialog" id="client-note-modal-{{ client.pk|unlocalize }}">
           <div class="modal-card">
             <div class="modal-head">
               <div>
-                <p class="eyebrow">New Clinical Note</p>
+                <p class="eyebrow">{% translate "New Clinical Note" %}</p>
                 <h2>{{ client }}</h2>
               </div>
-              <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+              <button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button>
             </div>
 
             <form class="appointment-form" method="post" action="{% url 'clinical:create' %}">
               {% csrf_token %}
               <div class="field-grid two">
                 <div class="field">
-                  <label for="client-note-client-{{ client.pk }}">Client</label>
-                  <select id="client-note-client-{{ client.pk }}" name="client" required>
-                    <option value="{{ client.pk }}" selected>{{ client }}</option>
+                  <label for="client-note-client-{{ client.pk|unlocalize }}">{% translate "Client" %}</label>
+                  <select id="client-note-client-{{ client.pk|unlocalize }}" name="client" required>
+                    <option value="{{ client.pk|unlocalize }}" selected>{{ client }}</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="client-note-therapist-{{ client.pk }}">Therapist</label>
-                  <select id="client-note-therapist-{{ client.pk }}" name="therapist" required>
+                  <label for="client-note-therapist-{{ client.pk|unlocalize }}">{% translate "Therapist" %}</label>
+                  <select id="client-note-therapist-{{ client.pk|unlocalize }}" name="therapist" required>
                     {% for therapist in client_therapists %}
-                      <option value="{{ therapist.pk }}" {% if client.primary_therapist_id == therapist.pk %}selected{% endif %}>{{ therapist }}</option>
+                      <option value="{{ therapist.pk|unlocalize }}" {% if client.primary_therapist_id == therapist.pk %}selected{% endif %}>{{ therapist }}</option>
                     {% endfor %}
                   </select>
                 </div>
                 <div class="field">
-                  <label for="client-note-appointment-{{ client.pk }}">Appointment</label>
-                  <select id="client-note-appointment-{{ client.pk }}" name="appointment">
-                    <option value="">No appointment</option>
+                  <label for="client-note-appointment-{{ client.pk|unlocalize }}">{% translate "Appointment" %}</label>
+                  <select id="client-note-appointment-{{ client.pk|unlocalize }}" name="appointment">
+                    <option value="">{% translate "No appointment" %}</option>
                     {% for appointment in note_appointments %}
                       {% if appointment.client_id == client.pk %}
-                        <option value="{{ appointment.pk }}">{{ appointment.starts_at|date:"M j g:i A" }}</option>
+                        <option value="{{ appointment.pk|unlocalize }}">{{ appointment.starts_at|regional_date:"M j g:i A" }}</option>
                       {% endif %}
                     {% endfor %}
                   </select>
                 </div>
                 <div class="field">
-                  <label for="client-note-type-{{ client.pk }}">Note type</label>
-                  <select id="client-note-type-{{ client.pk }}" name="note_type" required>
-                    <option value="progress_note">Progress Note</option>
-                    <option value="intake_note">Intake Note</option>
-                    <option value="treatment_plan">Treatment Plan</option>
-                    <option value="general_note">General Note</option>
+                  <label for="client-note-type-{{ client.pk|unlocalize }}">{% translate "Note type" %}</label>
+                  <select id="client-note-type-{{ client.pk|unlocalize }}" name="note_type" required>
+                    <option value="progress_note">{% translate "Progress Note" %}</option>
+                    <option value="intake_note">{% translate "Intake Note" %}</option>
+                    <option value="treatment_plan">{% translate "Treatment Plan" %}</option>
+                    <option value="general_note">{% translate "General Note" %}</option>
                   </select>
                 </div>
                 <div class="field full">
-                  <label for="client-note-content-{{ client.pk }}">Content</label>
-                  <textarea id="client-note-content-{{ client.pk }}" name="content" rows="8"></textarea>
+                  <label for="client-note-content-{{ client.pk|unlocalize }}">{% translate "Content" %}</label>
+                  <textarea id="client-note-content-{{ client.pk|unlocalize }}" name="content" rows="8"></textarea>
                 </div>
-                <div class="field checkbox-field"><label><input name="is_locked" type="checkbox"> Lock note</label></div>
+                <div class="field checkbox-field"><label><input name="is_locked" type="checkbox"> {% translate "Lock note" %}</label></div>
               </div>
               <div class="form-actions">
-                <button class="btn btn-secondary" type="button" data-modal-close>Cancel</button>
-                <button class="btn btn-primary" type="submit">Create note</button>
+                <button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button>
+                <button class="btn btn-primary" type="submit">{% translate "Create note" %}</button>
               </div>
             </form>
           </div>
         </dialog>
 
-        <dialog class="modal-dialog" id="client-modal-{{ client.pk }}">
+        <dialog class="modal-dialog" id="client-modal-{{ client.pk|unlocalize }}">
           <div class="modal-card">
             <div class="modal-head">
               <div>
-                <p class="eyebrow">Edit Client</p>
+                <p class="eyebrow">{% translate "Edit Client" %}</p>
                 <h2>{{ client }}</h2>
               </div>
-              <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+              <button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button>
             </div>
 
             <form class="appointment-form" method="post" enctype="multipart/form-data" action="{% url 'clients:edit' client.pk %}">
               {% csrf_token %}
               <div class="field-grid two">
                 <div class="field">
-                  <label for="client-first-name-{{ client.pk }}">First name</label>
-                  <input id="client-first-name-{{ client.pk }}" name="first_name" value="{{ client.first_name }}" required>
+                  <label for="client-first-name-{{ client.pk|unlocalize }}">{% translate "First name" %}</label>
+                  <input id="client-first-name-{{ client.pk|unlocalize }}" name="first_name" value="{{ client.first_name|unlocalize }}" required>
                 </div>
                 <div class="field">
-                  <label for="client-last-name-{{ client.pk }}">Last name</label>
-                  <input id="client-last-name-{{ client.pk }}" name="last_name" value="{{ client.last_name }}" required>
+                  <label for="client-last-name-{{ client.pk|unlocalize }}">{% translate "Last name" %}</label>
+                  <input id="client-last-name-{{ client.pk|unlocalize }}" name="last_name" value="{{ client.last_name|unlocalize }}" required>
                 </div>
                 <div class="field">
-                  <label for="client-email-{{ client.pk }}">Email</label>
-                  <input id="client-email-{{ client.pk }}" name="email" type="email" value="{{ client.email }}">
+                  <label for="client-email-{{ client.pk|unlocalize }}">{% translate "Email" %}</label>
+                  <input id="client-email-{{ client.pk|unlocalize }}" name="email" type="email" value="{{ client.email|unlocalize }}">
                 </div>
                 <div class="field">
-                  <label for="client-phone-{{ client.pk }}">Phone</label>
-                  <input id="client-phone-{{ client.pk }}" name="phone" value="{{ client.phone }}">
+                  <label for="client-phone-{{ client.pk|unlocalize }}">{% translate "Phone" %}</label>
+                  <input id="client-phone-{{ client.pk|unlocalize }}" name="phone" value="{{ client.phone|unlocalize }}">
                 </div>
                 <div class="field">
-                  <label for="client-dob-{{ client.pk }}">Date of birth</label>
-                  <input id="client-dob-{{ client.pk }}" name="date_of_birth" type="date" value="{{ client.date_of_birth|date:'Y-m-d' }}">
+                  <label for="client-dob-{{ client.pk|unlocalize }}">{% translate "Date of birth" %}</label>
+                  <input id="client-dob-{{ client.pk|unlocalize }}" name="date_of_birth" type="date" value="{{ client.date_of_birth|date:'Y-m-d'|unlocalize }}">
                 </div>
                 <div class="field">
-                  <label for="client-status-{{ client.pk }}">Status</label>
-                  <select id="client-status-{{ client.pk }}" name="status" required>
-                    <option value="active" {% if client.status == 'active' %}selected{% endif %}>Active</option>
-                    <option value="inactive" {% if client.status == 'inactive' %}selected{% endif %}>Inactive</option>
-                    <option value="archived" {% if client.status == 'archived' %}selected{% endif %}>Archive</option>
+                  <label for="client-status-{{ client.pk|unlocalize }}">{% translate "Status" %}</label>
+                  <select id="client-status-{{ client.pk|unlocalize }}" name="status" required>
+                    <option value="active" {% if client.status == 'active' %}selected{% endif %}>{% translate "Active" %}</option>
+                    <option value="inactive" {% if client.status == 'inactive' %}selected{% endif %}>{% translate "Inactive" %}</option>
+                    <option value="archived" {% if client.status == 'archived' %}selected{% endif %}>{% translate "Archive" %}</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="client-therapist-{{ client.pk }}">Primary therapist</label>
-                  <select id="client-therapist-{{ client.pk }}" name="primary_therapist">
-                    <option value="">Unassigned</option>
+                  <label for="client-therapist-{{ client.pk|unlocalize }}">{% translate "Primary therapist" %}</label>
+                  <select id="client-therapist-{{ client.pk|unlocalize }}" name="primary_therapist">
+                    <option value="">{% translate "Unassigned" %}</option>
                     {% for therapist in client_therapists %}
-                      <option value="{{ therapist.pk }}" {% if client.primary_therapist_id == therapist.pk %}selected{% endif %}>{{ therapist }}</option>
+                      <option value="{{ therapist.pk|unlocalize }}" {% if client.primary_therapist_id == therapist.pk %}selected{% endif %}>{{ therapist }}</option>
                     {% endfor %}
                   </select>
                 </div>
                 {% include 'clients/partials/insurance_fields.html' with insurance_client=client uid=client.pk %}
                 <div class="field">
-                  <label for="client-member-{{ client.pk }}">Insurance member ID</label>
-                  <input id="client-member-{{ client.pk }}" name="insurance_member_id" value="{{ client.insurance_member_id }}">
+                  <label for="client-member-{{ client.pk|unlocalize }}">{% translate "Insurance member ID" %}</label>
+                  <input id="client-member-{{ client.pk|unlocalize }}" name="insurance_member_id" value="{{ client.insurance_member_id|unlocalize }}">
                 </div>
                 <div class="field">
-                  <label for="client-emergency-name-{{ client.pk }}">Emergency contact name</label>
-                  <input id="client-emergency-name-{{ client.pk }}" name="emergency_contact_name" value="{{ client.emergency_contact_name }}">
+                  <label for="client-emergency-name-{{ client.pk|unlocalize }}">{% translate "Emergency contact name" %}</label>
+                  <input id="client-emergency-name-{{ client.pk|unlocalize }}" name="emergency_contact_name" value="{{ client.emergency_contact_name|unlocalize }}">
                 </div>
                 <div class="field">
-                  <label for="client-emergency-phone-{{ client.pk }}">Emergency contact phone</label>
-                  <input id="client-emergency-phone-{{ client.pk }}" name="emergency_contact_phone" value="{{ client.emergency_contact_phone }}">
+                  <label for="client-emergency-phone-{{ client.pk|unlocalize }}">{% translate "Emergency contact phone" %}</label>
+                  <input id="client-emergency-phone-{{ client.pk|unlocalize }}" name="emergency_contact_phone" value="{{ client.emergency_contact_phone|unlocalize }}">
                 </div>
                 <div class="field full">
-                  <label for="client-address-1-{{ client.pk }}">Address line 1</label>
-                  <input id="client-address-1-{{ client.pk }}" name="address_line1" value="{{ client.address_line1 }}">
+                  <label for="client-address-1-{{ client.pk|unlocalize }}">{% translate "Address line 1" %}</label>
+                  <input id="client-address-1-{{ client.pk|unlocalize }}" name="address_line1" value="{{ client.address_line1|unlocalize }}">
                 </div>
                 <div class="field full">
-                  <label for="client-address-2-{{ client.pk }}">Address line 2</label>
-                  <input id="client-address-2-{{ client.pk }}" name="address_line2" value="{{ client.address_line2 }}">
+                  <label for="client-address-2-{{ client.pk|unlocalize }}">{% translate "Address line 2" %}</label>
+                  <input id="client-address-2-{{ client.pk|unlocalize }}" name="address_line2" value="{{ client.address_line2|unlocalize }}">
                 </div>
               </div>
               <div class="form-actions split-actions">
-                <button class="btn btn-danger" type="submit" formaction="{% url 'clients:delete' client.pk %}">Delete client</button>
+                <button class="btn btn-danger" type="submit" formaction="{% url 'clients:delete' client.pk %}">{% translate "Delete client" %}</button>
                 <div class="form-actions">
-                  <button class="btn btn-secondary" type="button" data-modal-close>Cancel</button>
-                  <button class="btn btn-primary" type="submit">Save changes</button>
+                  <button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button>
+                  <button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button>
                 </div>
               </div>
             </form>

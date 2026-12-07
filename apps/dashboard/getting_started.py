@@ -1,4 +1,6 @@
 """Guided preparation and follow-up for a single first session."""
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 
 from zoneinfo import available_timezones
 
@@ -107,7 +109,7 @@ class FirstSessionActionView(GuideAccess, View):
             if not step or not step["available"]:
                 messages.info(
                     request,
-                    "The next step is not available yet. Review your session summary.",
+                    ui_text("The next step is not available yet. Review your session summary."),
                 )
                 return redirect("getting_started")
             # Persist auto-detected records before leaving the guide.
@@ -136,7 +138,7 @@ class FirstSessionActionView(GuideAccess, View):
         return redirect("getting_started")
 
 
-class PracticeSetupForm(forms.ModelForm):
+class PracticeSetupForm(InterfaceFormMixin, forms.ModelForm):
     common_zones = [
         "America/New_York",
         "America/Chicago",
@@ -199,7 +201,7 @@ class FirstSessionSetupView(GuideAccess, FormView):
             ).exists()
         ):
             form.add_error(
-                None, "Add available hours before confirming your practice setup."
+                None, ui_text("Add available hours before confirming your practice setup.")
             )
             return self.form_invalid(form)
         if self.request.user.nuvia_profile.role in {"owner", "admin"}:

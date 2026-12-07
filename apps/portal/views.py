@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from datetime import datetime, time, timedelta
 from uuid import UUID
 
@@ -235,13 +236,13 @@ class ClientInvoicePaymentView(ClientPortalAccessMixin, View):
             client=access.client,
         )
         if invoice.status not in {Invoice.Status.SENT, Invoice.Status.OVERDUE} or invoice.client_balance_due <= 0:
-            messages.error(request, 'This invoice is not available for online payment.')
+            messages.error(request, ui_text('This invoice is not available for online payment.'))
             return redirect('portal:dashboard')
         if not settings.STRIPE_SECRET_KEY:
-            messages.error(request, 'Online payments are not configured yet. Please contact the practice.')
+            messages.error(request, ui_text('Online payments are not configured yet. Please contact the practice.'))
             return redirect('portal:dashboard')
         if not access.practice.can_receive_client_payments:
-            messages.error(request, 'The practice has not finished setting up client payments yet. Please contact the practice.')
+            messages.error(request, ui_text('The practice has not finished setting up client payments yet. Please contact the practice.'))
             return redirect('portal:dashboard')
 
         stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -269,7 +270,7 @@ class ClientInvoicePaymentView(ClientPortalAccessMixin, View):
                 },
             )
         except stripe.error.StripeError:
-            messages.error(request, 'Stripe could not open payment checkout. Please try again later.')
+            messages.error(request, ui_text('Stripe could not open payment checkout. Please try again later.'))
             return redirect('portal:dashboard')
         return redirect(session.url)
 
@@ -299,7 +300,7 @@ class ClientPortalRequestCreateView(ClientPortalAccessMixin, View):
                     'status': portal_request.status,
                 },
             )
-            messages.success(request, 'Your request was sent to the practice.')
+            messages.success(request, ui_text('Your request was sent to the practice.'))
             return redirect('portal:dashboard')
 
         context = self.get_portal_context(form)
@@ -382,7 +383,7 @@ class ClientConversationDetailView(ClientPortalAccessMixin, TemplateView):
     def post(self, request, *args, **kwargs):
         conversation = self.get_conversation()
         if conversation.status == PortalConversation.Status.RESOLVED:
-            messages.error(request, 'This conversation has been resolved by your practice.')
+            messages.error(request, ui_text('This conversation has been resolved by your practice.'))
             return redirect('portal:conversation_detail', public_id=conversation.public_id)
         form = PortalMessageForm(
             request.POST, conversation=conversation, author=request.user, author_kind=PortalMessage.AuthorKind.CLIENT,
@@ -417,7 +418,7 @@ class AppointmentChangeRequestCreateView(ClientPortalAccessMixin, View):
             try:
                 portal_request = form.save()
             except IntegrityError:
-                form.add_error(None, 'Your practice already has an open change request for this appointment.')
+                form.add_error(None, ui_text('Your practice already has an open change request for this appointment.'))
             else:
                 log_audit_event(
                     request,
@@ -432,7 +433,7 @@ class AppointmentChangeRequestCreateView(ClientPortalAccessMixin, View):
                         'status': portal_request.status,
                     },
                 )
-                messages.success(request, 'Your appointment change request was sent to the practice.')
+                messages.success(request, ui_text('Your appointment change request was sent to the practice.'))
                 return redirect('portal:dashboard')
 
         dashboard_view = ClientPortalDashboardView()
@@ -544,9 +545,9 @@ class PortalAccessCreateView(PracticePermissionMixin, PracticeContextMixin, Crea
             except Exception:
                 sent = False
             if sent:
-                messages.success(self.request, 'An account setup link was sent to the portal email address.')
+                messages.success(self.request, ui_text('An account setup link was sent to the portal email address.'))
             else:
-                messages.warning(self.request, 'Portal access was saved, but the invitation email could not be sent. Check the email address and try Resend invitation.')
+                messages.warning(self.request, ui_text('Portal access was saved, but the invitation email could not be sent. Check the email address and try Resend invitation.'))
         return response
 
 
@@ -588,16 +589,16 @@ class PortalAccessPasswordResetView(PracticePermissionMixin, PracticeContextMixi
         practice = self.get_practice()
         access = get_object_or_404(ClientPortalAccess.objects.select_related('client', 'user'), pk=pk, practice=practice)
         if not access.is_active or not access.user.is_active:
-            messages.error(request, 'Reactivate portal access before sending an account link.')
+            messages.error(request, ui_text('Reactivate portal access before sending an account link.'))
             return redirect('portal_settings:portal_access')
         try:
             sent = send_account_access_email(request, access.user)
         except Exception:
             sent = False
         if sent:
-            messages.success(request, 'An account link was sent. Existing passwords stay unchanged until the recipient completes the reset.')
+            messages.success(request, ui_text('An account link was sent. Existing passwords stay unchanged until the recipient completes the reset.'))
         else:
-            messages.warning(request, 'The email could not be sent. Check the email address and try again.')
+            messages.warning(request, ui_text('The email could not be sent. Check the email address and try again.'))
         log_audit_event(
             request,
             AuditLog.Action.UPDATE,
@@ -727,7 +728,7 @@ class PracticeConversationDetailView(PracticePermissionMixin, PracticeContextMix
                 log_audit_event(request, AuditLog.Action.UPDATE, 'portal.PortalConversation', conversation.pk, practice=conversation.practice, metadata={'client_id': conversation.client_id, 'status': status})
             return redirect('portal_requests:conversation_detail', public_id=conversation.public_id)
         if conversation.status == PortalConversation.Status.RESOLVED:
-            messages.error(request, 'Reopen the conversation before sending a reply.')
+            messages.error(request, ui_text('Reopen the conversation before sending a reply.'))
             return redirect('portal_requests:conversation_detail', public_id=conversation.public_id)
         form = PortalMessageForm(request.POST, conversation=conversation, author=request.user, author_kind=PortalMessage.AuthorKind.STAFF)
         if not form.is_valid():
@@ -749,7 +750,7 @@ class PublicBookingRequestApproveView(PracticePermissionMixin, PracticeContextMi
         booking_request = get_object_or_404(PublicBookingRequest, pk=pk, practice=practice, status=PublicBookingRequest.Status.PENDING)
         therapist = practice.therapists.select_related('user').first()
         if not therapist:
-            messages.error(request, 'Add a therapist before approving booking requests.')
+            messages.error(request, ui_text('Add a therapist before approving booking requests.'))
             return redirect('portal_requests:list')
 
         try:
@@ -793,7 +794,7 @@ class PublicBookingRequestApproveView(PracticePermissionMixin, PracticeContextMi
             practice=practice,
             metadata={'client_id': client.pk, 'public_booking_request_id': booking_request.pk},
         )
-        messages.success(request, 'Booking request approved and appointment created.')
+        messages.success(request, ui_text('Booking request approved and appointment created.'))
         request._workspace_drawer_result = 'complete'
         return redirect('portal_requests:list')
 
@@ -815,7 +816,7 @@ class PublicBookingRequestDeclineView(PracticePermissionMixin, PracticeContextMi
             practice=practice,
             metadata={'status': booking_request.status},
         )
-        messages.success(request, 'Booking request declined.')
+        messages.success(request, ui_text('Booking request declined.'))
         request._workspace_drawer_result = 'complete'
         return redirect('portal_requests:list')
 
@@ -869,7 +870,7 @@ class IntakeTemplateCreateView(PracticePermissionMixin, PracticeContextMixin, Vi
             return TemplateResponse(request, 'intake/template_form.html', {'form': form, 'intake_template': None})
         template = form.save()
         log_audit_event(request, AuditLog.Action.CREATE, 'portal.IntakePacketTemplate', template.pk, practice=practice, metadata={'name': template.name})
-        messages.success(request, 'Form template created.')
+        messages.success(request, ui_text('Form template created.'))
         from apps.dashboard.first_session import in_guide
         if in_guide(request):
             return redirect('getting_started')
@@ -896,7 +897,7 @@ class IntakeTemplateUpdateView(PracticePermissionMixin, PracticeContextMixin, Up
     def form_valid(self, form):
         response = super().form_valid(form)
         log_audit_event(self.request, AuditLog.Action.UPDATE, 'portal.IntakePacketTemplate', self.object.pk, practice=self.get_practice(), metadata={'active': self.object.active})
-        messages.success(self.request, 'Template updated. Previously assigned packets keep their original questions.')
+        messages.success(self.request, ui_text('Template updated. Previously assigned packets keep their original questions.'))
         return response
 
 
@@ -912,7 +913,7 @@ class ClientIntakeAssignView(PracticePermissionMixin, PracticeContextMixin, View
         assignment = form.save()
         log_audit_event(request, AuditLog.Action.CREATE, 'portal.ClientIntakeAssignment', assignment.pk,
                         practice=practice, metadata={'client_id': assignment.client_id, 'template_id': assignment.template_id})
-        messages.success(request, 'Client form assigned. The patient can complete it in their portal.')
+        messages.success(request, ui_text('Client form assigned. The patient can complete it in their portal.'))
         return redirect('intake:list')
 
 
@@ -946,10 +947,10 @@ class ClientIntakeReviewView(PracticePermissionMixin, PracticeContextMixin, View
                 raise PermissionDenied
             score = assignment.measure_score
             if score and score['item9_endorsed'] and request.POST.get('item9_reviewed') != 'yes':
-                messages.error(request, 'Review item 9 and confirm your follow-up responsibility before marking this form reviewed.')
+                messages.error(request, ui_text('Review item 9 and confirm your follow-up responsibility before marking this form reviewed.'))
                 return redirect('intake:responses', pk=pk)
             if assignment.status == ClientIntakeAssignment.Status.ASSIGNED:
-                messages.error(request, 'This packet has not been submitted yet.')
+                messages.error(request, ui_text('This packet has not been submitted yet.'))
                 return redirect('intake:list')
             if assignment.status == ClientIntakeAssignment.Status.SUBMITTED:
                 assignment.status = ClientIntakeAssignment.Status.REVIEWED
@@ -958,7 +959,7 @@ class ClientIntakeReviewView(PracticePermissionMixin, PracticeContextMixin, View
                 assignment.save(update_fields=['status', 'reviewed_at', 'reviewed_by', 'updated_at'])
                 log_audit_event(request, AuditLog.Action.UPDATE, 'portal.ClientIntakeAssignment', assignment.pk,
                                 practice=practice, metadata={'client_id': assignment.client_id, 'status': assignment.status})
-                messages.success(request, 'Form responses marked as reviewed.')
+                messages.success(request, ui_text('Form responses marked as reviewed.'))
         request._workspace_drawer_result = 'complete'
         return redirect('intake:list')
 
@@ -1002,7 +1003,7 @@ class ClientIntakeCompleteView(ClientPortalAccessMixin, FormView):
             if not attestation.is_valid():
                 return render_review(self, form, attestation)
             if not valid_review(self.request, form.assignment, form):
-                attestation.add_error(None, 'The form changed or your review expired. Review it again before signing.')
+                attestation.add_error(None, ui_text('The form changed or your review expired. Review it again before signing.'))
                 return render_review(self, form, attestation)
         with transaction.atomic():
             access = self.get_portal_access()
@@ -1014,7 +1015,7 @@ class ClientIntakeCompleteView(ClientPortalAccessMixin, FormView):
             if attestation:
                 from .signatures import valid_review, render_review
                 if not valid_review(self.request, form.assignment, form):
-                    attestation.add_error(None, 'The assigned form changed. Review it again before signing.')
+                    attestation.add_error(None, ui_text('The assigned form changed. Review it again before signing.'))
                     return render_review(self, form, attestation)
             assignment = form.save()
             if attestation:

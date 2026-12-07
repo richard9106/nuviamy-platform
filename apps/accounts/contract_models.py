@@ -1,4 +1,5 @@
 """Append-only contract evidence, independent of billing and clinical approval."""
+from django.utils.translation import gettext_lazy as ui_text
 import hashlib
 import json
 import uuid
@@ -17,17 +18,17 @@ PROVIDER_SIGNING_CONSENT = (
 
 class ContractEvidenceQuerySet(models.QuerySet):
     def update(self, **kwargs):
-        raise ValidationError('Contract evidence cannot be changed.')
+        raise ValidationError(ui_text('Contract evidence cannot be changed.'))
 
     def delete(self):
-        raise ValidationError('Contract evidence cannot be deleted.')
+        raise ValidationError(ui_text('Contract evidence cannot be deleted.'))
 
     def bulk_update(self, objs, fields, batch_size=None):
-        raise ValidationError('Contract evidence cannot be changed.')
+        raise ValidationError(ui_text('Contract evidence cannot be changed.'))
 
     def bulk_create(self, objs, **kwargs):
         # Creation must run validation and capture the document digest.
-        raise ValidationError('Create contract evidence individually.')
+        raise ValidationError(ui_text('Create contract evidence individually.'))
 
 
 class ContractEvidence(models.Model):
@@ -39,13 +40,13 @@ class ContractEvidence(models.Model):
 
     def save(self, *args, **kwargs):
         if not self._state.adding:
-            raise ValidationError('Contract evidence cannot be changed.')
+            raise ValidationError(ui_text('Contract evidence cannot be changed.'))
         self.full_clean()
         kwargs['force_insert'] = True
         return super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
-        raise ValidationError('Contract evidence cannot be deleted.')
+        raise ValidationError(ui_text('Contract evidence cannot be deleted.'))
 
 
 class ClinicalContractRequest(ContractEvidence):
@@ -122,7 +123,7 @@ class ClinicalContractSignature(ContractEvidence):
         super().clean()
         if self.bundle_id and (self.bundle_digest != self.bundle.digest or
                                self.bundle_digest != self.bundle.calculate_digest()):
-            raise ValidationError('The contract digest does not match the reviewed documents.')
+            raise ValidationError(ui_text('The contract digest does not match the reviewed documents.'))
 
 
 class StandardAgreementAcceptance(ContractEvidence):
@@ -140,4 +141,4 @@ class StandardAgreementAcceptance(ContractEvidence):
         super().clean()
         from .standard_agreements import digest
         if self.digest != digest(self.snapshot):
-            raise ValidationError('Agreement snapshot digest does not match.')
+            raise ValidationError(ui_text('Agreement snapshot digest does not match.'))

@@ -1,4 +1,6 @@
 """Two-step contact import. No files, contact payloads or previews are persisted."""
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 import csv
 import io
 import json
@@ -25,13 +27,13 @@ from .models import Client
 COLUMNS = ('first_name', 'last_name', 'email', 'phone')
 
 
-class ContactUploadForm(forms.Form):
+class ContactUploadForm(InterfaceFormMixin, forms.Form):
     file = forms.FileField(label='Contact CSV', widget=forms.FileInput(attrs={'accept': '.csv,text/csv'}))
 
     def clean_file(self):
         upload = self.cleaned_data['file']
         if upload.size > 512 * 1024:
-            raise forms.ValidationError('Use a CSV smaller than 512 KB, with up to 500 contacts.')
+            raise forms.ValidationError(ui_text('Use a CSV smaller than 512 KB, with up to 500 contacts.'))
         return upload
 
 
@@ -39,13 +41,13 @@ def read_contacts(upload, practice):
     try:
         reader = csv.DictReader(io.StringIO(upload.read().decode('utf-8-sig'), newline=''), strict=True)
         if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
-            raise ValidationError('Use unique column names from the sample CSV.')
+            raise ValidationError(ui_text('Use unique column names from the sample CSV.'))
         if not {'first_name', 'last_name'}.issubset(reader.fieldnames) or set(reader.fieldnames) - set(COLUMNS):
-            raise ValidationError('Use first_name, last_name and optionally email and phone. Do not include clinical records.')
+            raise ValidationError(ui_text('Use first_name, last_name and optionally email and phone. Do not include clinical records.'))
         rows = []
         for number, row in enumerate(reader, 2):
             if len(rows) >= 500:
-                raise ValidationError('Import up to 500 contacts at a time.')
+                raise ValidationError(ui_text('Import up to 500 contacts at a time.'))
             if None in row or any(value is None for value in row.values()):
                 raise ValidationError(f'Row {number}: check the number of columns.')
             data = {field: row.get(field, '').strip() for field in COLUMNS}
@@ -58,9 +60,9 @@ def read_contacts(upload, practice):
                 raise ValidationError(f'Row {number}: first and last names are required; check field lengths and email format.')
             rows.append(data)
     except (UnicodeError, csv.Error):
-        raise ValidationError('Upload a valid UTF-8 CSV using the sample column names.')
+        raise ValidationError(ui_text('Upload a valid UTF-8 CSV using the sample column names.'))
     if not rows:
-        raise ValidationError('The CSV has no contacts to import.')
+        raise ValidationError(ui_text('The CSV has no contacts to import.'))
     return rows
 
 
@@ -127,7 +129,7 @@ class ContactImportView(LoginRequiredMixin, PracticePermissionMixin, ClientPorta
                 messages.success(request, f'{created} contacts imported; {len(rows) - created} duplicates skipped. No invitations or reminders were sent.')
                 return redirect('clients:list')
             except (InvalidToken, ValueError, KeyError, TypeError, ValidationError, ImproperlyConfigured):
-                form.add_error(None, 'This preview is invalid or expired. Upload your CSV again; no contacts were imported.')
+                form.add_error(None, ui_text('This preview is invalid or expired. Upload your CSV again; no contacts were imported.'))
         elif form.is_valid():
             try:
                 rows = read_contacts(form.cleaned_data['file'], practice)
@@ -139,5 +141,5 @@ class ContactImportView(LoginRequiredMixin, PracticePermissionMixin, ClientPorta
             except ValidationError as exc:
                 form.add_error('file', exc)
             except (ImproperlyConfigured, ValueError):
-                form.add_error(None, 'Contact import is temporarily unavailable. Please try again later.')
+                form.add_error(None, ui_text('Contact import is temporarily unavailable. Please try again later.'))
         return self.render_to_response(self.get_context_data(form=form))

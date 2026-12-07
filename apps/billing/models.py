@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -7,11 +8,11 @@ from django.utils import timezone
 
 class Invoice(models.Model):
     class Status(models.TextChoices):
-        DRAFT = "draft", "Draft"
-        SENT = "sent", "Sent"
-        PAID = "paid", "Paid"
-        OVERDUE = "overdue", "Overdue"
-        VOID = "void", "Void"
+        DRAFT = "draft", ui_text("Draft")
+        SENT = "sent", ui_text("Sent")
+        PAID = "paid", ui_text("Paid")
+        OVERDUE = "overdue", ui_text("Overdue")
+        VOID = "void", ui_text("Void")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="invoices")
     client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="invoices")
@@ -119,10 +120,10 @@ class Invoice(models.Model):
 
 class ServicePackage(models.Model):
     class Status(models.TextChoices):
-        ACTIVE = "active", "Active"
-        COMPLETED = "completed", "Completed"
-        EXPIRED = "expired", "Expired"
-        REFUNDED = "refunded", "Refunded"
+        ACTIVE = "active", ui_text("Active")
+        COMPLETED = "completed", ui_text("Completed")
+        EXPIRED = "expired", ui_text("Expired")
+        REFUNDED = "refunded", ui_text("Refunded")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="service_packages")
     client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="service_packages")
@@ -236,13 +237,13 @@ class PracticeInsurancePayer(models.Model):
 
 class InsuranceRate(models.Model):
     class ServiceCode(models.TextChoices):
-        INTAKE = "90791", "90791 - Psychiatric diagnostic evaluation"
-        PSYCHOTHERAPY_45 = "90834", "90834 - Psychotherapy, 45 minutes"
-        PSYCHOTHERAPY_60 = "90837", "90837 - Psychotherapy, 60 minutes"
-        FAMILY = "90847", "90847 - Family psychotherapy"
-        GROUP = "90853", "90853 - Group psychotherapy"
-        CRISIS = "90839", "90839 - Psychotherapy for crisis"
-        OTHER = "other", "Other"
+        INTAKE = "90791", ui_text("90791 - Psychiatric diagnostic evaluation")
+        PSYCHOTHERAPY_45 = "90834", ui_text("90834 - Psychotherapy, 45 minutes")
+        PSYCHOTHERAPY_60 = "90837", ui_text("90837 - Psychotherapy, 60 minutes")
+        FAMILY = "90847", ui_text("90847 - Family psychotherapy")
+        GROUP = "90853", ui_text("90853 - Group psychotherapy")
+        CRISIS = "90839", ui_text("90839 - Psychotherapy for crisis")
+        OTHER = "other", ui_text("Other")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="insurance_rates")
     payer = models.ForeignKey(InsurancePayer, on_delete=models.CASCADE, related_name="rates")
@@ -276,8 +277,8 @@ class InsuranceRate(models.Model):
 
 class PackageUsage(models.Model):
     class ChargeReason(models.TextChoices):
-        COMPLETED = "completed", "Completed session"
-        NO_SHOW = "no_show", "Approved no-show charge"
+        COMPLETED = "completed", ui_text("Completed session")
+        NO_SHOW = "no_show", ui_text("Approved no-show charge")
 
     package = models.ForeignKey(ServicePackage, on_delete=models.CASCADE, related_name="usages")
     appointment = models.OneToOneField("appointments.Appointment", on_delete=models.CASCADE, related_name="package_usage")
@@ -342,11 +343,11 @@ class PackageUsage(models.Model):
 
 class Payment(models.Model):
     class Method(models.TextChoices):
-        CASH = "cash", "Cash"
-        CARD = "card", "Card"
-        ACH = "ach", "ACH"
-        INSURANCE = "insurance", "Insurance"
-        OTHER = "other", "Other"
+        CASH = "cash", ui_text("Cash")
+        CARD = "card", ui_text("Card")
+        ACH = "ach", ui_text("ACH")
+        INSURANCE = "insurance", ui_text("Insurance")
+        OTHER = "other", ui_text("Other")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="payments")
     client = models.ForeignKey("clients.Client", on_delete=models.CASCADE, related_name="payments")
@@ -382,21 +383,21 @@ class PracticeSubscription(models.Model):
     BILLABLE_ROLES = {"owner", "admin", "therapist"}
 
     class Plan(models.TextChoices):
-        SOLO = "solo", "Solo Therapist"
-        GROUP = "group", "Group Practice"
-        CLINIC = "clinic", "Clinic"
+        SOLO = "solo", ui_text("Solo Therapist")
+        GROUP = "group", ui_text("Group Practice")
+        CLINIC = "clinic", ui_text("Clinic")
 
     class BillingPeriod(models.TextChoices):
-        MONTHLY = "monthly", "Monthly"
-        YEARLY = "yearly", "Yearly"
+        MONTHLY = "monthly", ui_text("Monthly")
+        YEARLY = "yearly", ui_text("Yearly")
 
     class Status(models.TextChoices):
-        INCOMPLETE = "incomplete", "Incomplete"
-        TRIALING = "trialing", "Trialing"
-        ACTIVE = "active", "Active"
-        PAST_DUE = "past_due", "Past Due"
-        CANCELED = "canceled", "Canceled"
-        UNPAID = "unpaid", "Unpaid"
+        INCOMPLETE = "incomplete", ui_text("Incomplete")
+        TRIALING = "trialing", ui_text("Trialing")
+        ACTIVE = "active", ui_text("Active")
+        PAST_DUE = "past_due", ui_text("Past Due")
+        CANCELED = "canceled", ui_text("Canceled")
+        UNPAID = "unpaid", ui_text("Unpaid")
 
     practice = models.OneToOneField("practices.Practice", on_delete=models.CASCADE, related_name="subscription")
     plan = models.CharField(max_length=20, choices=Plan.choices)

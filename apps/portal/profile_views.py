@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 import json
 from datetime import date
 from pathlib import PurePath
@@ -40,7 +41,7 @@ class PortalProfileView(ClientPortalAccessMixin, FormView):
                 client = Client.objects.select_for_update().get(pk=access.client_id, practice=access.practice)
                 if PortalProfileSubmission.objects.filter(practice=access.practice,client=client,
                     submission_key=form.cleaned_data['submission_key']).exists():
-                    messages.info(self.request,'This information was already submitted; no duplicate files were saved.')
+                    messages.info(self.request,ui_text('This information was already submitted; no duplicate files were saved.'))
                     return redirect('portal:profile')
                 documents = []
                 for name, side in [('insurance_front','Front'),('insurance_back','Back')]:
@@ -73,7 +74,7 @@ class PortalProfileView(ClientPortalAccessMixin, FormView):
                 except Exception:
                     pass
             raise
-        messages.success(self.request, 'Your information was sent for practice review. Your reminder preference is saved.')
+        messages.success(self.request, ui_text('Your information was sent for practice review. Your reminder preference is saved.'))
         return redirect('portal:profile')
 
 
@@ -110,10 +111,10 @@ class ProfileSubmissionReviewView(ClientChartActionView):
                 practice=self.practice,client=client)
             if submission.status != 'pending':
                 request._workspace_drawer_result = 'complete'
-                messages.info(request,'This submission has already been reviewed.')
+                messages.info(request,ui_text('This submission has already been reviewed.'))
                 return redirect('clients:detail', pk=pk)
             if request.POST.get('confirm') != 'on' or request.POST.get('action') not in ('apply','reviewed'):
-                messages.error(request,'Confirm your review before continuing.')
+                messages.error(request,ui_text('Confirm your review before continuing.'))
                 return redirect('clients:profile_submission',pk=pk,submission_id=submission_id)
             details = submission.submitted_details
             if request.POST['action'] == 'apply':
@@ -124,7 +125,7 @@ class ProfileSubmissionReviewView(ClientChartActionView):
                     from apps.billing.insurance import available_payers
                     payer = available_payers(self.practice).filter(pk=details['insurance_payer']).first()
                     if not payer:
-                        messages.error(request,'That insurance payer is no longer available. Review Insurance settings first.')
+                        messages.error(request,ui_text('That insurance payer is no longer available. Review Insurance settings first.'))
                         return redirect('clients:profile_submission',pk=pk,submission_id=submission_id)
                     client.insurance_payer = payer
                     client.insurance_provider = payer.name
@@ -140,6 +141,6 @@ class ProfileSubmissionReviewView(ClientChartActionView):
             submission.save(update_fields=['status','reviewed_by','reviewed_at'])
             log_audit_event(request,AuditLog.Action.UPDATE,'portal.PortalProfileSubmission',submission.pk,
                 practice=self.practice,metadata={'client_id':pk,'status':submission.status})
-        messages.success(request,'Client information review recorded. Existing invoices and login credentials are unchanged.')
+        messages.success(request,ui_text('Client information review recorded. Existing invoices and login credentials are unchanged.'))
         request._workspace_drawer_result = 'complete'
         return redirect('clients:detail',pk=pk)

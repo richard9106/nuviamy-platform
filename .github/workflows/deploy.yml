@@ -59,6 +59,8 @@ jobs:
         run: node ops/check_password_tools.cjs
       - name: Check guided practice registration
         run: node ops/check_signup_wizard.cjs
+      - name: Check interface translation catalogs
+        run: python -m ops.check_translations
       - name: Check public feature carousel
         run: node ops/check_features_carousel.cjs
       - name: Check video waiting room and media lifecycle

@@ -1,19 +1,19 @@
-<footer class="public-footer" aria-label="NuviaMy footer">
+{% load i18n %}<footer class="public-footer" aria-label="{% filter force_escape %}{% translate "NuviaMy footer" %}{% endfilter %}">
   <div class="public-footer-main">
-    <div class="public-footer-brand"><a class="brand" href="{% url 'home' %}"><span class="logo-mark" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span><span>NuviaMy</span></a><p>Practice management for therapists.</p></div>
-    <nav class="public-footer-links" aria-label="Footer links">
-      <a href="{% url 'features' %}">Features</a>
-      <a href="{% url 'pricing' %}">Pricing</a>
-      <a href="{% url 'blog' %}">Blog</a>
-      <a href="{% url 'support_nuviamy' %}">Support NuviaMy</a>
-      <a href="{% url 'help_center' %}">Help center</a>
-      <a href="{% url 'support_contact' %}">Contact</a>
-      {% if request %}<a href="{% url 'founding_therapists' %}">Founding therapist offer</a>{% endif %}
-      <a href="{% url 'privacy_policy' %}">Privacy notice</a>
-      <a href="{% url 'terms_of_service' %}">Terms of use</a>
-      <a href="{% url 'legal_notice' %}">Legal notice</a>
-      <a href="{% url 'cookie_policy' %}">Cookie policy</a>
-      <button type="button" data-cookie-settings>Cookie settings</button>
+    <div class="public-footer-brand"><a class="brand" href="{% url 'home' %}"><span class="logo-mark" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span><span>NuviaMy</span></a><p>{% translate "Practice management for therapists." %}</p></div>
+    <nav class="public-footer-links" aria-label="{% filter force_escape %}{% translate "Footer links" %}{% endfilter %}">
+      <a href="{% url 'features' %}">{% translate "Features" %}</a>
+      <a href="{% url 'pricing' %}">{% translate "Pricing" %}</a>
+      <a href="{% url 'blog' %}">{% translate "Blog" %}</a>
+      <a href="{% url 'support_nuviamy' %}">{% translate "Support NuviaMy" %}</a>
+      <a href="{% url 'help_center' %}">{% translate "Help center" %}</a>
+      <a href="{% url 'support_contact' %}">{% translate "Contact" %}</a>
+      {% if request %}<a href="{% url 'founding_therapists' %}">{% translate "Founding therapist offer" %}</a>{% endif %}
+      <a href="{% url 'privacy_policy' %}">{% translate "Privacy notice" %}</a>
+      <a href="{% url 'terms_of_service' %}">{% translate "Terms of use" %}</a>
+      <a href="{% url 'legal_notice' %}">{% translate "Legal notice" %}</a>
+      <a href="{% url 'cookie_policy' %}">{% translate "Cookie policy" %}</a>
+      <button type="button" data-cookie-settings>{% translate "Cookie settings" %}</button>
     </nav>
   </div>
   <p class="public-footer-copyright">© {% now "Y" %} NuviaMy</p>

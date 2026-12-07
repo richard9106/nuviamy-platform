@@ -1,10 +1,10 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,follow">
-  <title>{% block title %}Page not found{% endblock %} | NuviaMy</title>
+  <title>{% block title %}{% translate "Page not found" %}{% endblock %} {% translate "| NuviaMy" %}</title>
   {# Keep error pages independent of static storage, scripts, and request context processors. #}
   <style>
     * { box-sizing: border-box; }
@@ -47,21 +47,21 @@
   </style>
 </head>
 <body>
-  <a class="skip" href="#content">Skip to content</a>
+  <a class="skip" href="#content">{% translate "Skip to content" %}</a>
   <header>
-    <a class="brand" href="/" aria-label="NuviaMy home"><span class="logo" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span>NuviaMy</a>
-    <a class="help" href="/help/">Help center</a>
+    <a class="brand" href="/" aria-label="{% filter force_escape %}{% translate "NuviaMy home" %}{% endfilter %}"><span class="logo" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span>NuviaMy</a>
+    <a class="help" href="/help/">{% translate "Help center" %}</a>
   </header>
   <main id="content" tabindex="-1">
     <div class="illustration" aria-hidden="true"><span class="code">{% block code %}404{% endblock %}</span></div>
     <div>
-      <p class="eyebrow">{% block eyebrow %}Page not found{% endblock %}</p>
-      <h1>{% block heading %}Let's get you back on track.{% endblock %}</h1>
-      <p class="description">{% block description %}We couldn't find this page. The link may be out of date, or the address may have been typed incorrectly.{% endblock %}</p>
-      <div class="actions"><a class="button primary" href="/">Back to home</a><a class="button" href="/help/contact/">Contact support</a></div>
-      <p class="note">{% block note %}Looking for your workspace? <a href="/login/">Sign in to NuviaMy</a>.{% endblock %}</p>
+      <p class="eyebrow">{% block eyebrow %}{% translate "Page not found" %}{% endblock %}</p>
+      <h1>{% block heading %}{% translate "Let's get you back on track." %}{% endblock %}</h1>
+      <p class="description">{% block description %}{% translate "We couldn't find this page. The link may be out of date, or the address may have been typed incorrectly." %}{% endblock %}</p>
+      <div class="actions"><a class="button primary" href="/">{% translate "Back to home" %}</a><a class="button" href="/help/contact/">{% translate "Contact support" %}</a></div>
+      <p class="note">{% block note %}{% translate "Looking for your workspace?" %} <a href="/login/">{% translate "Sign in to NuviaMy" %}</a>.{% endblock %}</p>
     </div>
   </main>
-  <footer><span>Practice management with care.</span><nav aria-label="Useful links"><a href="/features/">Features</a><a href="/pricing/">Pricing</a><a href="/privacy/">Privacy</a></nav></footer>
+  <footer><span>{% translate "Practice management with care." %}</span><nav aria-label="{% filter force_escape %}{% translate "Useful links" %}{% endfilter %}"><a href="/features/">{% translate "Features" %}</a><a href="/pricing/">{% translate "Pricing" %}</a><a href="/privacy/">{% translate "Privacy" %}</a></nav></footer>
 </body>
 </html>

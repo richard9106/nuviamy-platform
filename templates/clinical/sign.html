@@ -1,51 +1,52 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
-<html lang="en">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Review session note | NuviaMy</title>
+  <title>{% translate "Review session note | NuviaMy" %}</title>
   <link rel="stylesheet" href="{% static 'dashboard.css' %}">
   {% include 'partials/signature_assets.html' %}
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page note-review-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page note-review-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' %}
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
       <section class="action-bar">
-        <div class="quick-actions"><a class="btn btn-secondary" href="{{ next_url }}">Back to session list</a><a class="inline-link" href="{% url 'clinical:list' %}">Clinical notes</a></div>
+        <div class="quick-actions"><a class="btn btn-secondary" href="{{ next_url|unlocalize }}">{% translate "Back to session list" %}</a><a class="inline-link" href="{% url 'clinical:list' %}">{% translate "Clinical notes" %}</a></div>
         {% include 'partials/trial_toolbar_notice.html' %}
       </section>
       <article class="panel note-review">
         <header class="note-review-header">
-          <div><p class="note-review-eyebrow">Session note</p><h1>{% if workspace_permissions.clients.view %}<a href="{% url 'clients:detail' note.client_id %}">{{ note.client }}</a>{% else %}{{ note.client }}{% endif %}</h1><p class="note-review-subtitle">Review session note</p></div>
-          <span class="badge {% if note.signed_at %}success{% else %}brand{% endif %}">{% if note.signed_at %}Signed · Read-only{% elif note.is_locked %}Locked · unsigned{% else %}Draft{% endif %}</span>
+          <div><p class="note-review-eyebrow">{% translate "Session note" %}</p><h1>{% if workspace_permissions.clients.view %}<a href="{% url 'clients:detail' note.client_id %}">{{ note.client }}</a>{% else %}{{ note.client }}{% endif %}</h1><p class="note-review-subtitle">{% translate "Review session note" %}</p></div>
+          <span class="badge {% if note.signed_at %}success{% else %}brand{% endif %}">{% if note.signed_at %}{% translate "Signed · Read-only" %}{% elif note.is_locked %}{% translate "Locked · unsigned" %}{% else %}{% translate "Draft" %}{% endif %}</span>
         </header>
         <dl class="note-review-metadata">
-          <div><dt>Note type</dt><dd>{{ note.get_note_type_display }}</dd></div>
-          <div><dt>Session</dt><dd>{% if note.appointment %}{{ note.appointment.starts_at|date:"M j, Y" }}<span>{{ note.appointment.starts_at|time:"g:i A" }} – {{ note.appointment.ends_at|time:"g:i A" }}</span>{% else %}No linked session{% endif %}</dd></div>
-          <div><dt>Therapist</dt><dd>{{ note.therapist.user.get_full_name|default:note.therapist.user.username }}</dd></div>
+          <div><dt>{% translate "Note type" %}</dt><dd>{{ note.get_note_type_display }}</dd></div>
+          <div><dt>{% translate "Session" %}</dt><dd>{% if note.appointment %}{{ note.appointment.starts_at|regional_date:"M j, Y" }}<span>{{ note.appointment.starts_at|regional_time:"g:i A" }} – {{ note.appointment.ends_at|regional_time:"g:i A" }}</span>{% else %}{% translate "No linked session" %}{% endif %}</dd></div>
+          <div><dt>{% translate "Therapist" %}</dt><dd>{{ note.therapist.user.get_full_name|default:note.therapist.user.username }}</dd></div>
         </dl>
         {% for message in messages %}<p class="sync-panel" role="status">{{ message }}</p>{% endfor %}
-        <section class="note-review-content"><h2>Clinical note</h2><div class="note-review-text">{% if note.content %}{{ note.content|linebreaks }}{% else %}<p class="sync-meta">No note content yet.</p>{% endif %}</div></section>
-        {% if note.treatment_progress %}<section class="note-review-content"><h2>Treatment progress</h2><div class="note-review-text">{{ note.treatment_progress|linebreaks }}</div></section>{% endif %}
+        <section class="note-review-content"><h2>{% translate "Clinical note" %}</h2><div class="note-review-text">{% if note.content %}{{ note.content|linebreaks }}{% else %}<p class="sync-meta">{% translate "No note content yet." %}</p>{% endif %}</div></section>
+        {% if note.treatment_progress %}<section class="note-review-content"><h2>{% translate "Treatment progress" %}</h2><div class="note-review-text">{{ note.treatment_progress|linebreaks }}</div></section>{% endif %}
         {% if note.signed_at %}
-          <section class="note-review-signature note-review-signed" aria-label="Signature"><h2>Signed note</h2>{% include 'partials/signature_card.html' with signer_name=note.signer_name signed_at=note.signed_at signer_role='Responsible therapist' %}<p class="sync-meta">The original note is read-only. Corrections and additional information must be recorded as signed addenda.</p>{% if can_add_addendum %}<a class="btn btn-secondary" href="{% url 'clinical:addendum' note.pk %}{% if navigation_next %}?next={{ navigation_next|urlencode }}{% endif %}">Add addendum</a>{% endif %}</section>
+          <section class="note-review-signature note-review-signed" aria-label="{% filter force_escape %}{% translate "Signature" %}{% endfilter %}"><h2>{% translate "Signed note" %}</h2>{% include 'partials/signature_card.html' with signer_name=note.signer_name signed_at=note.signed_at signer_role='Responsible therapist' %}<p class="sync-meta">{% translate "The original note is read-only. Corrections and additional information must be recorded as signed addenda." %}</p>{% if can_add_addendum %}<a class="btn btn-secondary" href="{% url 'clinical:addendum' note.pk %}{% if navigation_next %}?next={{ navigation_next|urlencode|unlocalize }}{% endif %}">{% translate "Add addendum" %}</a>{% endif %}</section>
         {% elif can_sign %}
           <form method="post" class="note-sign-form note-review-signature">
-            {% csrf_token %}<input type="hidden" name="review_digest" value="{{ review_digest }}">{% if navigation_next %}<input type="hidden" name="next" value="{{ navigation_next }}">{% endif %}
-            <h2>Review and sign</h2>
+            {% csrf_token %}<input type="hidden" name="review_digest" value="{{ review_digest|unlocalize }}">{% if navigation_next %}<input type="hidden" name="next" value="{{ navigation_next|unlocalize }}">{% endif %}
+            <h2>{% translate "Review and sign" %}</h2>
             {% include 'partials/signature_card.html' with signer_name=request.user.get_full_name|default:request.user.username signer_role='Responsible therapist' %}
-            <label><input type="checkbox" name="confirm_signature" required> <span>I reviewed this note and attest that it accurately documents this session.</span></label>
-            <p class="sync-meta">Signing records your identity and the signing time, and makes the content read-only.</p>
-            <div class="form-actions">{% if not note.is_locked %}{% include 'clinical/partials/review_edit_link.html' %}{% endif %}<button class="btn btn-primary" type="submit">Sign note</button></div>
+            <label><input type="checkbox" name="confirm_signature" required> <span>{% translate "I reviewed this note and attest that it accurately documents this session." %}</span></label>
+            <p class="sync-meta">{% translate "Signing records your identity and the signing time, and makes the content read-only." %}</p>
+            <div class="form-actions">{% if not note.is_locked %}{% include 'clinical/partials/review_edit_link.html' %}{% endif %}<button class="btn btn-primary" type="submit">{% translate "Sign note" %}</button></div>
           </form>
         {% else %}
-          <section class="note-review-signature"><h2>Signature pending</h2><p>{% if signature_blocked_reason %}{{ signature_blocked_reason }}{% else %}The responsible therapist must review and sign this note.{% endif %}</p>{% if can_edit_draft %}<div class="form-actions">{% include 'clinical/partials/review_edit_link.html' %}</div>{% endif %}</section>
+          <section class="note-review-signature"><h2>{% translate "Signature pending" %}</h2><p>{% if signature_blocked_reason %}{{ signature_blocked_reason }}{% else %}{% translate "The responsible therapist must review and sign this note." %}{% endif %}</p>{% if can_edit_draft %}<div class="form-actions">{% include 'clinical/partials/review_edit_link.html' %}</div>{% endif %}</section>
         {% endif %}
-        {% if note.signed_at %}<section class="note-review-content" id="addenda"><h2>Addenda · {{ addenda|length }}</h2>
-          {% for entry in addenda %}<details class="note-review-content" {% if entry.pk|stringformat:"s" == new_addendum_id %}open{% endif %}><summary style="overflow-wrap:anywhere"><strong>{{ entry.reason }}</strong> · {{ entry.signer_name }} · {{ entry.signed_at|date:"M j, Y g:i A" }}</summary><p class="sync-meta">Signed addendum · Original note unchanged</p><div class="note-review-text">{{ entry.content|linebreaks }}</div>{% include 'partials/signature_card.html' with signer_name=entry.signer_name signed_at=entry.signed_at signer_role='Responsible therapist' %}</details>{% empty %}<p class="sync-meta">No addenda.</p>{% endfor %}
+        {% if note.signed_at %}<section class="note-review-content" id="addenda"><h2>{% translate "Addenda ·" %} {{ addenda|length }}</h2>
+          {% for entry in addenda %}<details class="note-review-content" {% if entry.pk|stringformat:"s" == new_addendum_id %}open{% endif %}><summary style="overflow-wrap:anywhere"><strong>{{ entry.reason }}</strong> · {{ entry.signer_name }} · {{ entry.signed_at|regional_date:"M j, Y g:i A" }}</summary><p class="sync-meta">{% translate "Signed addendum · Original note unchanged" %}</p><div class="note-review-text">{{ entry.content|linebreaks }}</div>{% include 'partials/signature_card.html' with signer_name=entry.signer_name signed_at=entry.signed_at signer_role='Responsible therapist' %}</details>{% empty %}<p class="sync-meta">{% translate "No addenda." %}</p>{% endfor %}
         </section>{% endif %}
       </article>
     </main>

@@ -1,12 +1,13 @@
-{% load static %}<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Account security{% endblock %} | NuviaMy</title>
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}"><head>
+<script src="{% url 'javascript_catalog' %}" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% translate "Account security" %}{% endblock %} {% translate "| NuviaMy" %}</title>
 <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'dashboard.css' %}"><link rel="stylesheet" href="{% static 'security.css' %}"></head>
 <body class="login-page"><main class="login-shell"><section class="login-brand-panel">
-<a class="brand brand-large" href="/"><span class="logo-mark" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span><span>NuviaMy</span></a><p class="eyebrow">Account security</p>
-<h1>{% block brand_heading %}Protect your practice.{% endblock %}</h1><p>{% block brand_copy %}Manage your sign-in and account sessions.{% endblock %}</p>
-{% block brand_logout %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">Sign out</button></form>{% endblock %}
+<a class="brand brand-large" href="/"><span class="logo-mark" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span><span>NuviaMy</span></a>{% include 'partials/language_switcher.html' %}<p class="eyebrow">{% translate "Account security" %}</p>
+<h1>{% block brand_heading %}{% translate "Protect your practice." %}{% endblock %}</h1><p>{% block brand_copy %}{% translate "Manage your sign-in and account sessions." %}{% endblock %}</p>
+{% block brand_logout %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">{% translate "Sign out" %}</button></form>{% endblock %}
 </section><section class="login-card security-card {% block card_class %}{% endblock %}">
 {% block workspace_notice %}{% include 'partials/workspace_status.html' %}{% endblock %}
 {% block content %}{% endblock %}

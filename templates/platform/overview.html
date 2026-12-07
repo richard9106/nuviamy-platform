@@ -1,22 +1,22 @@
 {% extends 'platform/base.html' %}{% load i18n %}
 {% block platform_content %}
 <div class="platform-metrics">
-  <a href="{% url 'staff_practices' %}"><strong>{{ metrics.practices }}</strong><span>Practices</span></a>
-  <a href="{% url 'staff_users' %}"><strong>{{ metrics.users }}</strong><span>Practice and platform users</span></a>
-  <a href="{% url 'staff_subscriptions' %}"><strong>{{ metrics.trials }}</strong><span>Active standard trials</span></a>
-  <a href="{% url 'staff_subscriptions' %}?status=active"><strong>{{ metrics.paid }}</strong><span>Active subscriptions</span></a>
-  <a href="{% url 'staff_support' %}"><strong>{{ metrics.support }}</strong><span>Open support requests</span></a>
-  <a href="{% url 'staff_offers' %}"><strong>{{ metrics.offers }}</strong><span>Founding offers redeemed</span></a>
+  <a href="{% url 'staff_practices' %}"><strong>{{ metrics.practices }}</strong><span>{% translate "Practices" %}</span></a>
+  <a href="{% url 'staff_users' %}"><strong>{{ metrics.users }}</strong><span>{% translate "Practice and platform users" %}</span></a>
+  <a href="{% url 'staff_subscriptions' %}"><strong>{{ metrics.trials }}</strong><span>{% translate "Active standard trials" %}</span></a>
+  <a href="{% url 'staff_subscriptions' %}?status=active"><strong>{{ metrics.paid }}</strong><span>{% translate "Active subscriptions" %}</span></a>
+  <a href="{% url 'staff_support' %}"><strong>{{ metrics.support }}</strong><span>{% translate "Open support requests" %}</span></a>
+  <a href="{% url 'staff_offers' %}"><strong>{{ metrics.offers }}</strong><span>{% translate "Founding offers redeemed" %}</span></a>
 </div>
-<section class="panel platform-panel"><h2 id="platform-website-metrics-title">Public website · last 30 days</h2>
-<p>Anonymous request counts, not unique visitors. Excludes signed-in users and known crawlers. Sources are approximate; counts begin when enabled.</p>
-<div class="platform-table-wrap" role="region" aria-labelledby="platform-website-metrics-title" tabindex="0"><table><thead><tr><th>Source</th><th>Event</th><th>Count</th></tr></thead><tbody>
-{% for row in website_metrics %}<tr><td>{{ row.source }}</td><td>{{ row.event }}</td><td>{{ row.total }}</td></tr>{% empty %}<tr><td colspan="3">No website activity recorded yet.</td></tr>{% endfor %}
+<section class="panel platform-panel"><h2 id="platform-website-metrics-title">{% translate "Public website · last 30 days" %}</h2>
+<p>{% translate "Anonymous request counts, not unique visitors. Excludes signed-in users and known crawlers. Sources are approximate; counts begin when enabled." %}</p>
+<div class="platform-table-wrap" role="region" aria-labelledby="platform-website-metrics-title" tabindex="0"><table><thead><tr><th>{% translate "Source" %}</th><th>{% translate "Event" %}</th><th>{% translate "Count" %}</th></tr></thead><tbody>
+{% for row in website_metrics %}<tr><td>{{ row.source }}</td><td>{{ row.event }}</td><td>{{ row.total }}</td></tr>{% empty %}<tr><td colspan="3">{% translate "No website activity recorded yet." %}</td></tr>{% endfor %}
 </tbody></table></div></section>
 <section class="panel platform-panel"><h2 id="platform-blog-metrics-title">{% translate "Blog resources · last 30 days" %}</h2><p>{% translate "Aggregate article views, resource downloads, product clicks, trial clicks and attributed registrations. Counts are not unique people or a verified conversion rate. Attribution can be lost when links or query parameters are removed." %}</p><div class="platform-table-wrap" role="region" aria-labelledby="platform-blog-metrics-title" tabindex="0"><table><thead><tr><th>{% translate "Article" %}</th><th>{% translate "Event" %}</th><th>{% translate "Count" %}</th></tr></thead><tbody>{% for row in blog_metrics %}<tr><td>{{ row.article }}</td><td>{{ row.event }}</td><td>{{ row.total }}</td></tr>{% empty %}<tr><td colspan="3">{% translate "No resource activity recorded yet." %}</td></tr>{% endfor %}</tbody></table></div></section>
-<section class="panel platform-panel"><h2 id="platform-guide-metrics-title">First session guide · last 30 days</h2><p>Action counts, not unique people or conversion rates. No clinical content, record IDs or navigation URLs are stored in these counters.</p><div class="platform-table-wrap" role="region" aria-labelledby="platform-guide-metrics-title" tabindex="0"><table><thead><tr><th>Action</th><th>Count</th></tr></thead><tbody>{% for row in journey_metrics %}<tr><td>{{ row.event }}</td><td>{{ row.total }}</td></tr>{% empty %}<tr><td colspan="2">No guided actions recorded yet.</td></tr>{% endfor %}</tbody></table></div></section>
-<section class="panel platform-panel"><h2>Recently registered practices</h2>
-{% for practice in recent_practices %}<a class="platform-summary-row" href="{% url 'staff_practice_detail' practice.pk %}"><div><strong>{{ practice.name }}</strong><small>{{ practice.get_practice_type_display }} · {{ practice.member_count }} internal user{{ practice.member_count|pluralize }}</small></div><span>{{ practice.created_at|date:'M j, Y' }} →</span></a>
-{% empty %}<p>No practices registered yet.</p>{% endfor %}
+<section class="panel platform-panel"><h2 id="platform-guide-metrics-title">{% translate "First session guide · last 30 days" %}</h2><p>{% translate "Action counts, not unique people or conversion rates. No clinical content, record IDs or navigation URLs are stored in these counters." %}</p><div class="platform-table-wrap" role="region" aria-labelledby="platform-guide-metrics-title" tabindex="0"><table><thead><tr><th>{% translate "Action" %}</th><th>{% translate "Count" %}</th></tr></thead><tbody>{% for row in journey_metrics %}<tr><td>{{ row.event }}</td><td>{{ row.total }}</td></tr>{% empty %}<tr><td colspan="2">{% translate "No guided actions recorded yet." %}</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel platform-panel"><h2>{% translate "Recently registered practices" %}</h2>
+{% for practice in recent_practices %}<a class="platform-summary-row" href="{% url 'staff_practice_detail' practice.pk %}"><div><strong>{{ practice.name }}</strong><small>{{ practice.get_practice_type_display }} · {{ practice.member_count }} {% translate "internal user" %}{{ practice.member_count|pluralize }}</small></div><span>{{ practice.created_at|regional_date:'M j, Y' }} →</span></a>
+{% empty %}<p>{% translate "No practices registered yet." %}</p>{% endfor %}
 </section>
 {% endblock %}

@@ -1,4 +1,6 @@
 (() => {
+const ui = text => typeof gettext === 'function' ? gettext(text) : text;
+(() => {
   const types = [['short_text','Short text'],['long_text','Long text'],['single_choice','Single choice'],['multiple_choice','Multiple choice'],['dropdown','Dropdown'],['yes_no','Yes / No']];
   const choices = new Set(['single_choice','multiple_choice','dropdown']);
   const make = (tag, text, cls) => { const e=document.createElement(tag); if(text)e.textContent=text; if(cls)e.className=cls; return e; };
@@ -83,13 +85,15 @@
           if(data.pages.length>1){const destination=make('label',null,'field');destination.append(make('span','Move question to page'));const list=make('select');data.pages.forEach((target,i)=>{const o=make('option',`${i+1}. ${target.title||'Untitled page'}`);o.value=i;o.selected=i===pi;list.append(o);});list.addEventListener('change',()=>{data.pages[Number(list.value)].questions.push(q);p.questions.splice(qi,1);sync();render();});destination.append(list);card.append(destination);}
           page.append(card);
         });
-        page.append(button('+ Add question',()=>{if(data.pages.reduce((n,p)=>n+p.questions.length,0)>=100){feedback.textContent='Limit: 100 questions per form.';return;}p.questions.push({id:uid(),label:'',type:'long_text',required:true,help_text:'',options:[]});sync();render();expanded.add(p.questions[p.questions.length-1].id);pages.querySelectorAll('.builder-page')[pi]?.querySelector('.builder-question:last-of-type input')?.focus();},'btn btn-primary'));
+        page.append(button('+ Add question',()=>{if(data.pages.reduce((n,p)=>n+p.questions.length,0)>=100){feedback.textContent=ui("Limit: 100 questions per form.");return;}p.questions.push({id:uid(),label:'',type:'long_text',required:true,help_text:'',options:[]});sync();render();expanded.add(p.questions[p.questions.length-1].id);pages.querySelectorAll('.builder-page')[pi]?.querySelector('.builder-question:last-of-type input')?.focus();},'btn btn-primary'));
         pages.append(page);
       });
     };
-    toolbar.append(button('+ Add page',()=>{if(data.pages.length>=20){feedback.textContent='Limit: 20 pages per form.';return;}data.pages.push({id:uid(),title:`Page ${data.pages.length+1}`,description:'',questions:[]});sync();render();pages.lastElementChild?.querySelector('input')?.focus();}),button('Preview form',()=>{const opening=preview.hidden;renderPreview();preview.hidden=!opening;if(opening)preview.scrollIntoView({block:'start',behavior:'smooth'});}));
+    toolbar.append(button('+ Add page',()=>{if(data.pages.length>=20){feedback.textContent=ui("Limit: 20 pages per form.");return;}data.pages.push({id:uid(),title:`Page ${data.pages.length+1}`,description:'',questions:[]});sync();render();pages.lastElementChild?.querySelector('input')?.focus();}),button('Preview form',()=>{const opening=preview.hidden;renderPreview();preview.hidden=!opening;if(opening)preview.scrollIntoView({block:'start',behavior:'smooth'});}));
     root.append(toolbar,feedback,pages,preview);render();sync();
     form.addEventListener('invalid',event=>{const question=event.target.closest('.builder-question');if(question)question.open=true;},true);
-    form.addEventListener('submit',event=>{sync();if(data.pages.some(p=>!p.questions.length)){event.preventDefault();feedback.textContent='Add at least one question to every page.';feedback.scrollIntoView({block:'center'});}});
+    form.addEventListener('submit',event=>{sync();if(data.pages.some(p=>!p.questions.length)){event.preventDefault();feedback.textContent=ui("Add at least one question to every page.");feedback.scrollIntoView({block:'center'});}});
   });
+})();
+
 })();

@@ -1,4 +1,6 @@
 (() => {
+const ui = text => typeof gettext === 'function' ? gettext(text) : text;
+(() => {
   const cache = new Map();
   document.querySelectorAll('[data-diagnosis-picker]').forEach((picker) => {
     const form = picker.closest('form');
@@ -10,8 +12,8 @@
       const current = ++generation;
       const selected = changed ? new Set() : new Set([...choices.querySelectorAll('input:checked')].map(input => input.value));
       if (changed) choices.replaceChildren();
-      if (!client.value) { status.textContent = 'Choose a patient first.'; return; }
-      status.textContent = 'Loading patient diagnoses…';
+      if (!client.value) { status.textContent = ui("Choose a patient first."); return; }
+      status.textContent = ui("Loading patient diagnoses\u2026");
       try {
         const url = picker.dataset.optionsUrl.replace('/0/', `/${client.value}/`);
         if (!cache.has(url)) cache.set(url, fetch(url, { headers: { Accept: 'application/json' } }).then(response => {
@@ -29,7 +31,7 @@
         });
         status.textContent = rows.length ? 'Select this patient’s diagnoses. Manage diagnoses in their patient record.' : 'No active diagnoses for this patient. You can save a plan without diagnoses or add one in their patient record.';
       } catch (_) {
-        if (current === generation) status.textContent = 'Could not load diagnoses. Existing selections are retained; reload the page to try again.';
+        if (current === generation) status.textContent = ui("Could not load diagnoses. Existing selections are retained; reload the page to try again.");
       }
     }
     client.addEventListener('change', () => load(true));
@@ -43,4 +45,6 @@
     });
     else load();
   });
+})();
+
 })();

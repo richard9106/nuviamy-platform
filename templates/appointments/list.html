@@ -1,35 +1,36 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
-<html lang="en">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Appointments | NuviaMy</title>
+  <title>{% translate "Appointments | NuviaMy" %}</title>
   <link rel="stylesheet" href="{% static 'dashboard.css' %}">
   <link rel="stylesheet" href="{% static 'appointment-editor.css' %}">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page calendar-workspace">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page calendar-workspace">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Practice calendar' card_text='Appointments are scoped to your practice and validated before save.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
         <div class="quick-actions">
-          {% if workspace_permissions.clients.create %}<a class="btn btn-soft" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">+ New client</a>{% endif %}
-          {% if workspace_permissions.appointments.create %}<a class="btn btn-primary" href="{% url 'appointments:create' %}?date={{ calendar_anchor_date|date:'Y-m-d' }}&next={{ request.get_full_path|urlencode }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ calendar_anchor_date|date:'Y-m-d' }}">+ New appointment</a>{% endif %}
-          {% if workspace_permissions.clients.view %}<a class="btn btn-soft" href="{% url 'clients:list' %}">Client directory</a>{% endif %}
+          {% if workspace_permissions.clients.create %}<a class="btn btn-soft" href="{% url 'clients:create' %}" data-modal-target="client-create-modal">{% translate "+ New client" %}</a>{% endif %}
+          {% if workspace_permissions.appointments.create %}<a class="btn btn-primary" href="{% url 'appointments:create' %}?date={{ calendar_anchor_date|date:'Y-m-d'|unlocalize }}&next={{ request.get_full_path|urlencode|unlocalize }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ calendar_anchor_date|date:'Y-m-d'|unlocalize }}">{% translate "+ New appointment" %}</a>{% endif %}
+          {% if workspace_permissions.clients.view %}<a class="btn btn-soft" href="{% url 'clients:list' %}">{% translate "Client directory" %}</a>{% endif %}
         </div>
         {% include 'partials/message_bell.html' %}{% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu">
           <summary>{{ request.user.first_name|default:request.user.username }}</summary>
           <div class="profile-menu-panel">
-            <a href="{% url 'profile_settings' %}">Profile settings</a>
+            <a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>
             {% if request.user.is_staff %}
-              <a href="/admin/">Admin</a>
+              <a href="/admin/">{% translate "Admin" %}</a>
             {% endif %}
             <form method="post" action="{% url 'logout' %}">
               {% csrf_token %}
-              <button type="submit">Sign out</button>
+              <button type="submit">{% translate "Sign out" %}</button>
             </form>
           </div>
         </details>
@@ -37,14 +38,14 @@
 
       <header class="topbar compact-topbar">
         <div>
-          <p class="eyebrow">Appointments</p>
-          <h1>{% if calendar_view == "list" %}{% if can_manage_sessions %}Practice appointments{% else %}Your appointments{% endif %}{% else %}Practice Calendar{% endif %}</h1>
+          <p class="eyebrow">{% translate "Appointments" %}</p>
+          <h1>{% if calendar_view == "list" %}{% if can_manage_sessions %}{% translate "Practice appointments" %}{% else %}{% translate "Your appointments" %}{% endif %}{% else %}{% translate "Practice Calendar" %}{% endif %}</h1>
         </div>
-        <nav class="calendar-view-tabs appointment-display-switch" aria-label="Appointment display"><a href="{{ session_calendar_url }}" {% if calendar_view != 'list' and calendar_view != 'agenda' %}class="active" aria-current="page"{% endif %}>Calendar</a><a href="{{ session_list_url }}" {% if calendar_view == 'list' %}class="active" aria-current="page"{% endif %}>List</a><a href="{{ agenda_view_url }}" {% if calendar_view == 'agenda' %}class="active" aria-current="page"{% endif %}>Agenda</a></nav>
+        <nav class="calendar-view-tabs appointment-display-switch" aria-label="{% filter force_escape %}{% translate "Appointment display" %}{% endfilter %}"><a href="{{ session_calendar_url|unlocalize }}" {% if calendar_view != 'list' and calendar_view != 'agenda' %}class="active" aria-current="page"{% endif %}>{% translate "Calendar" %}</a><a href="{{ session_list_url|unlocalize }}" {% if calendar_view == 'list' %}class="active" aria-current="page"{% endif %}>{% translate "List" %}</a><a href="{{ agenda_view_url|unlocalize }}" {% if calendar_view == 'agenda' %}class="active" aria-current="page"{% endif %}>{% translate "Agenda" %}</a></nav>
       </header>
 
       {% if messages %}
-        <section class="message-list" aria-label="Appointment messages">
+        <section class="message-list" aria-label="{% filter force_escape %}{% translate "Appointment messages" %}{% endfilter %}">
           {% for message in messages %}<div class="form-error">{{ message }}</div>{% endfor %}
         </section>
       {% endif %}
@@ -52,109 +53,109 @@
       {% if calendar_view == 'list' %}
       {% include 'appointments/session_list.html' %}
       {% else %}
-      <div class="calendar-move-feedback" data-calendar-move-feedback role="status" hidden><span data-calendar-move-message></span><button type="button" class="btn btn-soft" data-calendar-refresh hidden>Refresh calendar</button></div>
+      <div class="calendar-move-feedback" data-calendar-move-feedback role="status" hidden><span data-calendar-move-message></span><button type="button" class="btn btn-soft" data-calendar-refresh hidden>{% translate "Refresh calendar" %}</button></div>
       <section class="calendar-layout">
         <article class="panel calendar-panel">
           <div class="panel-head calendar-head">
             <div>
               <h2>{{ calendar_period_label }}</h2>
-              <p>Shaded hours are outside practice availability.</p>
+              <p>{% translate "Shaded hours are outside practice availability." %}</p>
             </div>
             <div class="calendar-actions">
-              <div class="calendar-availability-actions" role="group" aria-label="Practice availability">
-              {% if workspace_permissions.appointments.edit %}<button class="btn btn-soft" type="button" title="Set availability" data-modal-target="{% if workspace_permissions.appointments.create %}appointment-create-modal{% else %}availability-modal{% endif %}" data-editor-open="availability" data-availability-date="{{ calendar_anchor_date|date:'Y-m-d' }}">Set availability</button>{% endif %}
-              <button class="btn btn-soft" type="button" data-modal-target="availability-changes">Review availability</button>
+              <div class="calendar-availability-actions" role="group" aria-label="{% filter force_escape %}{% translate "Practice availability" %}{% endfilter %}">
+              {% if workspace_permissions.appointments.edit %}<button class="btn btn-soft" type="button" title="{% filter force_escape %}{% translate "Set availability" %}{% endfilter %}" data-modal-target="{% if workspace_permissions.appointments.create %}appointment-create-modal{% else %}availability-modal{% endif %}" data-editor-open="availability" data-availability-date="{{ calendar_anchor_date|date:'Y-m-d'|unlocalize }}">{% translate "Set availability" %}</button>{% endif %}
+              <button class="btn btn-soft" type="button" data-modal-target="availability-changes">{% translate "Review availability" %}</button>
               </div>
-              <nav class="calendar-period-nav" aria-label="Calendar period">
-              <a class="btn btn-secondary" href="{{ previous_period_url }}" aria-label="Previous period" title="Previous period">‹</a>
-              <a class="btn btn-soft" href="{{ today_period_url }}">Today</a>
-              <a class="btn btn-secondary" href="{{ next_period_url }}" aria-label="Next period" title="Next period">›</a>
+              <nav class="calendar-period-nav" aria-label="{% filter force_escape %}{% translate "Calendar period" %}{% endfilter %}">
+              <a class="btn btn-secondary" href="{{ previous_period_url|unlocalize }}" aria-label="{% filter force_escape %}{% translate "Previous period" %}{% endfilter %}" title="{% filter force_escape %}{% translate "Previous period" %}{% endfilter %}">‹</a>
+              <a class="btn btn-soft" href="{{ today_period_url|unlocalize }}">{% translate "Today" %}</a>
+              <a class="btn btn-secondary" href="{{ next_period_url|unlocalize }}" aria-label="{% filter force_escape %}{% translate "Next period" %}{% endfilter %}" title="{% filter force_escape %}{% translate "Next period" %}{% endfilter %}">›</a>
               </nav>
             </div>
           </div>
 
           <div class="calendar-controls">
             <div class="calendar-control-row">
-              <form class="calendar-filter-bar" method="get" aria-label="Filter appointments">
-                <input type="hidden" name="view" value="{{ calendar_view }}">
-                {% if request.GET.date %}<input type="hidden" name="date" value="{{ request.GET.date }}">{% endif %}
-                {% if request.GET.month %}<input type="hidden" name="month" value="{{ request.GET.month }}">{% endif %}
-                <input class="calendar-search" name="q" type="search" value="{{ calendar_filters.q }}" placeholder="Name or email" aria-label="Client name or email">
+              <form class="calendar-filter-bar" method="get" aria-label="{% filter force_escape %}{% translate "Filter appointments" %}{% endfilter %}">
+                <input type="hidden" name="view" value="{{ calendar_view|unlocalize }}">
+                {% if request.GET.date %}<input type="hidden" name="date" value="{{ request.GET.date|unlocalize }}">{% endif %}
+                {% if request.GET.month %}<input type="hidden" name="month" value="{{ request.GET.month|unlocalize }}">{% endif %}
+                <input class="calendar-search" name="q" type="search" value="{{ calendar_filters.q|unlocalize }}" placeholder="{% filter force_escape %}{% translate "Name or email" %}{% endfilter %}" aria-label="{% filter force_escape %}{% translate "Client name or email" %}{% endfilter %}">
                 <details class="calendar-more-filters">
-                  <summary aria-controls="calendar-filter-fields">More filters</summary>
-                  <div class="calendar-filter-fields" id="calendar-filter-fields">{% if can_manage_sessions %}<div class="field"><label for="calendar-filter-therapist">Therapist</label><select id="calendar-filter-therapist" name="therapist"><option value="">All therapists</option>{% for therapist in appointment_therapists %}<option value="{{ therapist.pk }}" {% if calendar_filters.therapist == therapist.pk|stringformat:'s' %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>{% endif %}<div class="field"><label for="calendar-filter-status">Status</label><select id="calendar-filter-status" name="status"><option value="">All statuses</option>{% for value,label in appointment_status_choices %}<option value="{{ value }}" {% if calendar_filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="field"><label for="calendar-filter-type">Type</label><select id="calendar-filter-type" name="appointment_type"><option value="">All types</option>{% for value,label in appointment_type_choices %}<option value="{{ value }}" {% if calendar_filters.appointment_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="field"><label for="calendar-filter-sync">Google sync</label><select id="calendar-filter-sync" name="sync_status"><option value="">Any sync status</option>{% for value,label in sync_status_choices %}<option value="{{ value }}" {% if calendar_filters.sync_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></div>
+                  <summary aria-controls="calendar-filter-fields">{% translate "More filters" %}</summary>
+                  <div class="calendar-filter-fields" id="calendar-filter-fields">{% if can_manage_sessions %}<div class="field"><label for="calendar-filter-therapist">{% translate "Therapist" %}</label><select id="calendar-filter-therapist" name="therapist"><option value="">{% translate "All therapists" %}</option>{% for therapist in appointment_therapists %}<option value="{{ therapist.pk|unlocalize }}" {% if calendar_filters.therapist == therapist.pk|stringformat:'s' %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>{% endif %}<div class="field"><label for="calendar-filter-status">{% translate "Status" %}</label><select id="calendar-filter-status" name="status"><option value="">{% translate "All statuses" %}</option>{% for value,label in appointment_status_choices %}<option value="{{ value|unlocalize }}" {% if calendar_filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="field"><label for="calendar-filter-type">{% translate "Type" %}</label><select id="calendar-filter-type" name="appointment_type"><option value="">{% translate "All types" %}</option>{% for value,label in appointment_type_choices %}<option value="{{ value|unlocalize }}" {% if calendar_filters.appointment_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="field"><label for="calendar-filter-sync">{% translate "Google sync" %}</label><select id="calendar-filter-sync" name="sync_status"><option value="">{% translate "Any sync status" %}</option>{% for value,label in sync_status_choices %}<option value="{{ value|unlocalize }}" {% if calendar_filters.sync_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></div>
                 </details>
-                <button class="calendar-search-submit btn btn-soft" type="submit" aria-label="Search appointments" title="Search appointments">
+                <button class="calendar-search-submit btn btn-soft" type="submit" aria-label="{% filter force_escape %}{% translate "Search appointments" %}{% endfilter %}" title="{% filter force_escape %}{% translate "Search appointments" %}{% endfilter %}">
                   <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
                 </button>
-                <a class="btn btn-secondary" href="{% url 'appointments:list' %}?view=week">Clear</a>
+                <a class="btn btn-secondary" href="{% url 'appointments:list' %}?view=week">{% translate "Clear" %}</a>
               </form>
 
-              <nav class="calendar-view-tabs" aria-label="Calendar views">
-                <a class="{% if calendar_view == 'day' %}active{% endif %}" href="{{ day_view_url }}">Day</a>
-                <a class="{% if calendar_view == 'week' %}active{% endif %}" href="{{ week_view_url }}">Week</a>
-                <a class="{% if calendar_view == 'month' %}active{% endif %}" href="{{ month_view_url }}">Month</a>
+              <nav class="calendar-view-tabs" aria-label="{% filter force_escape %}{% translate "Calendar views" %}{% endfilter %}">
+                <a class="{% if calendar_view == 'day' %}active{% endif %}" href="{{ day_view_url|unlocalize }}">{% translate "Day" %}</a>
+                <a class="{% if calendar_view == 'week' %}active{% endif %}" href="{{ week_view_url|unlocalize }}">{% translate "Week" %}</a>
+                <a class="{% if calendar_view == 'month' %}active{% endif %}" href="{{ month_view_url|unlocalize }}">{% translate "Month" %}</a>
               </nav>
             </div>
           </div>
 
-          <ul class="calendar-color-legend" aria-label="Appointment color guide">
-            <li><span class="calendar-swatch calendar-timing-past" aria-hidden="true"></span>Past session</li>
-            <li><span class="calendar-swatch calendar-timing-soon" aria-hidden="true"></span>In progress / next 24 hours</li>
-            <li><span class="calendar-swatch calendar-timing-future" aria-hidden="true"></span>More than 24 hours away</li>
-            <li><span class="calendar-swatch calendar-timing-cancelled" aria-hidden="true"></span>Cancelled</li>
-            <li><span class="calendar-swatch calendar-timing-no_show" aria-hidden="true"></span>No show</li>
+          <ul class="calendar-color-legend" aria-label="{% filter force_escape %}{% translate "Appointment color guide" %}{% endfilter %}">
+            <li><span class="calendar-swatch calendar-timing-past" aria-hidden="true"></span>{% translate "Past session" %}</li>
+            <li><span class="calendar-swatch calendar-timing-soon" aria-hidden="true"></span>{% translate "In progress / next 24 hours" %}</li>
+            <li><span class="calendar-swatch calendar-timing-future" aria-hidden="true"></span>{% translate "More than 24 hours away" %}</li>
+            <li><span class="calendar-swatch calendar-timing-cancelled" aria-hidden="true"></span>{% translate "Cancelled" %}</li>
+            <li><span class="calendar-swatch calendar-timing-no_show" aria-hidden="true"></span>{% translate "No show" %}</li>
           </ul>
           {% if calendar_view == 'agenda' %}
 
-            <div class="calendar-agenda" aria-label="Appointment agenda">
+            <div class="calendar-agenda" aria-label="{% filter force_escape %}{% translate "Appointment agenda" %}{% endfilter %}">
               {% for day in calendar_agenda_days %}
-                <section class="agenda-day"><div class="agenda-day-head"><h3>{{ day.date|date:"l, M j" }}</h3>{% if workspace_permissions.appointments.create %}<a class="btn btn-soft" href="{% url 'appointments:create' %}?date={{ day.date|date:'Y-m-d' }}&next={{ request.get_full_path|urlencode }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ day.date|date:'Y-m-d' }}">+ Appointment</a>{% endif %}</div>
-                {% for item in day.calendar_events %}<article class="agenda-session"><div class="agenda-time"><strong>{{ item.starts_at|time:'g:i A' }}</strong><span>{{ item.ends_at|time:'g:i A' }}</span></div><div class="agenda-session-info">{% if workspace_permissions.appointments.edit %}<a href="{% url 'appointments:event_edit' item.pk %}?next={{ request.get_full_path|urlencode }}">{{ item.title }}</a>{% else %}<strong>{{ item.title }}</strong>{% endif %}<span>{{ item.therapist }} · Event</span></div></article>{% endfor %}
-                {% for appointment in day.appointments %}<article data-calendar-timing data-starts-at="{{ appointment.starts_at|date:'c' }}" data-ends-at="{{ appointment.ends_at|date:'c' }}" data-session-status="{{ appointment.status }}" class="agenda-session{% if appointment.documentation_pending %} documentation-pending{% endif %} calendar-timing-{{ appointment.calendar_phase }}">
-                  <div class="agenda-time"><strong>{{ appointment.starts_at|time:"g:i A" }}</strong><span>{{ appointment.ends_at|time:"g:i A" }}</span></div>
-                  <div class="agenda-session-info">{% if appointment.session_kind == "initial_consultation" %}<span class="badge brand">Initial consultation</span>{% endif %}<strong>{% if workspace_permissions.appointments.edit %}<a href="{% url 'appointments:edit' appointment.pk %}?next={{ request.get_full_path|urlencode }}" data-modal-target="appointment-modal-{{ appointment.pk }}">{{ appointment.client }}</a>{% elif workspace_permissions.clients.view %}<a href="{% url 'clients:detail' appointment.client_id %}">{{ appointment.client }}</a>{% else %}{{ appointment.client }}{% endif %}</strong><span>{{ appointment.therapist }} · {{ appointment.get_appointment_type_display }}</span></div>
-                  <div class="agenda-session-status">{% include "telehealth/link.html" %}<span class="badge">{{ appointment.get_status_display }}</span>{% if appointment.documentation_pending %}<span class="session-documentation-label">{% if appointment.has_session_note %}Signature pending{% else %}Note missing{% endif %}</span>{% elif appointment.has_signed_note %}<span class="badge success">Signed</span>{% endif %}</div>
-                </article>{% empty %}<p class="agenda-empty">No appointments.</p>{% endfor %}</section>
+                <section class="agenda-day"><div class="agenda-day-head"><h3>{{ day.date|regional_date:"l, M j" }}</h3>{% if workspace_permissions.appointments.create %}<a class="btn btn-soft" href="{% url 'appointments:create' %}?date={{ day.date|date:'Y-m-d'|unlocalize }}&next={{ request.get_full_path|urlencode|unlocalize }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ day.date|date:'Y-m-d'|unlocalize }}">{% translate "+ Appointment" %}</a>{% endif %}</div>
+                {% for item in day.calendar_events %}<article class="agenda-session"><div class="agenda-time"><strong>{{ item.starts_at|regional_time:'g:i A' }}</strong><span>{{ item.ends_at|regional_time:'g:i A' }}</span></div><div class="agenda-session-info">{% if workspace_permissions.appointments.edit %}<a href="{% url 'appointments:event_edit' item.pk %}?next={{ request.get_full_path|urlencode|unlocalize }}">{{ item.title }}</a>{% else %}<strong>{{ item.title }}</strong>{% endif %}<span>{{ item.therapist }} {% translate "· Event" %}</span></div></article>{% endfor %}
+                {% for appointment in day.appointments %}<article data-calendar-timing data-starts-at="{{ appointment.starts_at|date:'c'|unlocalize }}" data-ends-at="{{ appointment.ends_at|date:'c'|unlocalize }}" data-session-status="{{ appointment.status|unlocalize }}" class="agenda-session{% if appointment.documentation_pending %} documentation-pending{% endif %} calendar-timing-{{ appointment.calendar_phase|unlocalize }}">
+                  <div class="agenda-time"><strong>{{ appointment.starts_at|regional_time:"g:i A" }}</strong><span>{{ appointment.ends_at|regional_time:"g:i A" }}</span></div>
+                  <div class="agenda-session-info">{% if appointment.session_kind == "initial_consultation" %}<span class="badge brand">{% translate "Initial consultation" %}</span>{% endif %}<strong>{% if workspace_permissions.appointments.edit %}<a href="{% url 'appointments:edit' appointment.pk %}?next={{ request.get_full_path|urlencode|unlocalize }}" data-modal-target="appointment-modal-{{ appointment.pk|unlocalize }}">{{ appointment.client }}</a>{% elif workspace_permissions.clients.view %}<a href="{% url 'clients:detail' appointment.client_id %}">{{ appointment.client }}</a>{% else %}{{ appointment.client }}{% endif %}</strong><span>{{ appointment.therapist }} · {{ appointment.get_appointment_type_display }}</span></div>
+                  <div class="agenda-session-status">{% include "telehealth/link.html" %}<span class="badge">{{ appointment.get_status_display }}</span>{% if appointment.documentation_pending %}<span class="session-documentation-label">{% if appointment.has_session_note %}{% translate "Signature pending" %}{% else %}{% translate "Note missing" %}{% endif %}</span>{% elif appointment.has_signed_note %}<span class="badge success">{% translate "Signed" %}</span>{% endif %}</div>
+                </article>{% empty %}<p class="agenda-empty">{% translate "No appointments." %}</p>{% endfor %}</section>
               {% endfor %}
             </div>
           {% elif calendar_view == 'day' %}
-            <div class="gcal-day" aria-label="Day appointment schedule">
+            <div class="gcal-day" aria-label="{% filter force_escape %}{% translate "Day appointment schedule" %}{% endfilter %}">
               <aside class="gcal-time-labels" aria-hidden="true">
                 {% for hour in calendar_hours %}<span>{{ hour|time:"g A" }}</span>{% endfor %}
               </aside>
-              <section class="gcal-day-column" style="--calendar-grid-height: {{ calendar_grid_height }}px;" data-drop-date="{{ calendar_anchor_date|date:'Y-m-d' }}" data-availability-configured="{% if calendar_day_availability_configured %}1{% else %}0{% endif %}" data-availability-ranges="{{ calendar_day_availability_ranges }}">
-                <div class="gcal-day-head"><div class="gcal-date-heading"><strong>{{ calendar_anchor_date|date:"D" }}</strong><span>{{ calendar_anchor_date|date:"j" }}</span></div>{% if workspace_permissions.appointments.edit %}<button class="calendar-add" type="button" title="Set availability" data-modal-target="{% if workspace_permissions.appointments.create %}appointment-create-modal{% else %}availability-modal{% endif %}" data-editor-open="availability" data-availability-date="{{ calendar_anchor_date|date:'Y-m-d' }}" aria-label="Set availability on {{ calendar_anchor_date|date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='availability' %}</button>{% endif %}{% if workspace_permissions.appointments.create %}<a class="calendar-add" title="Add appointment" href="{% url 'appointments:create' %}?date={{ calendar_anchor_date|date:'Y-m-d' }}&next={{ request.get_full_path|urlencode }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ calendar_anchor_date|date:'Y-m-d' }}" aria-label="Add appointment on {{ calendar_anchor_date|date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='add' %}</a>{% endif %}</div>
-                 <div class="gcal-time-grid">{% for hour in calendar_hours %}<span></span>{% endfor %}</div>{% for block in calendar_day_availability_blocks %}<div class="availability-block" style="{{ block.style }}"><span>Unavailable</span></div>{% endfor %}
-                {% if calendar_show_current_time and calendar_anchor_date == calendar_today %}<div class="gcal-now-line" style="top: calc(64px + {{ calendar_current_time_top }}px);"><span>Now</span></div>{% endif %}
+              <section class="gcal-day-column" style="--calendar-grid-height: {{ calendar_grid_height|unlocalize }}px;" data-drop-date="{{ calendar_anchor_date|date:'Y-m-d'|unlocalize }}" data-availability-configured="{% if calendar_day_availability_configured %}1{% else %}0{% endif %}" data-availability-ranges="{{ calendar_day_availability_ranges|unlocalize }}">
+                <div class="gcal-day-head"><div class="gcal-date-heading"><strong>{{ calendar_anchor_date|date:"D" }}</strong><span>{{ calendar_anchor_date|date:"j" }}</span></div>{% if workspace_permissions.appointments.edit %}<button class="calendar-add" type="button" title="{% filter force_escape %}{% translate "Set availability" %}{% endfilter %}" data-modal-target="{% if workspace_permissions.appointments.create %}appointment-create-modal{% else %}availability-modal{% endif %}" data-editor-open="availability" data-availability-date="{{ calendar_anchor_date|date:'Y-m-d'|unlocalize }}" aria-label="Set availability on {{ calendar_anchor_date|regional_date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='availability' %}</button>{% endif %}{% if workspace_permissions.appointments.create %}<a class="calendar-add" title="{% filter force_escape %}{% translate "Add appointment" %}{% endfilter %}" href="{% url 'appointments:create' %}?date={{ calendar_anchor_date|date:'Y-m-d'|unlocalize }}&next={{ request.get_full_path|urlencode|unlocalize }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ calendar_anchor_date|date:'Y-m-d'|unlocalize }}" aria-label="Add appointment on {{ calendar_anchor_date|regional_date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='add' %}</a>{% endif %}</div>
+                 <div class="gcal-time-grid">{% for hour in calendar_hours %}<span></span>{% endfor %}</div>{% for block in calendar_day_availability_blocks %}<div class="availability-block" style="{{ block.style|unlocalize }}"><span>{% translate "Unavailable" %}</span></div>{% endfor %}
+                {% if calendar_show_current_time and calendar_anchor_date == calendar_today %}<div class="gcal-now-line" style="top: calc(64px + {{ calendar_current_time_top|unlocalize }}px);"><span>{% translate "Now" %}</span></div>{% endif %}
                 {% for event in calendar_day_nonclinical_events %}{% include 'appointments/partials/calendar_event.html' with item=event.appointment timed=True %}{% endfor %}
                 {% for event in calendar_day_timed_events %}
                   {% with appointment=event.appointment %}
-                    <a data-calendar-timing data-starts-at="{{ appointment.starts_at|date:'c' }}" data-ends-at="{{ appointment.ends_at|date:'c' }}" data-session-status="{{ appointment.status }}" class="gcal-event calendar-timing-{{ appointment.calendar_phase }}{% if event.compact %} gcal-event-compact{% endif %}" style="{{ event.style }}" title="{{ appointment.client }} · {{ appointment.get_session_kind_display }} · {{ appointment.starts_at|time:'g:i A' }}–{{ appointment.ends_at|time:'g:i A' }} · {{ appointment.get_appointment_type_display }} · {{ appointment.get_status_display }}" aria-label="{{ appointment.client }} · {{ appointment.get_session_kind_display }} · {{ appointment.starts_at|time:'g:i A' }}–{{ appointment.ends_at|time:'g:i A' }} · {{ appointment.get_appointment_type_display }} · {{ appointment.get_status_display }}" {% if workspace_permissions.appointments.edit %}href="{% url 'appointments:edit' appointment.pk %}?next={{ request.get_full_path|urlencode }}" data-modal-target="appointment-modal-{{ appointment.pk }}" draggable="true"{% elif workspace_permissions.clients.view %}href="{% url 'clients:detail' appointment.client_id %}"{% endif %} {% if workspace_permissions.appointments.edit %}data-draggable-appointment data-appointment-title="{{ appointment.client }}" data-appointment-time="{{ appointment.starts_at|date:'H:i' }}" data-appointment-duration="{{ appointment.duration_minutes }}" data-reschedule-url="{% url 'appointments:reschedule' appointment.pk %}"{% endif %}>
-                      {% if event.compact %}<strong>{{ appointment.client }}</strong><span>{{ appointment.starts_at|time:"g:i A" }}</span>{% else %}<strong>{{ appointment.client }}</strong>{% if appointment.session_kind == "initial_consultation" %}<small>Initial consultation</small>{% endif %}<span>{{ appointment.starts_at|time:"g:i A" }} - {{ appointment.ends_at|time:"g:i A" }}</span><small>{{ appointment.get_appointment_type_display }}</small>{% endif %}
+                    <a data-calendar-timing data-starts-at="{{ appointment.starts_at|date:'c'|unlocalize }}" data-ends-at="{{ appointment.ends_at|date:'c'|unlocalize }}" data-session-status="{{ appointment.status|unlocalize }}" class="gcal-event calendar-timing-{{ appointment.calendar_phase|unlocalize }}{% if event.compact %} gcal-event-compact{% endif %}" style="{{ event.style|unlocalize }}" title="{{ appointment.client }} · {{ appointment.get_session_kind_display }} · {{ appointment.starts_at|regional_time:'g:i A' }}–{{ appointment.ends_at|regional_time:'g:i A' }} · {{ appointment.get_appointment_type_display }} · {{ appointment.get_status_display }}" aria-label="{{ appointment.client }} · {{ appointment.get_session_kind_display }} · {{ appointment.starts_at|regional_time:'g:i A' }}–{{ appointment.ends_at|regional_time:'g:i A' }} · {{ appointment.get_appointment_type_display }} · {{ appointment.get_status_display }}" {% if workspace_permissions.appointments.edit %}href="{% url 'appointments:edit' appointment.pk %}?next={{ request.get_full_path|urlencode|unlocalize }}" data-modal-target="appointment-modal-{{ appointment.pk|unlocalize }}" draggable="true"{% elif workspace_permissions.clients.view %}href="{% url 'clients:detail' appointment.client_id %}"{% endif %} {% if workspace_permissions.appointments.edit %}data-draggable-appointment data-appointment-title="{{ appointment.client|unlocalize }}" data-appointment-time="{{ appointment.starts_at|date:'H:i'|unlocalize }}" data-appointment-duration="{{ appointment.duration_minutes|unlocalize }}" data-reschedule-url="{% url 'appointments:reschedule' appointment.pk %}"{% endif %}>
+                      {% if event.compact %}<strong>{{ appointment.client }}</strong><span>{{ appointment.starts_at|regional_time:"g:i A" }}</span>{% else %}<strong>{{ appointment.client }}</strong>{% if appointment.session_kind == "initial_consultation" %}<small>{% translate "Initial consultation" %}</small>{% endif %}<span>{{ appointment.starts_at|regional_time:"g:i A" }} - {{ appointment.ends_at|regional_time:"g:i A" }}</span><small>{{ appointment.get_appointment_type_display }}</small>{% endif %}
                     </a>
                   {% endwith %}
                 {% empty %}
-                  <p class="empty-state gcal-empty">No appointments scheduled for this day.</p>
+                  <p class="empty-state gcal-empty">{% translate "No appointments scheduled for this day." %}</p>
                 {% endfor %}
               </section>
             </div>
           {% elif calendar_view == 'week' %}
-            <div class="gcal-week" aria-label="Week appointment schedule">
+            <div class="gcal-week" aria-label="{% filter force_escape %}{% translate "Week appointment schedule" %}{% endfilter %}">
               <aside class="gcal-time-labels" aria-hidden="true">
                 {% for hour in calendar_hours %}<span>{{ hour|time:"g A" }}</span>{% endfor %}
               </aside>
-              <div class="gcal-week-columns" style="--calendar-grid-height: {{ calendar_grid_height }}px;">
+              <div class="gcal-week-columns" style="--calendar-grid-height: {{ calendar_grid_height|unlocalize }}px;">
                 {% for day in calendar_week_days %}
-                  <section class="gcal-day-column{% if day.is_today %} today{% endif %}" data-drop-date="{{ day.date|date:'Y-m-d' }}" data-availability-configured="{% if day.availability_configured %}1{% else %}0{% endif %}" data-availability-ranges="{{ day.availability_ranges }}">
-                    <div class="gcal-day-head"><div class="gcal-date-heading"><strong>{{ day.date|date:"D" }}</strong><span>{{ day.date|date:"j" }}</span></div>{% if workspace_permissions.appointments.edit %}<button class="calendar-add" type="button" title="Set availability" data-modal-target="{% if workspace_permissions.appointments.create %}appointment-create-modal{% else %}availability-modal{% endif %}" data-editor-open="availability" data-availability-date="{{ day.date|date:'Y-m-d' }}" aria-label="Set availability on {{ day.date|date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='availability' %}</button>{% endif %}{% if workspace_permissions.appointments.create %}<a class="calendar-add" title="Add appointment" href="{% url 'appointments:create' %}?date={{ day.date|date:'Y-m-d' }}&next={{ request.get_full_path|urlencode }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ day.date|date:'Y-m-d' }}" aria-label="Add appointment on {{ day.date|date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='add' %}</a>{% endif %}</div>
-                     <div class="gcal-time-grid">{% for hour in calendar_hours %}<span></span>{% endfor %}</div>{% for block in day.availability_blocks %}<div class="availability-block" style="{{ block.style }}"><span>Unavailable</span></div>{% endfor %}
-                    {% if calendar_show_current_time and day.date == calendar_today %}<div class="gcal-now-line" style="top: calc(64px + {{ calendar_current_time_top }}px);"><span>Now</span></div>{% endif %}
+                  <section class="gcal-day-column{% if day.is_today %} today{% endif %}" data-drop-date="{{ day.date|date:'Y-m-d'|unlocalize }}" data-availability-configured="{% if day.availability_configured %}1{% else %}0{% endif %}" data-availability-ranges="{{ day.availability_ranges|unlocalize }}">
+                    <div class="gcal-day-head"><div class="gcal-date-heading"><strong>{{ day.date|date:"D" }}</strong><span>{{ day.date|date:"j" }}</span></div>{% if workspace_permissions.appointments.edit %}<button class="calendar-add" type="button" title="{% filter force_escape %}{% translate "Set availability" %}{% endfilter %}" data-modal-target="{% if workspace_permissions.appointments.create %}appointment-create-modal{% else %}availability-modal{% endif %}" data-editor-open="availability" data-availability-date="{{ day.date|date:'Y-m-d'|unlocalize }}" aria-label="Set availability on {{ day.date|regional_date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='availability' %}</button>{% endif %}{% if workspace_permissions.appointments.create %}<a class="calendar-add" title="{% filter force_escape %}{% translate "Add appointment" %}{% endfilter %}" href="{% url 'appointments:create' %}?date={{ day.date|date:'Y-m-d'|unlocalize }}&next={{ request.get_full_path|urlencode|unlocalize }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ day.date|date:'Y-m-d'|unlocalize }}" aria-label="Add appointment on {{ day.date|regional_date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='add' %}</a>{% endif %}</div>
+                     <div class="gcal-time-grid">{% for hour in calendar_hours %}<span></span>{% endfor %}</div>{% for block in day.availability_blocks %}<div class="availability-block" style="{{ block.style|unlocalize }}"><span>{% translate "Unavailable" %}</span></div>{% endfor %}
+                    {% if calendar_show_current_time and day.date == calendar_today %}<div class="gcal-now-line" style="top: calc(64px + {{ calendar_current_time_top|unlocalize }}px);"><span>{% translate "Now" %}</span></div>{% endif %}
                     {% for event in day.nonclinical_timed_events %}{% include 'appointments/partials/calendar_event.html' with item=event.appointment timed=True %}{% endfor %}
                     {% for event in day.timed_events %}
                       {% with appointment=event.appointment %}
-                        <a data-calendar-timing data-starts-at="{{ appointment.starts_at|date:'c' }}" data-ends-at="{{ appointment.ends_at|date:'c' }}" data-session-status="{{ appointment.status }}" class="gcal-event calendar-timing-{{ appointment.calendar_phase }}{% if event.compact %} gcal-event-compact{% endif %}" style="{{ event.style }}" title="{{ appointment.client }} · {{ appointment.get_session_kind_display }} · {{ appointment.starts_at|time:'g:i A' }}–{{ appointment.ends_at|time:'g:i A' }} · {{ appointment.get_appointment_type_display }} · {{ appointment.get_status_display }}" aria-label="{{ appointment.client }} · {{ appointment.get_session_kind_display }} · {{ appointment.starts_at|time:'g:i A' }}–{{ appointment.ends_at|time:'g:i A' }} · {{ appointment.get_appointment_type_display }} · {{ appointment.get_status_display }}" {% if workspace_permissions.appointments.edit %}href="{% url 'appointments:edit' appointment.pk %}?next={{ request.get_full_path|urlencode }}" data-modal-target="appointment-modal-{{ appointment.pk }}" draggable="true"{% elif workspace_permissions.clients.view %}href="{% url 'clients:detail' appointment.client_id %}"{% endif %} {% if workspace_permissions.appointments.edit %}data-draggable-appointment data-appointment-title="{{ appointment.client }}" data-appointment-time="{{ appointment.starts_at|date:'H:i' }}" data-appointment-duration="{{ appointment.duration_minutes }}" data-reschedule-url="{% url 'appointments:reschedule' appointment.pk %}"{% endif %}>
-                          <strong>{{ appointment.client }}</strong>{% if appointment.session_kind == "initial_consultation" %}<small>Initial consultation</small>{% endif %}<span>{{ appointment.starts_at|time:"g:i A" }}</span>
+                        <a data-calendar-timing data-starts-at="{{ appointment.starts_at|date:'c'|unlocalize }}" data-ends-at="{{ appointment.ends_at|date:'c'|unlocalize }}" data-session-status="{{ appointment.status|unlocalize }}" class="gcal-event calendar-timing-{{ appointment.calendar_phase|unlocalize }}{% if event.compact %} gcal-event-compact{% endif %}" style="{{ event.style|unlocalize }}" title="{{ appointment.client }} · {{ appointment.get_session_kind_display }} · {{ appointment.starts_at|regional_time:'g:i A' }}–{{ appointment.ends_at|regional_time:'g:i A' }} · {{ appointment.get_appointment_type_display }} · {{ appointment.get_status_display }}" aria-label="{{ appointment.client }} · {{ appointment.get_session_kind_display }} · {{ appointment.starts_at|regional_time:'g:i A' }}–{{ appointment.ends_at|regional_time:'g:i A' }} · {{ appointment.get_appointment_type_display }} · {{ appointment.get_status_display }}" {% if workspace_permissions.appointments.edit %}href="{% url 'appointments:edit' appointment.pk %}?next={{ request.get_full_path|urlencode|unlocalize }}" data-modal-target="appointment-modal-{{ appointment.pk|unlocalize }}" draggable="true"{% elif workspace_permissions.clients.view %}href="{% url 'clients:detail' appointment.client_id %}"{% endif %} {% if workspace_permissions.appointments.edit %}data-draggable-appointment data-appointment-title="{{ appointment.client|unlocalize }}" data-appointment-time="{{ appointment.starts_at|date:'H:i'|unlocalize }}" data-appointment-duration="{{ appointment.duration_minutes|unlocalize }}" data-reschedule-url="{% url 'appointments:reschedule' appointment.pk %}"{% endif %}>
+                          <strong>{{ appointment.client }}</strong>{% if appointment.session_kind == "initial_consultation" %}<small>{% translate "Initial consultation" %}</small>{% endif %}<span>{{ appointment.starts_at|regional_time:"g:i A" }}</span>
                         </a>
                       {% endwith %}
                     {% endfor %}
@@ -163,26 +164,26 @@
               </div>
             </div>
           {% else %}
-            <div class="calendar-grid" aria-label="Appointment calendar">
+            <div class="calendar-grid" aria-label="{% filter force_escape %}{% translate "Appointment calendar" %}{% endfilter %}">
               {% for label in weekday_labels %}
                 <div class="calendar-weekday">{{ label }}</div>
               {% endfor %}
 
               {% for week in calendar_weeks %}
                 {% for day in week %}
-                  <div class="calendar-day{% if not day.in_month %} muted{% endif %}{% if day.is_today %} today{% endif %}" data-drop-date="{{ day.date|date:'Y-m-d' }}">
+                  <div class="calendar-day{% if not day.in_month %} muted{% endif %}{% if day.is_today %} today{% endif %}" data-drop-date="{{ day.date|date:'Y-m-d'|unlocalize }}">
                     <div class="calendar-day-head">
                       <span class="calendar-date">{{ day.date|date:"j" }}</span>
-                      <span class="calendar-day-name">{{ day.date|date:"D, M j" }}</span>
-                      {% if workspace_permissions.appointments.edit %}<button class="calendar-add" type="button" title="Set availability" data-modal-target="{% if workspace_permissions.appointments.create %}appointment-create-modal{% else %}availability-modal{% endif %}" data-editor-open="availability" data-availability-date="{{ day.date|date:'Y-m-d' }}" aria-label="Set availability on {{ day.date|date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='availability' %}</button>{% endif %}{% if workspace_permissions.appointments.create %}<a class="calendar-add" title="Add appointment" href="{% url 'appointments:create' %}?date={{ day.date|date:'Y-m-d' }}&next={{ request.get_full_path|urlencode }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ day.date|date:'Y-m-d' }}" aria-label="Add appointment on {{ day.date|date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='add' %}</a>{% endif %}
+                      <span class="calendar-day-name">{{ day.date|regional_date:"D, M j" }}</span>
+                      {% if workspace_permissions.appointments.edit %}<button class="calendar-add" type="button" title="{% filter force_escape %}{% translate "Set availability" %}{% endfilter %}" data-modal-target="{% if workspace_permissions.appointments.create %}appointment-create-modal{% else %}availability-modal{% endif %}" data-editor-open="availability" data-availability-date="{{ day.date|date:'Y-m-d'|unlocalize }}" aria-label="Set availability on {{ day.date|regional_date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='availability' %}</button>{% endif %}{% if workspace_permissions.appointments.create %}<a class="calendar-add" title="{% filter force_escape %}{% translate "Add appointment" %}{% endfilter %}" href="{% url 'appointments:create' %}?date={{ day.date|date:'Y-m-d'|unlocalize }}&next={{ request.get_full_path|urlencode|unlocalize }}" data-modal-target="appointment-create-modal" data-appointment-date="{{ day.date|date:'Y-m-d'|unlocalize }}" aria-label="Add appointment on {{ day.date|regional_date:'F j' }}">{% include 'partials/calendar_action_icon.html' with icon='add' %}</a>{% endif %}
                     </div>
-                    {% if day.availability_overrides %}<p class="sync-meta">Availability adjusted</p>{% endif %}
+                    {% if day.availability_overrides %}<p class="sync-meta">{% translate "Availability adjusted" %}</p>{% endif %}
                     <div class="calendar-events">
                       {% for item in day.calendar_events %}{% include 'appointments/partials/calendar_event.html' with timed=False %}{% endfor %}
                       {% for appointment in day.appointments %}
-                        <a data-calendar-timing data-starts-at="{{ appointment.starts_at|date:'c' }}" data-ends-at="{{ appointment.ends_at|date:'c' }}" data-session-status="{{ appointment.status }}" class="calendar-event calendar-timing-{{ appointment.calendar_phase }}" title="{{ appointment.get_status_display }}" {% if workspace_permissions.appointments.edit %}href="{% url 'appointments:edit' appointment.pk %}?next={{ request.get_full_path|urlencode }}" data-modal-target="appointment-modal-{{ appointment.pk }}" draggable="true"{% elif workspace_permissions.clients.view %}href="{% url 'clients:detail' appointment.client_id %}"{% endif %} {% if workspace_permissions.appointments.edit %}data-draggable-appointment data-appointment-title="{{ appointment.client }}" data-appointment-time="{{ appointment.starts_at|date:'H:i' }}" data-appointment-duration="{{ appointment.duration_minutes }}" data-reschedule-url="{% url 'appointments:reschedule' appointment.pk %}"{% endif %}>
-                          <span>{{ appointment.starts_at|time:"g:i A" }}</span>
-                          {{ appointment.client }}{% if appointment.session_kind == "initial_consultation" %} · Initial consultation{% endif %}
+                        <a data-calendar-timing data-starts-at="{{ appointment.starts_at|date:'c'|unlocalize }}" data-ends-at="{{ appointment.ends_at|date:'c'|unlocalize }}" data-session-status="{{ appointment.status|unlocalize }}" class="calendar-event calendar-timing-{{ appointment.calendar_phase|unlocalize }}" title="{{ appointment.get_status_display }}" {% if workspace_permissions.appointments.edit %}href="{% url 'appointments:edit' appointment.pk %}?next={{ request.get_full_path|urlencode|unlocalize }}" data-modal-target="appointment-modal-{{ appointment.pk|unlocalize }}" draggable="true"{% elif workspace_permissions.clients.view %}href="{% url 'clients:detail' appointment.client_id %}"{% endif %} {% if workspace_permissions.appointments.edit %}data-draggable-appointment data-appointment-title="{{ appointment.client|unlocalize }}" data-appointment-time="{{ appointment.starts_at|date:'H:i'|unlocalize }}" data-appointment-duration="{{ appointment.duration_minutes|unlocalize }}" data-reschedule-url="{% url 'appointments:reschedule' appointment.pk %}"{% endif %}>
+                          <span>{{ appointment.starts_at|regional_time:"g:i A" }}</span>
+                          {{ appointment.client }}{% if appointment.session_kind == "initial_consultation" %} {% translate "· Initial consultation" %}{% endif %}
                         </a>
                       {% endfor %}
                     </div>
@@ -198,20 +199,20 @@
       {% endif %}
 
       {% if calendar_view != 'list' %}
-      <dialog class="modal-dialog appointment-drawer availability-review-drawer" id="availability-changes" aria-labelledby="availability-changes-title"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Practice availability</p><h2 id="availability-changes-title">Review availability changes</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close availability review">×</button></div><div class="availability-review-body"><p>{{ calendar_period_label }} · {{ calendar_availability_overrides|length }} changes</p>
-        <p>Date-specific changes apply to the whole practice and override weekly hours. {% if workspace_permissions.appointments.edit %}<a class="inline-link" href="{% url 'practice_settings:availability' %}">Review weekly hours</a>.{% endif %} Changing availability does not reschedule existing appointments.</p>
+      <dialog class="modal-dialog appointment-drawer availability-review-drawer" id="availability-changes" aria-labelledby="availability-changes-title"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Practice availability" %}</p><h2 id="availability-changes-title">{% translate "Review availability changes" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close availability review" %}{% endfilter %}">×</button></div><div class="availability-review-body"><p>{{ calendar_period_label }} · {{ calendar_availability_overrides|length }} {% translate "changes" %}</p>
+        <p>{% translate "Date-specific changes apply to the whole practice and override weekly hours." %} {% if workspace_permissions.appointments.edit %}<a class="inline-link" href="{% url 'practice_settings:availability' %}">{% translate "Review weekly hours" %}</a>.{% endif %} {% translate "Changing availability does not reschedule existing appointments." %}</p>
         <div class="table-wrap"><table>
-          <thead><tr><th scope="col">Date</th><th scope="col">Availability</th><th scope="col">Hours</th><th scope="col">Note</th><th scope="col">Actions</th></tr></thead>
+          <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Availability" %}</th><th scope="col">{% translate "Hours" %}</th><th scope="col">{% translate "Note" %}</th><th scope="col">{% translate "Actions" %}</th></tr></thead>
           <tbody>{% for change in calendar_availability_overrides %}<tr>
-            <td>{{ change.date|date:"D, M j, Y" }}</td>
-            <td>{% if change.is_available %}Available{% else %}Unavailable{% endif %}</td>
-            <td>{% if change.starts_at %}{{ change.starts_at|time:"g:i A" }} – {{ change.ends_at|time:"g:i A" }}{% else %}All day{% endif %}</td>
+            <td>{{ change.date|regional_date:"D, M j, Y" }}</td>
+            <td>{% if change.is_available %}{% translate "Available" %}{% else %}{% translate "Unavailable" %}{% endif %}</td>
+            <td>{% if change.starts_at %}{{ change.starts_at|regional_time:"g:i A" }} – {{ change.ends_at|regional_time:"g:i A" }}{% else %}{% translate "All day" %}{% endif %}</td>
             <td>{{ change.note|default:"—" }}</td>
-            <td>{% if workspace_permissions.appointments.edit %}<a class="inline-link" href="{% url 'appointments:availability_edit' change.pk %}?next={{ request.get_full_path|urlencode }}">Edit</a>{% endif %}
+            <td>{% if workspace_permissions.appointments.edit %}<a class="inline-link" href="{% url 'appointments:availability_edit' change.pk %}?next={{ request.get_full_path|urlencode|unlocalize }}">{% translate "Edit" %}</a>{% endif %}
               {% if workspace_permissions.appointments.delete %}<form method="post" action="{% url 'appointments:availability_delete' change.pk %}" data-confirm-message="Remove this date-specific availability change? Existing appointments will not be changed.">
-                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="inline-link" type="submit">Remove change</button>
+                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path|unlocalize }}"><button class="inline-link" type="submit">{% translate "Remove change" %}</button>
               </form>{% endif %}</td>
-          </tr>{% empty %}<tr><td colspan="5">No date-specific changes in this period. Weekly hours apply when configured. Use Set availability to add a change.</td></tr>{% endfor %}</tbody>
+          </tr>{% empty %}<tr><td colspan="5">{% translate "No date-specific changes in this period. Weekly hours apply when configured. Use Set availability to add a change." %}</td></tr>{% endfor %}</tbody>
         </table></div>
       </div></div></dialog>
       {% endif %}
@@ -220,30 +221,30 @@
         <div class="modal-card">
           <div class="modal-head">
             <div>
-              <p class="eyebrow">New Client</p>
-              <h2>Create a client profile</h2>
+              <p class="eyebrow">{% translate "New Client" %}</p>
+              <h2>{% translate "Create a client profile" %}</h2>
             </div>
-            <button class="modal-close" type="button" data-modal-close aria-label="Close">×</button>
+            <button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button>
           </div>
                 <form class="appointment-form" method="post" enctype="multipart/form-data" action="{% url 'clients:create' %}">
             {% csrf_token %}
             <div class="field-grid two">
-              <div class="field"><label for="appointment-client-create-first-name">First name</label><input id="appointment-client-create-first-name" name="first_name" required></div>
-              <div class="field"><label for="appointment-client-create-last-name">Last name</label><input id="appointment-client-create-last-name" name="last_name" required></div>
-              <div class="field"><label for="appointment-client-create-photo">Profile photo</label><input id="appointment-client-create-photo" name="profile_photo" type="file" accept="image/*"></div>
-              <div class="field"><label for="appointment-client-create-email">Email</label><input id="appointment-client-create-email" name="email" type="email"></div>
-              <div class="field"><label for="appointment-client-create-phone">Phone</label><input id="appointment-client-create-phone" name="phone"></div>
-              <div class="field"><label for="appointment-client-create-dob">Date of birth</label><input id="appointment-client-create-dob" name="date_of_birth" type="date"></div>
-              <div class="field"><label for="appointment-client-create-status">Status</label><select id="appointment-client-create-status" name="status" required><option value="active">Active</option><option value="inactive">Inactive</option><option value="archived">Archive</option></select></div>
-              <div class="field"><label for="appointment-client-create-therapist">Primary therapist</label><select id="appointment-client-create-therapist" name="primary_therapist"><option value="">Unassigned</option>{% for therapist in client_therapists %}<option value="{{ therapist.pk }}" {% if appointment_therapists|length == 1 %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>
-              <div class="field"><label for="appointment-client-create-insurance">Insurance provider</label><input id="appointment-client-create-insurance" name="insurance_provider"></div>
-              <div class="field"><label for="appointment-client-create-member">Insurance member ID</label><input id="appointment-client-create-member" name="insurance_member_id"></div>
-              <div class="field"><label for="appointment-client-create-emergency-name">Emergency contact name</label><input id="appointment-client-create-emergency-name" name="emergency_contact_name"></div>
-              <div class="field"><label for="appointment-client-create-emergency-phone">Emergency contact phone</label><input id="appointment-client-create-emergency-phone" name="emergency_contact_phone"></div>
-              <div class="field full"><label for="appointment-client-create-address-1">Address line 1</label><input id="appointment-client-create-address-1" name="address_line1"></div>
-              <div class="field full"><label for="appointment-client-create-address-2">Address line 2</label><input id="appointment-client-create-address-2" name="address_line2"></div>
+              <div class="field"><label for="appointment-client-create-first-name">{% translate "First name" %}</label><input id="appointment-client-create-first-name" name="first_name" required></div>
+              <div class="field"><label for="appointment-client-create-last-name">{% translate "Last name" %}</label><input id="appointment-client-create-last-name" name="last_name" required></div>
+              <div class="field"><label for="appointment-client-create-photo">{% translate "Profile photo" %}</label><input id="appointment-client-create-photo" name="profile_photo" type="file" accept="image/*"></div>
+              <div class="field"><label for="appointment-client-create-email">{% translate "Email" %}</label><input id="appointment-client-create-email" name="email" type="email"></div>
+              <div class="field"><label for="appointment-client-create-phone">{% translate "Phone" %}</label><input id="appointment-client-create-phone" name="phone"></div>
+              <div class="field"><label for="appointment-client-create-dob">{% translate "Date of birth" %}</label><input id="appointment-client-create-dob" name="date_of_birth" type="date"></div>
+              <div class="field"><label for="appointment-client-create-status">{% translate "Status" %}</label><select id="appointment-client-create-status" name="status" required><option value="active">{% translate "Active" %}</option><option value="inactive">{% translate "Inactive" %}</option><option value="archived">{% translate "Archive" %}</option></select></div>
+              <div class="field"><label for="appointment-client-create-therapist">{% translate "Primary therapist" %}</label><select id="appointment-client-create-therapist" name="primary_therapist"><option value="">{% translate "Unassigned" %}</option>{% for therapist in client_therapists %}<option value="{{ therapist.pk|unlocalize }}" {% if appointment_therapists|length == 1 %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="appointment-client-create-insurance">{% translate "Insurance provider" %}</label><input id="appointment-client-create-insurance" name="insurance_provider"></div>
+              <div class="field"><label for="appointment-client-create-member">{% translate "Insurance member ID" %}</label><input id="appointment-client-create-member" name="insurance_member_id"></div>
+              <div class="field"><label for="appointment-client-create-emergency-name">{% translate "Emergency contact name" %}</label><input id="appointment-client-create-emergency-name" name="emergency_contact_name"></div>
+              <div class="field"><label for="appointment-client-create-emergency-phone">{% translate "Emergency contact phone" %}</label><input id="appointment-client-create-emergency-phone" name="emergency_contact_phone"></div>
+              <div class="field full"><label for="appointment-client-create-address-1">{% translate "Address line 1" %}</label><input id="appointment-client-create-address-1" name="address_line1"></div>
+              <div class="field full"><label for="appointment-client-create-address-2">{% translate "Address line 2" %}</label><input id="appointment-client-create-address-2" name="address_line2"></div>
             </div>
-            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Create client</button></div>
+            <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Create client" %}</button></div>
           </form>
         </div>
       </dialog>
@@ -252,27 +253,27 @@
 
       {% endif %}{% if workspace_permissions.appointments.edit %}<dialog class="modal-dialog appointment-drawer availability-editor" id="availability-modal">
         <div class="modal-card">
-          <div class="modal-head"><div><p class="eyebrow">Availability</p><h2>Set calendar availability</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+          <div class="modal-head"><div><p class="eyebrow">{% translate "Availability" %}</p><h2>{% translate "Set calendar availability" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
           <form class="appointment-form" method="post" action="{% url 'appointments:availability_create' %}">
             {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.get_full_path }}">
-            <div class="appointment-editor-tabs" role="tablist" aria-label="Availability mode">
-              <button type="button" role="tab" data-availability-mode="available" aria-selected="true">Availability</button>
-              <button type="button" role="tab" data-availability-mode="unavailable" aria-selected="false" tabindex="-1">Out of office</button>
+            <input type="hidden" name="next" value="{{ request.get_full_path|unlocalize }}">
+            <div class="appointment-editor-tabs" role="tablist" aria-label="{% filter force_escape %}{% translate "Availability mode" %}{% endfilter %}">
+              <button type="button" role="tab" data-availability-mode="available" aria-selected="true">{% translate "Availability" %}</button>
+              <button type="button" role="tab" data-availability-mode="unavailable" aria-selected="false" tabindex="-1">{% translate "Out of office" %}</button>
             </div>
-            <p class="form-error" data-availability-prompt hidden>This time is outside your availability. Enable this range first, then schedule the appointment.</p>
+            <p class="form-error" data-availability-prompt hidden>{% translate "This time is outside your availability. Enable this range first, then schedule the appointment." %}</p>
             <div class="field-grid two">
-              <div class="field"><label for="availability-date">Start date</label><input id="availability-date" name="date" type="date" required></div>
-              <div class="field"><label for="availability-end-date">End date</label><input id="availability-end-date" name="end_date" type="date"><small>Optional. Use it to apply the same hours across a date range.</small></div>
-              <div class="field checkbox-field"><label><input id="availability-is-available" name="is_available" type="checkbox" checked> Available during these hours</label></div>
-              <div class="field"><label for="availability-start">Start time</label><input id="availability-start" name="starts_at" type="time"></div>
-              <div class="field"><label for="availability-end">End time</label><input id="availability-end" name="ends_at" type="time"></div>
-              <div class="field"><label for="availability-repeat">Repeat</label><select id="availability-repeat" name="repeat"><option value="none">Only this date</option><option value="weekly">Repeat weekly</option><option value="monthly">Repeat monthly</option></select></div>
-              <div class="field"><label for="availability-repeat-count">Occurrences</label><input id="availability-repeat-count" name="repeat_count" type="number" min="1" max="52" value="1"></div>
-              <div class="field full"><label for="availability-note">Note</label><input id="availability-note" name="note" maxlength="160" placeholder="Optional, for example: conference day"></div>
+              <div class="field"><label for="availability-date">{% translate "Start date" %}</label><input id="availability-date" name="date" type="date" required></div>
+              <div class="field"><label for="availability-end-date">{% translate "End date" %}</label><input id="availability-end-date" name="end_date" type="date"><small>{% translate "Optional. Use it to apply the same hours across a date range." %}</small></div>
+              <div class="field checkbox-field"><label><input id="availability-is-available" name="is_available" type="checkbox" checked> {% translate "Available during these hours" %}</label></div>
+              <div class="field"><label for="availability-start">{% translate "Start time" %}</label><input id="availability-start" name="starts_at" type="time"></div>
+              <div class="field"><label for="availability-end">{% translate "End time" %}</label><input id="availability-end" name="ends_at" type="time"></div>
+              <div class="field"><label for="availability-repeat">{% translate "Repeat" %}</label><select id="availability-repeat" name="repeat"><option value="none">{% translate "Only this date" %}</option><option value="weekly">{% translate "Repeat weekly" %}</option><option value="monthly">{% translate "Repeat monthly" %}</option></select></div>
+              <div class="field"><label for="availability-repeat-count">{% translate "Occurrences" %}</label><input id="availability-repeat-count" name="repeat_count" type="number" min="1" max="52" value="1"></div>
+              <div class="field full"><label for="availability-note">{% translate "Note" %}</label><input id="availability-note" name="note" maxlength="160" placeholder="{% filter force_escape %}{% translate "Optional, for example: conference day" %}{% endfilter %}"></div>
             </div>
-            <p class="empty-state">Uncheck availability and leave times blank to mark the whole day unavailable. Uncheck with times to block only that time range.</p>
-            <div class="form-actions appointment-editor-footer"><button class="btn btn-secondary" type="button" data-modal-close>Close</button><button class="btn btn-primary" type="submit">Save availability</button></div>
+            <p class="empty-state">{% translate "Uncheck availability and leave times blank to mark the whole day unavailable. Uncheck with times to block only that time range." %}</p>
+            <div class="form-actions appointment-editor-footer"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Close" %}</button><button class="btn btn-primary" type="submit">{% translate "Save availability" %}</button></div>
           </form>
         </div>
       </dialog>

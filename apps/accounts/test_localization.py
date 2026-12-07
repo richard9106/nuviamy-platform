@@ -156,3 +156,24 @@ class SpanishWorkspaceTests(TestCase):
         response = self.client.get(reverse('clients:detail', args=[self.patient.pk]))
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse('login'), response.url)
+
+
+    def test_public_home_translates_headline_and_uses_automatic_flag_selector(self):
+        import re
+        for language, first, second in [
+            ('en-us', 'More time for care.', 'Less time on admin.'),
+            ('es', 'Más tiempo para tus clientes.', 'Menos tareas administrativas.'),
+        ]:
+            with self.subTest(language=language):
+                self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                response = self.client.get(reverse('home'))
+                self.assertContains(response, first)
+                self.assertContains(response, second)
+                html = response.content.decode()
+                headline = re.search(r'<h1>(.*?)</h1>', html, re.S).group(1)
+                self.assertNotIn(r'\n', headline)
+                selector = re.search(r'<form class="language-switcher".*?</form>', html, re.S).group(0)
+                self.assertIn('🇺🇸 English', selector)
+                self.assertIn('🇪🇸 Español', selector)
+                self.assertNotIn('<button', selector)
+                self.assertIn('language-switcher.', html)

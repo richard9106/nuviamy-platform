@@ -54,7 +54,6 @@ h1, h2, h3, p { margin-top: 0; }
 .language-switcher { display: flex; align-items: center; gap: 6px; margin: 12px 0; max-width: 100%; }
 .language-switcher label { min-width: 0; flex: 1; }
 .language-switcher select { width: 100%; min-height: 38px; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; background: var(--surface); color: var(--slate-800); font-size: 13px; }
-.language-switcher .btn { flex: 0 0 auto; min-height: 38px; padding-inline: 10px; font-size: 12px; }
 .language-switcher select:focus-visible { outline: 2px solid var(--brand-700); outline-offset: 2px; }
 
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
@@ -674,9 +673,8 @@ th { color: var(--slate-500); font-size: 12px; text-transform: uppercase; letter
 .marketing-nav-links { justify-content: center; }
 .marketing-nav-actions { justify-content: flex-end; justify-self: end; }
 .marketing-nav-actions form { margin: 0; }
-.marketing-nav-actions .language-switcher { max-width: 180px; }
+.marketing-nav-actions .language-switcher { max-width: 145px; }
 .marketing-nav-actions .language-switcher label { min-width: 82px; }
-.marketing-nav-actions .language-switcher .btn { width: auto; }
 .marketing-nav-content a:not(.btn):hover { color: var(--brand-700); }
 .marketing-nav-content .btn-primary:hover, .marketing-nav-content .btn-primary:focus-visible { color: #fff; }
 .marketing-nav a:focus-visible, .back-to-top:focus-visible, .content-links a:focus-visible { outline: 3px solid var(--brand-600); outline-offset: 3px; border-radius: 12px; }
@@ -1797,7 +1795,6 @@ body.cookie-notice-open { padding-bottom:var(--cookie-notice-space,300px); }
   .marketing-nav-actions form, .marketing-nav-actions form .btn { width: 100%; }
   .marketing-nav-actions .btn { width: 100%; }
   .marketing-nav-actions .language-switcher { grid-column: 1 / -1; max-width: none; }
-  .marketing-nav-actions .language-switcher .btn { width: auto; }
 }
 
 /* Decorative foliage is quiet, noninteractive and absent from printouts. */

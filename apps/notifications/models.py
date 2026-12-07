@@ -1,18 +1,19 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.core.exceptions import ValidationError
 from django.db import models
 
 
 class Notification(models.Model):
     class Channel(models.TextChoices):
-        EMAIL = "email", "Email"
-        SMS = "sms", "SMS"
-        IN_APP = "in_app", "In App"
+        EMAIL = "email", ui_text("Email")
+        SMS = "sms", ui_text("SMS")
+        IN_APP = "in_app", ui_text("In App")
 
     class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
-        SENT = "sent", "Sent"
-        FAILED = "failed", "Failed"
-        CANCELLED = "cancelled", "Cancelled"
+        PENDING = "pending", ui_text("Pending")
+        SENT = "sent", ui_text("Sent")
+        FAILED = "failed", ui_text("Failed")
+        CANCELLED = "cancelled", ui_text("Cancelled")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.CASCADE, related_name="notifications")
     recipient_user = models.ForeignKey("auth.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="notifications")

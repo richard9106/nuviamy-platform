@@ -1,4 +1,6 @@
 (() => {
+const ui = text => typeof gettext === 'function' ? gettext(text) : text;
+(() => {
   document.querySelectorAll('[data-google-connection]').forEach((form) => {
     const details = form.querySelector('[data-google-privacy-details]');
     const selection = form.querySelector('[data-google-calendar-selection]');
@@ -14,7 +16,7 @@
     details.addEventListener('toggle', () => {
       if (details.open && !opened) {
         opened = true;
-        hint.textContent = 'You can now select Google Calendar sync to continue.';
+        hint.textContent = ui("You can now select Google Calendar sync to continue.");
         update();
       }
     });
@@ -28,4 +30,6 @@
     });
     update();
   });
+})();
+
 })();

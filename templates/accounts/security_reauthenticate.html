@@ -1,10 +1,10 @@
-{% extends 'accounts/security_base.html' %}
+{% extends 'accounts/security_base.html' %}{% load i18n %}
 {% block title %}Confirm your identity{% endblock %}
 {% block workspace_notice %}{% endblock %}
 {% block card_class %}security-flow-card{% endblock %}
 {% block content %}
 {% include 'partials/password_tools_assets.html' %}
-<header class="verification-heading"><h2>Confirm your identity</h2><p>{% if form.code %}Enter your password and an authenticator or recovery code.{% else %}Enter your password to continue.{% endif %}</p></header>
-<form method="post" class="login-form security-flow-form">{% csrf_token %}{% include 'accounts/partials/security_fields.html' %}<button type="submit">Confirm and continue</button></form>
-<p class="security-flow-hint">After confirming, submit your original action again.</p>
+<header class="verification-heading"><h2>{% translate "Confirm your identity" %}</h2><p>{% if form.code %}{% translate "Enter your password and an authenticator or recovery code." %}{% else %}{% translate "Enter your password to continue." %}{% endif %}</p></header>
+<form method="post" class="login-form security-flow-form">{% csrf_token %}{% include 'accounts/partials/security_fields.html' %}<button type="submit">{% translate "Confirm and continue" %}</button></form>
+<p class="security-flow-hint">{% translate "After confirming, submit your original action again." %}</p>
 {% endblock %}

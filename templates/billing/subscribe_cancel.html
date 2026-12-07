@@ -1,29 +1,30 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Checkout canceled | NuviaMy</title>
+  <title>{% translate "Checkout canceled | NuviaMy" %}</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
 <body class="signup-page">
   <main class="login-shell">
     <section class="signup-intro">
-      <a class="brand brand-large" href="{% url 'home' %}" aria-label="NuviaMy home">
+      <a class="brand brand-large" href="{% url 'home' %}" aria-label="{% filter force_escape %}{% translate "NuviaMy home" %}{% endfilter %}">
         <span class="logo-mark" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span>
         <span>NuviaMy</span>
       </a>
-      <p class="eyebrow">Subscription</p>
-      <h1>Checkout was canceled.</h1>
-      <p>No subscription changes were completed. You can return to pricing and choose a plan whenever you are ready.</p>
+      <p class="eyebrow">{% translate "Subscription" %}</p>
+      <h1>{% translate "Checkout was canceled." %}</h1>
+      <p>{% translate "No subscription changes were completed. You can return to pricing and choose a plan whenever you are ready." %}</p>
     </section>
     <section class="login-card">
-      <h2>No charge was made.</h2>
-      <p class="login-copy">Your workspace still exists. Canceling checkout does not change your free access dates. Choose a paid subscription when you are ready.</p>
+      <h2>{% translate "No charge was made." %}</h2>
+      <p class="login-copy">{% translate "Your workspace still exists. Canceling checkout does not change your free access dates. Choose a paid subscription when you are ready." %}</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="{% url 'pricing' %}">Back to pricing</a>
-        <a class="btn btn-secondary" href="{% url 'dashboard' %}">Go to dashboard</a>
+        <a class="btn btn-primary" href="{% url 'pricing' %}">{% translate "Back to pricing" %}</a>
+        <a class="btn btn-secondary" href="{% url 'dashboard' %}">{% translate "Go to dashboard" %}</a>
       </div>
     </section>
   </main>

@@ -73,6 +73,7 @@ MIDDLEWARE = [
     'apps.dashboard.marketing.PublicWebsiteCanonicalMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'apps.accounts.localization.InterfaceLocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -103,7 +104,7 @@ TEMPLATES = [
             'apps.accounts.context_processors.appearance_context',
             'apps.practice_ai.access.context',
             'apps.accounts.legal.legal_context',
-        ]},
+        ], 'builtins': ['apps.billing.templatetags.money', 'django.templatetags.l10n']},
     },
 ]
 WSGI_APPLICATION = 'config.wsgi.application'
@@ -130,6 +131,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'apps.accounts.password_validation.PasswordCharacterValidator'},
 ]
 LANGUAGE_CODE = 'en-us'
+LANGUAGES = [('en-us', 'English'), ('es', 'Español')]
+LOCALE_PATHS = [BASE_DIR / 'locale']
+LANGUAGE_COOKIE_AGE = 31536000
+LANGUAGE_COOKIE_HTTPONLY = True
+LANGUAGE_COOKIE_SECURE = not DEBUG
+LANGUAGE_COOKIE_SAMESITE = 'Lax'
 TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True

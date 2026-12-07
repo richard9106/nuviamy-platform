@@ -1,12 +1,12 @@
-<section class="panel" aria-label="Session documentation and billing">
-  <div class="panel-head"><div><h2>Continue this session</h2><p>{{ session.client }} · {{ session.starts_at|date:"M j, Y, g:i A" }}</p></div></div>
+{% load i18n %}<section class="panel" aria-label="{% filter force_escape %}{% translate "Session documentation and billing" %}{% endfilter %}">
+  <div class="panel-head"><div><h2>{% translate "Continue this session" %}</h2><p>{{ session.client }} · {{ session.starts_at|regional_date:"M j, Y, g:i A" }}</p></div></div>
   {% include 'appointments/partials/session_summary.html' %}
   <div class="quick-actions">
-    {% if workspace_permissions.clients.view %}<a class="btn btn-secondary" href="{% url 'clients:detail' session.client_id %}">View client</a>{% endif %}
-    {% if workspace_permissions.clinical.create %}<a class="btn btn-secondary" href="{% url 'clinical:create' %}?appointment={{ session.pk }}&amp;session_list=1&amp;next={{ calendar_return_url|default:request.get_full_path|urlencode }}" data-note-popup>Create note</a>{% endif %}
-    {% if workspace_permissions.clinical.view %}<a class="btn btn-soft" href="{% url 'clinical:list' %}?appointment={{ session.pk }}&amp;next={{ calendar_return_url|default:request.get_full_path|urlencode }}">Review notes</a>{% endif %}
-    {% if workspace_permissions.billing.create %}<a class="btn btn-secondary" href="{% url 'billing:invoice_create' %}?appointment={{ session.pk }}">Create invoice</a>{% endif %}
-    {% if workspace_permissions.billing.view %}<a class="btn btn-soft" href="{% url 'billing:list' %}?appointment={{ session.pk }}">Review invoices</a>{% endif %}
+    {% if workspace_permissions.clients.view %}<a class="btn btn-secondary" href="{% url 'clients:detail' session.client_id %}">{% translate "View client" %}</a>{% endif %}
+    {% if workspace_permissions.clinical.create %}<a class="btn btn-secondary" href="{% url 'clinical:create' %}?appointment={{ session.pk|unlocalize }}&amp;session_list=1&amp;next={{ calendar_return_url|default:request.get_full_path|urlencode|unlocalize }}" data-note-popup>{% translate "Create note" %}</a>{% endif %}
+    {% if workspace_permissions.clinical.view %}<a class="btn btn-soft" href="{% url 'clinical:list' %}?appointment={{ session.pk|unlocalize }}&amp;next={{ calendar_return_url|default:request.get_full_path|urlencode|unlocalize }}">{% translate "Review notes" %}</a>{% endif %}
+    {% if workspace_permissions.billing.create %}<a class="btn btn-secondary" href="{% url 'billing:invoice_create' %}?appointment={{ session.pk|unlocalize }}">{% translate "Create invoice" %}</a>{% endif %}
+    {% if workspace_permissions.billing.view %}<a class="btn btn-soft" href="{% url 'billing:list' %}?appointment={{ session.pk|unlocalize }}">{% translate "Review invoices" %}</a>{% endif %}
   </div>
-  <p>These actions use the saved session details. Review existing records before creating another note or invoice. Creating an invoice does not charge the client.</p>
+  <p>{% translate "These actions use the saved session details. Review existing records before creating another note or invoice. Creating an invoice does not charge the client." %}</p>
 </section>

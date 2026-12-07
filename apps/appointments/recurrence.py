@@ -1,4 +1,5 @@
 """Finite weekly plans, generated in the scheduling timezone without DB writes."""
+from django.utils.translation import gettext_lazy as ui_text
 from datetime import datetime, timedelta
 
 from django.core.exceptions import ValidationError
@@ -11,17 +12,17 @@ def weekly_starts(starts_at, *, interval=1, weekdays=None, count=None, until=Non
     local_start = timezone.localtime(starts_at)
     days = sorted(set(weekdays if weekdays is not None else [local_start.weekday()]))
     if not days or any(day not in range(7) for day in days):
-        raise ValidationError('Choose at least one valid weekday.')
+        raise ValidationError(ui_text('Choose at least one valid weekday.'))
     if local_start.weekday() not in days:
-        raise ValidationError('Include the first appointment’s weekday, or change its start date.')
+        raise ValidationError(ui_text('Include the first appointment’s weekday, or change its start date.'))
     if not 1 <= interval <= 12:
-        raise ValidationError('Repeat intervals must be between 1 and 12 weeks.')
+        raise ValidationError(ui_text('Repeat intervals must be between 1 and 12 weeks.'))
     if count is not None and not 1 <= count <= MAX_SESSIONS:
-        raise ValidationError('Choose between 1 and 52 sessions.')
+        raise ValidationError(ui_text('Choose between 1 and 52 sessions.'))
     if count is None and until is None:
-        raise ValidationError('Choose a session count or an end date.')
+        raise ValidationError(ui_text('Choose a session count or an end date.'))
     if until and until < local_start.date():
-        raise ValidationError('The end date cannot be before the first appointment.')
+        raise ValidationError(ui_text('The end date cannot be before the first appointment.'))
     week = local_start.date() - timedelta(days=local_start.weekday())
     result = []
     try:
@@ -39,9 +40,9 @@ def weekly_starts(starts_at, *, interval=1, weekdays=None, count=None, until=Non
                     raise ValidationError(f'The session on {day:%b %d, %Y} falls in an ambiguous or missing clock-change hour. Choose another time.')
                 result.append(early)
                 if len(result) > MAX_SESSIONS:
-                    raise ValidationError('This rule creates more than 52 sessions. Use an earlier end date or fewer weekdays.')
+                    raise ValidationError(ui_text('This rule creates more than 52 sessions. Use an earlier end date or fewer weekdays.'))
                 if count and len(result) == count:
                     return result
             week += timedelta(weeks=interval)
     except OverflowError:
-        raise ValidationError('The recurrence extends beyond supported calendar dates.')
+        raise ValidationError(ui_text('The recurrence extends beyond supported calendar dates.'))

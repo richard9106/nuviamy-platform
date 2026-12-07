@@ -1,23 +1,24 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Submitted form | NuviaMy</title>
+<title>{% translate "Submitted form | NuviaMy" %}</title>
 <link rel="stylesheet" href="{% static 'dashboard.css' %}">
 <link rel="stylesheet" href="{% static 'portal.css' %}">
 {% include 'partials/signature_assets.html' %}</head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page portal-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page portal-page">
 <main class="portal-shell">{% include 'portal/_header.html' %}<section class="panel" id="portal-content" tabindex="-1">
-<p class="eyebrow">Submitted form</p>
+<p class="eyebrow">{% translate "Submitted form" %}</p>
 <h1>{{ assignment.packet_name }}</h1>
-<p>Submitted {{ assignment.submitted_at|date:"M j, Y g:i A" }} · {{ assignment.get_status_display }}</p>
-<p>Your responses have been shared with your care team. Contact your practice if anything needs to be corrected.</p>
+<p>{% translate "Submitted" %} {{ assignment.submitted_at|regional_date:"M j, Y g:i A" }} · {{ assignment.get_status_display }}</p>
+<p>{% translate "Your responses have been shared with your care team. Contact your practice if anything needs to be corrected." %}</p>
 <dl class="portal-responses">{% for item in assignment.response_items %}<div>
 <dt>{{ item.question }}</dt>
 <dd>{{ item.answer|default:'No answer provided'|linebreaksbr }}</dd>
 </div>{% endfor %}</dl>
-<a class="btn btn-secondary" href="{% url 'portal:dashboard' %}#forms">Back to forms</a>
+<a class="btn btn-secondary" href="{% url 'portal:dashboard' %}#forms">{% translate "Back to forms" %}</a>
 </section>
-{% if assignment.electronic_signature %}<section class="panel"><h2>Electronic signature</h2>{% include 'partials/signature_card.html' with signer_name=assignment.electronic_signature.signer_name signer_role='Client (self)' signed_at=assignment.electronic_signature.signed_at %}<p class="chart-meta">{{ assignment.electronic_signature.consent_text }}</p></section>{% endif %}</main>{% include 'partials/security_session.html' %}</body>
+{% if assignment.electronic_signature %}<section class="panel"><h2>{% translate "Electronic signature" %}</h2>{% include 'partials/signature_card.html' with signer_name=assignment.electronic_signature.signer_name signer_role='Client (self)' signed_at=assignment.electronic_signature.signed_at %}<p class="chart-meta">{{ assignment.electronic_signature.consent_text }}</p></section>{% endif %}</main>{% include 'partials/security_session.html' %}</body>
 </html>

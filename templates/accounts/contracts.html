@@ -5,8 +5,8 @@
 <ol class="contract-steps"><li>Submit practice details</li><li>Review your complete contract packet</li><li>Sign and download your copy</li><li>Separate clinical approval</li></ol>
 {% if show_form %}
 <section class="panel"><h2>Request your practice agreements</h2><p>The practice owner submits these details on behalf of the legal entity or sole practitioner. NuviaMy will prepare a DPA, an applicable BAA and a shared service schedule. Do not include patient information.</p>
-<form method="post" class="contract-form">{% csrf_token %}<input type="hidden" name="request_revision" value="{{ request_revision }}">{{ form.non_field_errors }}
-{% for field in form %}<div class="contract-field">{{ field.errors }}{% if field.field.widget.input_type == 'checkbox' %}<label for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}{% if field.help_text %}<p class="contract-help">{{ field.help_text }}</p>{% endif %}</div>{% endfor %}
+<form method="post" class="contract-form">{% csrf_token %}<input type="hidden" name="request_revision" value="{{ request_revision|unlocalize }}">{{ form.non_field_errors }}
+{% for field in form %}<div class="contract-field">{{ field.errors }}{% if field.field.widget.input_type == 'checkbox' %}<label for="{{ field.id_for_label|unlocalize }}">{{ field }} {{ field.label }}</label>{% else %}<label for="{{ field.id_for_label|unlocalize }}">{{ field.label }}</label>{{ field }}{% endif %}{% if field.help_text %}<p class="contract-help">{{ field.help_text }}</p>{% endif %}</div>{% endfor %}
 <button class="btn btn-primary" type="submit">Submit practice details</button></form></section>
 {% else %}
 <section class="panel"><h2>{{ submission.details.legal_name }}</h2><p>Submitted {{ submission.created_at|date:'M j, Y H:i' }} UTC by {{ submission.details.representative_name }}, {{ submission.details.representative_title }}.</p>

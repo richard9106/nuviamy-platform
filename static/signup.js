@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const ui = text => typeof gettext === 'function' ? gettext(text) : text;
   const form = document.querySelector('[data-signup-wizard]');
   if (!form) return;
   const steps = Array.from(form.querySelectorAll('[data-signup-step]'));
@@ -20,8 +21,8 @@
     const value = password.value;
     const valid = Array.from(value).length >= Number(password.dataset.passwordMinimum || 8) &&
       /\p{Ll}/u.test(value) && /\p{Lu}/u.test(value) && /\p{Nd}/u.test(value) && /[\p{P}\p{S}]/u.test(value);
-    password.setCustomValidity(value && !valid ? 'Meet all five password requirements to continue.' : '');
-    confirmation.setCustomValidity(confirmation.value && value !== confirmation.value ? 'Passwords do not match.' : '');
+    password.setCustomValidity(value && !valid ? ui("Meet all five password requirements to continue.") : '');
+    confirmation.setCustomValidity(confirmation.value && value !== confirmation.value ? ui("Passwords do not match.") : '');
   };
   const review = () => {
     const panel = form.querySelector('[data-signup-review]');
@@ -39,7 +40,7 @@
       else indicator.removeAttribute('aria-current');
       indicator.classList.toggle('is-complete', i < index);
     });
-    counter.textContent = `Step ${index + 1} of ${steps.length}`;
+    counter.textContent = ui('Step %(step)s of %(total)s').replace('%(step)s', index + 1).replace('%(total)s', steps.length);
     back.hidden = index === 0;
     next.hidden = index === steps.length - 1;
     submit.hidden = index !== steps.length - 1;

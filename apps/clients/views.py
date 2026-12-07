@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from apps.dashboard.first_session import FirstSessionCaptureMixin
 from apps.appointments.access import scope_sessions
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -249,5 +250,5 @@ class ClientDeleteView(LoginRequiredMixin, PracticePermissionMixin, PracticeCont
             return super().form_valid(form)
         except ProtectedError:
             self.request._audit_denied_reason = 'clinical_record_retained'
-            messages.error(self.request, 'This client has clinical records and must be retained. Archive the client instead.')
+            messages.error(self.request, ui_text('This client has clinical records and must be retained. Archive the client instead.'))
             return redirect('clients:detail', pk=self.object.pk)

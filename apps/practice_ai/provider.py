@@ -1,4 +1,5 @@
 """The only model boundary: enum-only instructions, no user text or record IDs."""
+from django.utils.translation import gettext_lazy as ui_text
 
 import json
 import boto3
@@ -12,7 +13,7 @@ MODEL = "amazon.nova-micro-v1:0"
 
 def prepare(tool, topic="welcome"):
     if tool not in TOOLS or topic not in TOPICS:
-        raise ValidationError("Unsupported assistant request.")
+        raise ValidationError(ui_text("Unsupported assistant request."))
     # Never accept arbitrary instructions, names, URLs, dates, records or tool outputs.
     instruction = {"operation": tool}
     if tool == "form":
@@ -60,7 +61,7 @@ def prepare(tool, topic="welcome"):
     calls = [block["toolUse"] for block in content if "toolUse" in block]
     if not calls or any(call.get("name") != tool for call in calls):
         raise ValidationError(
-            "The assistant could not prepare a safe proposal. Try again."
+            ui_text("The assistant could not prepare a safe proposal. Try again.")
         )
     # Nova can repeat an identical forced tool call. Treat repetitions as one
     # proposal, never multiple actions; reject any conflicting or unsafe input.
@@ -68,7 +69,7 @@ def prepare(tool, topic="welcome"):
     proposal = proposals[0]
     if any(item != proposal for item in proposals[1:]):
         raise ValidationError(
-            "The assistant returned conflicting proposals. Try again."
+            ui_text("The assistant returned conflicting proposals. Try again.")
         )
     usage = response.get("usage", {})
     return (
@@ -80,17 +81,17 @@ def prepare(tool, topic="welcome"):
 
 def validate_proposal(tool, proposal):
     if not isinstance(proposal, dict):
-        raise ValidationError("Invalid proposal.")
+        raise ValidationError(ui_text("Invalid proposal."))
     if tool != "form":
         if proposal:
-            raise ValidationError("The assistant changed a protected field.")
+            raise ValidationError(ui_text("The assistant changed a protected field."))
         return {}
     if (
         set(proposal) != {"questions"}
         or not isinstance(proposal["questions"], list)
         or not 3 <= len(proposal["questions"]) <= 6
     ):
-        raise ValidationError("Invalid form proposal.")
+        raise ValidationError(ui_text("Invalid form proposal."))
     for question in proposal["questions"]:
         if (
             not isinstance(question, str)
@@ -98,5 +99,5 @@ def validate_proposal(tool, proposal):
             or any(c in question for c in "<>")
             or "http" in question.lower()
         ):
-            raise ValidationError("Invalid form question.")
+            raise ValidationError(ui_text("Invalid form question."))
     return {"questions": [q.strip() for q in proposal["questions"]]}

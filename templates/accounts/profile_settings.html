@@ -1,215 +1,221 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Profile & Subscription | NuviaMy</title>
+  <title>{% translate "Profile &amp; Subscription | NuviaMy" %}</title>
   <link rel="stylesheet" href="/static/dashboard.css">
   {% load static %}<link rel="stylesheet" href="{% static 'subscription-status.css' %}">
   <link rel="stylesheet" href="{% static 'profile-settings.css' %}">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page profile-settings-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page profile-settings-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Account settings' card_text='Profile and subscription details live in your user menu.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Profile actions">
-        <div class="quick-actions"><a class="btn btn-soft" href="{% url 'dashboard' %}">Back to dashboard</a></div>
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Profile actions" %}{% endfilter %}">
+        <div class="quick-actions"><a class="btn btn-soft" href="{% url 'dashboard' %}">{% translate "Back to dashboard" %}</a></div>
         {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu">
           <summary>{{ request.user.first_name|default:request.user.username }}</summary>
           <div class="profile-menu-panel">
-            <a href="{% url 'profile_settings' %}">Profile settings</a>
-            {% if request.user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
-            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+            <a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>
+            {% if request.user.is_staff %}<a href="/admin/">{% translate "Admin" %}</a>{% endif %}
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form>
           </div>
         </details>
       </section>
 
       <header class="topbar compact-topbar settings-page-header">
         <div>
-          <p class="eyebrow">Profile</p>
-          <h1 id="account-settings-title">Profile settings</h1>
-          <p>Manage your account, practice connections and subscription.</p>
+          <p class="eyebrow">{% translate "Profile" %}</p>
+          <h1 id="account-settings-title">{% translate "Profile settings" %}</h1>
+          <p>{% translate "Manage your account, practice connections and subscription." %}</p>
         </div>
       </header>
 
+      <section class="panel">
+        <h2>{% translate "Regional settings" %}</h2>
+        <p>{% translate "Country, currency and language are separate preferences." %}</p>
+        {% include 'partials/language_switcher.html' %}
+      </section>
       <section class="panel appearance-settings" id="appearance" aria-labelledby="appearance-title">
-        <div class="panel-head compact"><div><h2 id="appearance-title">Make it your workspace</h2><p>Choose a color palette. This only changes your own workspace.</p></div></div>
+        <div class="panel-head compact"><div><h2 id="appearance-title">{% translate "Make it your workspace" %}</h2><p>{% translate "Choose a color palette. This only changes your own workspace." %}</p></div></div>
         <form method="post" action="{% url 'appearance_preferences' %}">
           {% csrf_token %}
-          <fieldset class="theme-options"><legend class="sr-only">Workspace color theme</legend>
+          <fieldset class="theme-options"><legend class="sr-only">{% translate "Workspace color theme" %}</legend>
             {% for value, label in workspace_theme_choices %}
             <label class="theme-option">
-              <input type="radio" name="workspace_theme" value="{{ value }}" {% if workspace_theme == value %}checked{% endif %} required>
-              <span class="theme-swatch theme-swatch-{{ value }}" aria-hidden="true"><i></i><i></i><i></i></span>
+              <input type="radio" name="workspace_theme" value="{{ value|unlocalize }}" {% if workspace_theme == value %}checked{% endif %} required>
+              <span class="theme-swatch theme-swatch-{{ value|unlocalize }}" aria-hidden="true"><i></i><i></i><i></i></span>
               <strong>{{ label }}</strong>
             </label>
             {% endfor %}
           </fieldset>
-          <button class="btn btn-primary" type="submit">Save appearance</button>
+          <button class="btn btn-primary" type="submit">{% translate "Save appearance" %}</button>
         </form>
       </section>
 
       <div class="profile-settings-layout">
 <article class="panel profile-personal-card">
-           <div class="panel-head compact"><div><h2>Your profile</h2></div><button class="btn btn-secondary" type="button" data-modal-target="profile-edit-modal">Edit profile</button></div>
+           <div class="panel-head compact"><div><h2>{% translate "Your profile" %}</h2></div><button class="btn btn-secondary" type="button" data-modal-target="profile-edit-modal">{% translate "Edit profile" %}</button></div>
            <dl class="profile-detail-list">
-             <div><dt>Name</dt><dd>{{ request.user.get_full_name|default:request.user.username }}</dd></div>
-             <div><dt>Email</dt><dd>{{ request.user.email|default:'Not set' }}</dd></div>
-             <div><dt>Practice</dt><dd>{% if practice %}{{ practice.name }}{% else %}Not assigned{% endif %}</dd></div>
-             <div><dt>Role</dt><dd>{{ profile_role_label }}</dd></div>
+             <div><dt>{% translate "Name" %}</dt><dd>{{ request.user.get_full_name|default:request.user.username }}</dd></div>
+             <div><dt>{% translate "Email" %}</dt><dd>{{ request.user.email|default:'Not set' }}</dd></div>
+             <div><dt>{% translate "Practice" %}</dt><dd>{% if practice %}{{ practice.name }}{% else %}{% translate "Not assigned" %}{% endif %}</dd></div>
+             <div><dt>{% translate "Role" %}</dt><dd>{{ profile_role_label }}</dd></div>
            </dl>
-           <div class="profile-account-links"><a class="inline-link" href="{% url 'security_settings' %}">Account security</a>{% if can_manage_contracts %}<a class="inline-link" href="{% url 'clinical_contracts' %}">Practice contracts</a>{% endif %}</div>
+           <div class="profile-account-links"><a class="inline-link" href="{% url 'security_settings' %}">{% translate "Account security" %}</a>{% if can_manage_contracts %}<a class="inline-link" href="{% url 'clinical_contracts' %}">{% translate "Practice contracts" %}</a>{% endif %}</div>
          </article>
 <div class="profile-billing-column"><article class="panel subscription-panel profile-subscription-card">
-           <div class="panel-head compact"><div><h2>Subscription</h2></div></div>
+           <div class="panel-head compact"><div><h2>{% translate "Subscription" %}</h2></div></div>
            {% if request.subscription_access.free_access %}
              <div class="subscription-summary">
-               <span class="badge brand">{% if request.subscription_access.mode == 'readonly' %}Free access ended{% elif request.subscription_access.free_access == 'early_access' %}Invited access{% else %}Free trial{% endif %}</span>
-               <p>Ends {{ request.subscription_access.until|date:"M j, Y" }}. No automatic charges.</p>
-               {% if request.subscription_access.free_access == 'early_access' %}<p>Your invitation includes one internal user.</p>{% endif %}
+               <span class="badge brand">{% if request.subscription_access.mode == 'readonly' %}{% translate "Free access ended" %}{% elif request.subscription_access.free_access == 'early_access' %}{% translate "Invited access" %}{% else %}{% translate "Free trial" %}{% endif %}</span>
+               <p>{% translate "Ends" %} {{ request.subscription_access.until|regional_date:"M j, Y" }}{% translate ". No automatic charges." %}</p>
+               {% if request.subscription_access.free_access == 'early_access' %}<p>{% translate "Your invitation includes one internal user." %}</p>{% endif %}
              </div>
-             {% if request.subscription_manager %}<a class="btn btn-primary" href="{% url 'billing:subscribe' 'solo' 'monthly' %}" title="$39 per active user/month. Payment starts when you confirm in Stripe.">Get subscription</a>{% else %}<p>Contact your practice owner for billing.</p>{% endif %}
+             {% if request.subscription_manager %}<a class="btn btn-primary" href="{% url 'billing:subscribe' 'solo' 'monthly' %}" title="{% filter force_escape %}{% translate "$39 per active user/month. Payment starts when you confirm in Stripe." %}{% endfilter %}">{% translate "Get subscription" %}</a>{% else %}<p>{% translate "Contact your practice owner for billing." %}</p>{% endif %}
            {% elif subscription %}
              <div class="subscription-summary">
                <span class="badge {% if subscription.status == 'active' or subscription.status == 'trialing' %}success{% elif subscription.status == 'past_due' %}warning{% else %}brand{% endif %}">{{ subscription.status|title }}</span>
-               <h3>Per-user subscription</h3>
-               <p>{{ subscription.get_billing_period_display }} billing · {{ subscription.internal_user_count }} active user{{ subscription.internal_user_count|pluralize }}</p>
+               <h3>{% translate "Per-user subscription" %}</h3>
+               <p>{{ subscription.get_billing_period_display }} {% translate "billing ·" %} {{ subscription.internal_user_count }} {% translate "active user" %}{{ subscription.internal_user_count|pluralize }}</p>
                {% if subscription.status == 'canceled' %}
-                 <div class="subscription-end-notice"><strong>Your paid subscription has ended.</strong>{% if request.subscription_access.cancellation_extension %}<p>Complimentary access continues through <strong>{{ subscription.cancellation_access_date|date:"M j, Y" }}</strong>, including the full day (UTC). It will not renew.</p>{% else %}{% if subscription.ended_at %}<p>Ended {{ subscription.ended_at|date:"M j, Y" }}.</p>{% endif %}<p>You can read and export existing records according to your permissions. A paid subscription is required to resume editing.</p>{% endif %}</div>
+                 <div class="subscription-end-notice"><strong>{% translate "Your paid subscription has ended." %}</strong>{% if request.subscription_access.cancellation_extension %}<p>{% translate "Complimentary access continues through" %} <strong>{{ subscription.cancellation_access_date|regional_date:"M j, Y" }}</strong>{% translate ", including the full day (UTC). It will not renew." %}</p>{% else %}{% if subscription.ended_at %}<p>{% translate "Ended" %} {{ subscription.ended_at|regional_date:"M j, Y" }}.</p>{% endif %}<p>{% translate "You can read and export existing records according to your permissions. A paid subscription is required to resume editing." %}</p>{% endif %}</div>
                {% elif subscription.cancellation_scheduled %}
-                 <div class="subscription-end-notice"><span class="badge warning">Cancellation scheduled</span><p>Your subscription will not renew.</p>{% if subscription.cancellation_access_date and subscription.status == 'active' or subscription.cancellation_access_date and subscription.status == 'trialing' %}<p>You can use NuviaMy through <strong>{{ subscription.cancellation_access_date|date:"M j, Y" }}</strong>, including the full day (UTC).</p>{% elif subscription.cancellation_effective_at %}<p>Scheduled end date: {{ subscription.cancellation_effective_at|date:"M j, Y" }}.</p>{% else %}<p>Your subscription is scheduled to end. Check Stripe for the confirmed end date.</p>{% endif %}{% if subscription.status == 'past_due' %}{% if request.subscription_access.mode == 'grace' %}<p>Your payment grace period still applies.</p>{% else %}<p>Your current access is read-only because payment is overdue.</p>{% endif %}{% endif %}</div>
+                 <div class="subscription-end-notice"><span class="badge warning">{% translate "Cancellation scheduled" %}</span><p>{% translate "Your subscription will not renew." %}</p>{% if subscription.cancellation_access_date and subscription.status == 'active' or subscription.cancellation_access_date and subscription.status == 'trialing' %}<p>{% translate "You can use NuviaMy through" %} <strong>{{ subscription.cancellation_access_date|regional_date:"M j, Y" }}</strong>{% translate ", including the full day (UTC)." %}</p>{% elif subscription.cancellation_effective_at %}<p>{% translate "Scheduled end date:" %} {{ subscription.cancellation_effective_at|regional_date:"M j, Y" }}.</p>{% else %}<p>{% translate "Your subscription is scheduled to end. Check Stripe for the confirmed end date." %}</p>{% endif %}{% if subscription.status == 'past_due' %}{% if request.subscription_access.mode == 'grace' %}<p>{% translate "Your payment grace period still applies." %}</p>{% else %}<p>{% translate "Your current access is read-only because payment is overdue." %}</p>{% endif %}{% endif %}</div>
                {% elif subscription.current_period_end and subscription.status == 'active' %}
-                 <p>Renews on {{ subscription.current_period_end|date:"M j, Y" }}.</p>
+                 <p>{% translate "Renews on" %} {{ subscription.current_period_end|regional_date:"M j, Y" }}.</p>
                {% endif %}
              </div>
              {% if can_manage_client_payments %}{% if subscription.stripe_customer_id %}
                <form method="post" action="{% url 'billing:customer_portal' %}" class="profile-billing-actions">
                  {% csrf_token %}
-                 <button class="btn btn-primary" type="submit">Manage billing in Stripe</button>
+                 <button class="btn btn-primary" type="submit">{% translate "Manage billing in Stripe" %}</button>
                </form>
-               <p class="empty-state">Stripe handles cards, receipts, and cancellation.</p>
+               <p class="empty-state">{% translate "Stripe handles cards, receipts, and cancellation." %}</p>
              {% else %}
-               <p class="empty-state">Stripe billing management will be available after checkout creates a Stripe customer.</p>
+               <p class="empty-state">{% translate "Stripe billing management will be available after checkout creates a Stripe customer." %}</p>
              {% endif %}
              <div class="plan-change-panel">
-               <div><h3>Billing period</h3><p>Monthly or annual per active owner, full-access admin, and therapist. One active assistant included per practice; additional assistants use the standard seat price.</p></div>
-               <button class="btn btn-primary" type="button" data-modal-target="plan-change-modal">Change billing period</button>
-             </div>{% else %}<p class="empty-state">Contact your practice owner to manage billing.</p>{% endif %}
+               <div><h3>{% translate "Billing period" %}</h3><p>{% translate "Monthly or annual per active owner, full-access admin, and therapist. One active assistant included per practice; additional assistants use the standard seat price." %}</p></div>
+               <button class="btn btn-primary" type="button" data-modal-target="plan-change-modal">{% translate "Change billing period" %}</button>
+             </div>{% else %}<p class="empty-state">{% translate "Contact your practice owner to manage billing." %}</p>{% endif %}
           {% else %}
             <div class="subscription-summary muted-subscription">
-              <span class="badge warning">No active subscription</span>
-              <h3>Choose a NuviaMy plan</h3>
-              <p>Choose a paid subscription when you are ready. Billing starts only after you confirm in Stripe.</p>
+              <span class="badge warning">{% translate "No active subscription" %}</span>
+              <h3>{% translate "Choose a NuviaMy plan" %}</h3>
+              <p>{% translate "Choose a paid subscription when you are ready. Billing starts only after you confirm in Stripe." %}</p>
             </div>
-            {% if can_manage_client_payments %}<a class="btn btn-primary" href="{% url 'pricing' %}">Choose a plan</a>{% else %}<p>Contact your practice owner for billing.</p>{% endif %}
+            {% if can_manage_client_payments %}<a class="btn btn-primary" href="{% url 'pricing' %}">{% translate "Choose a plan" %}</a>{% else %}<p>{% translate "Contact your practice owner for billing." %}</p>{% endif %}
           {% endif %}
         {% if can_manage_client_payments %}<details class="profile-invoices"{% if subscription_invoices or subscription_invoice_error %} open{% endif %}>
-         <summary>NuviaMy invoices <span class="profile-invoice-count">{{ subscription_invoices|length }}</span></summary>
+         <summary>{% translate "NuviaMy invoices" %} <span class="profile-invoice-count">{{ subscription_invoices|length }}</span></summary>
          {% if subscription_invoice_error %}
-           <p class="empty-state">Stripe invoices could not be loaded right now.</p>
+           <p class="empty-state">{% translate "Stripe invoices could not be loaded right now." %}</p>
          {% elif subscription_invoices %}
            <div class="invoice-table-wrap">
              <table>
-               <thead><tr><th>Invoice</th><th>Date</th><th>Status</th><th>Amount</th><th>Links</th></tr></thead>
+               <thead><tr><th>{% translate "Invoice" %}</th><th>{% translate "Date" %}</th><th>{% translate "Status" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Links" %}</th></tr></thead>
                <tbody>
                  {% for invoice in subscription_invoices %}
-                   <tr><td>{{ invoice.number }}</td><td>{% if invoice.created_at %}{{ invoice.created_at|date:"M j, Y" }}{% else %}-{% endif %}</td><td><span class="badge brand">{{ invoice.status }}</span></td><td>{{ invoice.amount }}</td><td>{% if invoice.hosted_invoice_url %}<a class="inline-link" href="{{ invoice.hosted_invoice_url }}" target="_blank" rel="noopener">View</a>{% endif %}{% if invoice.invoice_pdf %} <a class="inline-link" href="{{ invoice.invoice_pdf }}" target="_blank" rel="noopener">PDF</a>{% endif %}</td></tr>
+                   <tr><td>{{ invoice.number }}</td><td>{% if invoice.created_at %}{{ invoice.created_at|regional_date:"M j, Y" }}{% else %}-{% endif %}</td><td><span class="badge brand">{{ invoice.status }}</span></td><td>{{ invoice.amount }}</td><td>{% if invoice.hosted_invoice_url %}<a class="inline-link" href="{{ invoice.hosted_invoice_url|unlocalize }}" target="_blank" rel="noopener">{% translate "View" %}</a>{% endif %}{% if invoice.invoice_pdf %} <a class="inline-link" href="{{ invoice.invoice_pdf|unlocalize }}" target="_blank" rel="noopener">{% translate "PDF" %}</a>{% endif %}</td></tr>
                  {% endfor %}
                </tbody>
              </table>
            </div>
          {% else %}
-           <p class="empty-state">No subscription invoices yet.</p>
+           <p class="empty-state">{% translate "No subscription invoices yet." %}</p>
          {% endif %}
        </details>{% endif %}</article></div>
 <section class="panel profile-connections-card" aria-labelledby="profile-connections-title">
-  <div class="panel-head compact"><div><h2 id="profile-connections-title">Connections</h2><p>Optional services for your practice.</p></div></div>
+  <div class="panel-head compact"><div><h2 id="profile-connections-title">{% translate "Connections" %}</h2><p>{% translate "Optional services for your practice." %}</p></div></div>
   <div class="profile-connection-row">
-    <div class="profile-connection-info"><h3>Google <span class="badge {% if google_integration.status == 'connected' %}success{% elif google_integration.status == 'needs_reauth' %}warning{% else %}brand{% endif %}">{% if google_integration.status == 'connected' %}Connected{% elif google_integration.status == 'needs_reauth' %}Reconnect needed{% else %}Not connected{% endif %}</span></h3>
+    <div class="profile-connection-info"><h3>Google <span class="badge {% if google_integration.status == 'connected' %}success{% elif google_integration.status == 'needs_reauth' %}warning{% else %}brand{% endif %}">{% if google_integration.status == 'connected' %}{% translate "Connected" %}{% elif google_integration.status == 'needs_reauth' %}{% translate "Reconnect needed" %}{% else %}{% translate "Not connected" %}{% endif %}</span></h3>
     {% if google_integration.status == 'connected' %}
       <p>{{ google_integration.account_email|default:'Google account connected' }}</p>
-      <ul class="profile-capabilities" aria-label="Enabled Google services">{% if google_integration.send_email_enabled %}<li>Gmail sending</li>{% endif %}{% if google_integration.read_email_enabled %}<li>Inbox</li>{% endif %}{% if google_integration.calendar_enabled %}<li>Calendar</li>{% endif %}{% if google_integration.file_storage_enabled %}<li>Drive</li>{% endif %}</ul>
-    {% elif google_integration.status == 'needs_reauth' %}<p>Review Google permissions to restore the selected services.</p>
-    {% else %}<p>Connect email, Calendar or Drive when you need them.</p>{% endif %}
-    </div><a class="btn btn-secondary" href="{% url 'practice_settings:integrations' %}">{% if google_integration.status == 'connected' %}Manage{% elif google_integration.status == 'needs_reauth' %}Reconnect Google{% else %}Connect Google{% endif %}</a>
+      <ul class="profile-capabilities" aria-label="{% filter force_escape %}{% translate "Enabled Google services" %}{% endfilter %}">{% if google_integration.send_email_enabled %}<li>{% translate "Gmail sending" %}</li>{% endif %}{% if google_integration.read_email_enabled %}<li>{% translate "Inbox" %}</li>{% endif %}{% if google_integration.calendar_enabled %}<li>{% translate "Calendar" %}</li>{% endif %}{% if google_integration.file_storage_enabled %}<li>{% translate "Drive" %}</li>{% endif %}</ul>
+    {% elif google_integration.status == 'needs_reauth' %}<p>{% translate "Review Google permissions to restore the selected services." %}</p>
+    {% else %}<p>{% translate "Connect email, Calendar or Drive when you need them." %}</p>{% endif %}
+    </div><a class="btn btn-secondary" href="{% url 'practice_settings:integrations' %}">{% if google_integration.status == 'connected' %}{% translate "Manage" %}{% elif google_integration.status == 'needs_reauth' %}{% translate "Reconnect Google" %}{% else %}{% translate "Connect Google" %}{% endif %}</a>
   </div>
   {% if can_manage_client_payments %}
   <div class="profile-connection-row" id="client-payments">
-    <div class="profile-connection-info"><h3>Client payments <span class="badge {% if practice.can_receive_client_payments %}success{% else %}brand{% endif %}">{% if practice.can_receive_client_payments %}Ready{% else %}Optional{% endif %}</span></h3>
-    {% if practice.can_receive_client_payments %}<p>Payments route to {{ practice.name }} through Stripe Connect.</p>{% elif practice.stripe_connect_account_id %}<p>Finish Stripe Connect setup to collect client payments.</p>{% else %}<p>Accept online invoice payments through Stripe Connect.</p>{% endif %}</div>
-    {% if practice.can_receive_client_payments %}<a class="btn btn-secondary" href="{% url 'practice_settings:stripe_connect' %}">Review setup</a>{% else %}<a class="btn btn-secondary" href="{% url 'practice_settings:stripe_connect' %}">{% if practice.stripe_connect_account_id %}Continue setup{% else %}Set up{% endif %}</a>{% endif %}
+    <div class="profile-connection-info"><h3>{% translate "Client payments" %} <span class="badge {% if practice.can_receive_client_payments %}success{% else %}brand{% endif %}">{% if practice.can_receive_client_payments %}{% translate "Ready" %}{% else %}{% translate "Optional" %}{% endif %}</span></h3>
+    {% if practice.can_receive_client_payments %}<p>{% translate "Payments route to" %} {{ practice.name }} {% translate "through Stripe Connect." %}</p>{% elif practice.stripe_connect_account_id %}<p>{% translate "Finish Stripe Connect setup to collect client payments." %}</p>{% else %}<p>{% translate "Accept online invoice payments through Stripe Connect." %}</p>{% endif %}</div>
+    {% if practice.can_receive_client_payments %}<a class="btn btn-secondary" href="{% url 'practice_settings:stripe_connect' %}">{% translate "Review setup" %}</a>{% else %}<a class="btn btn-secondary" href="{% url 'practice_settings:stripe_connect' %}">{% if practice.stripe_connect_account_id %}{% translate "Continue setup" %}{% else %}{% translate "Set up" %}{% endif %}</a>{% endif %}
   </div>
   {% endif %}
 </section>
 {% if request.user.nuvia_profile %}
 <article class="panel profile-notifications-card">
-  <div class="panel-head compact"><div><p class="eyebrow">Notifications</p><h2>Email alerts</h2></div></div>
-  <p>Choose the updates you receive at your sign-in email. Only sessions assigned to you are included.</p>
+  <div class="panel-head compact"><div><p class="eyebrow">{% translate "Notifications" %}</p><h2>{% translate "Email alerts" %}</h2></div></div>
+  <p>{% translate "Choose the updates you receive at your sign-in email. Only sessions assigned to you are included." %}</p>
   <form method="post" action="{% url 'notification_preferences' %}">
     {% csrf_token %}
-    <div class="notification-preference"><label>{{ notification_preferences_form.session_email_notifications }} <strong>Session updates</strong></label><p>When a session is scheduled, changed or cancelled.</p></div>
-    <div class="notification-preference"><label>{{ notification_preferences_form.request_email_notifications }} <strong>Client change requests</strong></label><p>When a client asks to cancel or reschedule. Requests need your practice to review them; they do not change the session automatically.</p></div>
-    <p class="empty-state">Alerts contain no client names, session times or clinical details. Sign in to NuviaMy to review them. Gmail connection is not required.</p>
-    <button class="btn btn-secondary" type="submit">Save email preferences</button>
+    <div class="notification-preference"><label>{{ notification_preferences_form.session_email_notifications }} <strong>{% translate "Session updates" %}</strong></label><p>{% translate "When a session is scheduled, changed or cancelled." %}</p></div>
+    <div class="notification-preference"><label>{{ notification_preferences_form.request_email_notifications }} <strong>{% translate "Client change requests" %}</strong></label><p>{% translate "When a client asks to cancel or reschedule. Requests need your practice to review them; they do not change the session automatically." %}</p></div>
+    <p class="empty-state">{% translate "Alerts contain no client names, session times or clinical details. Sign in to NuviaMy to review them. Gmail connection is not required." %}</p>
+    <button class="btn btn-secondary" type="submit">{% translate "Save email preferences" %}</button>
   </form>
 </article>
 {% endif %}
       </div>
       {% if can_manage_contracts and practice.subscription_required and practice.free_access_kind == 'trial' and not subscription %}
       <article class="panel">
-        <h2>Have a personal offer code?</h2>
-        <p>Founding therapist invitations include six months free for one internal user. No card required and no automatic charges.</p>
-        <form method="post" action="{% url 'redeem_founding_offer' %}">{% csrf_token %}<div class="field"><label for="id_offer_code">{{ founding_offer_form.offer_code.label }}</label>{{ founding_offer_form.offer_code }}</div><button class="btn btn-secondary" type="submit">Apply offer code</button></form>
+        <h2>{% translate "Have a personal offer code?" %}</h2>
+        <p>{% translate "Founding therapist invitations include six months free for one internal user. No card required and no automatic charges." %}</p>
+        <form method="post" action="{% url 'redeem_founding_offer' %}">{% csrf_token %}<div class="field"><label for="id_offer_code">{{ founding_offer_form.offer_code.label }}</label>{{ founding_offer_form.offer_code }}</div><button class="btn btn-secondary" type="submit">{% translate "Apply offer code" %}</button></form>
       </article>
       {% endif %}
       {% if can_manage_client_payments %}        <details class="panel profile-export-section" id="practice-data-export">
-<summary><span><strong>Practice data export</strong><small>Download practice records and documents securely</small></span><span class="badge warning">Owner &amp; admin only</span></summary>
+<summary><span><strong>{% translate "Practice data export" %}</strong><small>{% translate "Download practice records and documents securely" %}</small></span><span class="badge warning">{% translate "Owner &amp; admin only" %}</span></summary>
           <div class="practice-export-layout">
             <div class="sensitive-download-note" role="note">
               <span class="sensitive-download-icon" aria-hidden="true">!</span>
-              <div><strong>Contains confidential practice data</strong><p>The export may include client details, clinical notes, appointments, documents, invoices, and team records. Download only to an encrypted device and share it through an approved secure channel.</p></div>
+              <div><strong>{% translate "Contains confidential practice data" %}</strong><p>{% translate "The export may include client details, clinical notes, appointments, documents, invoices, and team records. Download only to an encrypted device and share it through an approved secure channel." %}</p></div>
             </div>
             <div class="practice-export-controls">
               <form method="post" action="{% url 'practice_data_export' %}" class="practice-export-form"><fieldset class="export-options">
-                <legend>What would you like to export?</legend>
-                {% csrf_token %}<label><input type="radio" name="scope" value="all" checked> All practice data <small>Recommended for a complete archive</small></label>
-                <label><input type="radio" name="scope" value="clinical"> Client and clinical records only</label>
-                <label><input type="radio" name="scope" value="billing"> Billing and practice operations only</label>
+                <legend>{% translate "What would you like to export?" %}</legend>
+                {% csrf_token %}<label><input type="radio" name="scope" value="all" checked> {% translate "All practice data" %} <small>{% translate "Recommended for a complete archive" %}</small></label>
+                <label><input type="radio" name="scope" value="clinical"> {% translate "Client and clinical records only" %}</label>
+                <label><input type="radio" name="scope" value="billing"> {% translate "Billing and practice operations only" %}</label>
               </fieldset>
                <div class="export-format">
-                 <label for="practice-export-format">File format</label>
+                 <label for="practice-export-format">{% translate "File format" %}</label>
                  <select id="practice-export-format" name="format" aria-describedby="practice-export-format-help">
-                   <option value="zip" selected>ZIP / JSON</option>
-                   <option value="pdf">PDF</option>
-                   <option value="xlsx">Excel</option>
-                   <option value="svg">SVG</option>
+                   <option value="zip" selected>{% translate "ZIP / JSON" %}</option>
+                   <option value="pdf">{% translate "PDF" %}</option>
+                   <option value="xlsx">{% translate "Excel" %}</option>
+                   <option value="svg">{% translate "SVG" %}</option>
                  </select>
-                 <p class="export-format-help" id="practice-export-format-help"><strong>ZIP / JSON</strong> — Practice records for the selected scope, current document and photo files, and an integrity inventory. See the archive README for exclusions. PDF creates a readable report, Excel provides tabular data, and SVG provides a visual summary only.</p>
+                 <p class="export-format-help" id="practice-export-format-help"><strong>{% translate "ZIP / JSON" %}</strong> {% translate "— Practice records for the selected scope, current document and photo files, and an integrity inventory. See the archive README for exclusions. PDF creates a readable report, Excel provides tabular data, and SVG provides a visual summary only." %}</p>
                </div>
-              <button class="btn btn-primary" type="submit" aria-describedby="practice-export-status">Prepare secure download</button></form>
-              <p class="export-status" id="practice-export-status"><span aria-hidden="true">i</span> The ZIP includes records and current files. If a required file cannot be read, no partial ZIP is delivered.</p>
+              <button class="btn btn-primary" type="submit" aria-describedby="practice-export-status">{% translate "Prepare secure download" %}</button></form>
+              <p class="export-status" id="practice-export-status"><span aria-hidden="true">i</span> {% translate "The ZIP includes records and current files. If a required file cannot be read, no partial ZIP is delivered." %}</p>
             </div>
           </div>
-          <p class="export-format-help">Closing your practice? <a href="{% url 'support_contact' %}">Request a closure review</a> to agree return, retention and deletion instructions. Cancellation does not delete records. Do not send clinical records through support.</p>
+          <p class="export-format-help">{% translate "Closing your practice?" %} <a href="{% url 'support_contact' %}">{% translate "Request a closure review" %}</a> {% translate "to agree return, retention and deletion instructions. Cancellation does not delete records. Do not send clinical records through support." %}</p>
         </details>{% endif %}
-       <dialog class="modal-dialog" id="profile-edit-modal"{% if profile_form.errors %} data-profile-errors{% endif %}><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Account</p><h2>Edit profile</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div><form class="appointment-form" method="post" action="{% url 'profile_settings' %}">{% csrf_token %}{% if profile_form.errors %}<div class="form-error">Please correct the profile details below.</div>{% endif %}<div class="field-grid two"><div class="field"><label for="id_first_name">First name</label>{{ profile_form.first_name }}{{ profile_form.first_name.errors }}</div><div class="field"><label for="id_last_name">Last name</label>{{ profile_form.last_name }}{{ profile_form.last_name.errors }}</div><div class="field full"><label for="id_email">Login email</label>{{ profile_form.email }}{{ profile_form.email.errors }}</div><div class="field full"><label for="id_phone">Phone</label>{{ profile_form.phone }}{{ profile_form.phone.errors }}</div></div><p class="empty-state">Changing this login email does not disconnect Gmail OAuth or change your Stripe subscription/Connect account.</p><div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Save profile</button></div></form></div></dialog>
+       <dialog class="modal-dialog" id="profile-edit-modal"{% if profile_form.errors %} data-profile-errors{% endif %}><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Account" %}</p><h2>{% translate "Edit profile" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div><form class="appointment-form" method="post" action="{% url 'profile_settings' %}">{% csrf_token %}{% if profile_form.errors %}<div class="form-error">{% translate "Please correct the profile details below." %}</div>{% endif %}<div class="field-grid two"><div class="field"><label for="id_first_name">{% translate "First name" %}</label>{{ profile_form.first_name }}{{ profile_form.first_name.errors }}</div><div class="field"><label for="id_last_name">{% translate "Last name" %}</label>{{ profile_form.last_name }}{{ profile_form.last_name.errors }}</div><div class="field full"><label for="id_email">{% translate "Login email" %}</label>{{ profile_form.email }}{{ profile_form.email.errors }}</div><div class="field full"><label for="id_phone">{% translate "Phone" %}</label>{{ profile_form.phone }}{{ profile_form.phone.errors }}</div></div><p class="empty-state">{% translate "Changing this login email does not disconnect Gmail OAuth or change your Stripe subscription/Connect account." %}</p><div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Save profile" %}</button></div></form></div></dialog>
       {% if subscription and can_manage_client_payments %}
         <dialog class="modal-dialog" id="plan-change-modal">
           <div class="modal-card">
-            <div class="modal-head"><div><p class="eyebrow">Subscription</p><h2>Change billing period</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+            <div class="modal-head"><div><p class="eyebrow">{% translate "Subscription" %}</p><h2>{% translate "Change billing period" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
             <form class="appointment-form" method="post" action="{% url 'billing:change_plan' subscription.plan subscription.billing_period %}" data-plan-change-form>
               {% csrf_token %}
-              <input type="hidden" data-plan-select value="{{ subscription.plan }}" data-monthly-url="{% url 'billing:change_plan' subscription.plan 'monthly' %}" data-yearly-url="{% url 'billing:change_plan' subscription.plan 'yearly' %}" data-monthly-preview-url="{% url 'billing:plan_preview' subscription.plan 'monthly' %}" data-yearly-preview-url="{% url 'billing:plan_preview' subscription.plan 'yearly' %}" data-monthly-current="{% if subscription.billing_period == 'monthly' %}1{% else %}0{% endif %}" data-yearly-current="{% if subscription.billing_period == 'yearly' %}1{% else %}0{% endif %}">
-              <p class="empty-state">NuviaMy charges per active internal user. Annual billing keeps the same active-user quantity and applies the annual price configured in Stripe.</p>
+              <input type="hidden" data-plan-select value="{{ subscription.plan|unlocalize }}" data-monthly-url="{% url 'billing:change_plan' subscription.plan 'monthly' %}" data-yearly-url="{% url 'billing:change_plan' subscription.plan 'yearly' %}" data-monthly-preview-url="{% url 'billing:plan_preview' subscription.plan 'monthly' %}" data-yearly-preview-url="{% url 'billing:plan_preview' subscription.plan 'yearly' %}" data-monthly-current="{% if subscription.billing_period == 'monthly' %}1{% else %}0{% endif %}" data-yearly-current="{% if subscription.billing_period == 'yearly' %}1{% else %}0{% endif %}">
+              <p class="empty-state">{% translate "NuviaMy charges per active internal user. Annual billing keeps the same active-user quantity and applies the annual price configured in Stripe." %}</p>
               <fieldset class="billing-period-options">
-                <legend>Billing period</legend>
-                <label><input type="radio" name="selected_period" value="monthly" data-period-radio {% if subscription.billing_period == 'monthly' %}checked{% endif %}> Monthly</label>
-                <label><input type="radio" name="selected_period" value="yearly" data-period-radio {% if subscription.billing_period == 'yearly' %}checked{% endif %}> Annual</label>
+                <legend>{% translate "Billing period" %}</legend>
+                <label><input type="radio" name="selected_period" value="monthly" data-period-radio {% if subscription.billing_period == 'monthly' %}checked{% endif %}> {% translate "Monthly" %}</label>
+                <label><input type="radio" name="selected_period" value="yearly" data-period-radio {% if subscription.billing_period == 'yearly' %}checked{% endif %}> {% translate "Annual" %}</label>
               </fieldset>
-              <div class="plan-preview-box" data-plan-preview-box><p data-plan-change-status>Choose a different plan or billing period, then preview the Stripe estimate.</p></div>
-              <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-secondary" type="button" data-plan-preview>Preview change</button><button class="btn btn-primary" type="submit" data-plan-change-submit>Confirm plan change</button></div>
+              <div class="plan-preview-box" data-plan-preview-box><p data-plan-change-status>{% translate "Choose a different plan or billing period, then preview the Stripe estimate." %}</p></div>
+              <div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-secondary" type="button" data-plan-preview>{% translate "Preview change" %}</button><button class="btn btn-primary" type="submit" data-plan-change-submit>{% translate "Confirm plan change" %}</button></div>
             </form>
           </div>
         </dialog>

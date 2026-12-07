@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 import re
 
 from django import forms
@@ -9,7 +11,7 @@ from django.utils import timezone
 from .models import InsurancePayer, InsuranceRate, Invoice, PackageUsage, Payment, ServicePackage, SessionPackageTemplate
 
 
-class InvoiceForm(forms.ModelForm):
+class InvoiceForm(InterfaceFormMixin, forms.ModelForm):
     service_code = forms.ChoiceField(choices=[('', 'Choose service')] + list(InsuranceRate.ServiceCode.choices), required=False)
 
     class Meta:
@@ -60,7 +62,7 @@ class InvoiceForm(forms.ModelForm):
             cleaned_data['amount'] = package.total_price
             self.instance.amount = package.total_price
         elif amount is None:
-            self.add_error('amount', 'Amount is required unless a package is selected.')
+            self.add_error('amount', ui_text('Amount is required unless a package is selected.'))
 
         if not invoice_number and not self.instance.pk:
             cleaned_data['invoice_number'] = self.build_invoice_number(package)
@@ -68,7 +70,7 @@ class InvoiceForm(forms.ModelForm):
 
         client = cleaned_data.get('client')
         if not client:
-            self.add_error('client', 'Choose a client, appointment or package.')
+            self.add_error('client', ui_text('Choose a client, appointment or package.'))
         billing_type = cleaned_data.get('billing_type') or 'self_pay'
         cleaned_data['billing_type'] = billing_type
         self.instance.billing_type = billing_type
@@ -79,17 +81,17 @@ class InvoiceForm(forms.ModelForm):
             state = (cleaned_data.get('insurance_state') or '').upper()
             cleaned_data['insurance_state'] = state
             if not payer or (not same_reference and not available_payers(self.practice).filter(pk=payer.pk).exists()):
-                self.add_error('client', 'Select a client with an enabled insurance payer.')
+                self.add_error('client', ui_text('Select a client with an enabled insurance payer.'))
             if package:
-                self.add_error('package', 'Insurance allocation applies to individual services, not prepaid packages.')
+                self.add_error('package', ui_text('Insurance allocation applies to individual services, not prepaid packages.'))
             if not cleaned_data.get('service_code'):
-                self.add_error('service_code', 'Choose the service for this insurance invoice.')
+                self.add_error('service_code', ui_text('Choose the service for this insurance invoice.'))
             if len(state) != 2 or not state.isascii() or not state.isalpha():
-                self.add_error('insurance_state', 'Enter a two-letter US state code.')
+                self.add_error('insurance_state', ui_text('Enter a two-letter US state code.'))
             share = cleaned_data.get('client_responsibility')
             total = cleaned_data.get('amount')
             if share is None or share < 0 or (total is not None and share > total):
-                self.add_error('client_responsibility', 'Confirm the client share between zero and the invoice total.')
+                self.add_error('client_responsibility', ui_text('Confirm the client share between zero and the invoice total.'))
             rate = rate_suggestion(self.practice, client, state, cleaned_data.get('service_code')) if client else None
             self.instance.insurance_payer = payer
             if not same_reference:
@@ -103,7 +105,7 @@ class InvoiceForm(forms.ModelForm):
             self.instance.contracted_amount = None
             cleaned_data['client_responsibility'] = None
         if self.instance.pk and self.instance.payments.exists() and any(key in self.changed_data for key in ('client', 'amount', 'billing_type', 'client_responsibility', 'service_code', 'insurance_state')):
-            self.add_error(None, 'An invoice with recorded payments cannot change its billing allocation.')
+            self.add_error(None, ui_text('An invoice with recorded payments cannot change its billing allocation.'))
 
         if cleaned_data.get('status') == Invoice.Status.PAID and not cleaned_data.get('paid_at'):
             cleaned_data['paid_at'] = timezone.now()
@@ -133,7 +135,7 @@ class InvoiceForm(forms.ModelForm):
         return invoice
 
 
-class PaymentForm(forms.ModelForm):
+class PaymentForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = Payment
         fields = ['invoice', 'amount', 'method', 'external_payment_id', 'paid_at']
@@ -177,7 +179,7 @@ class PaymentForm(forms.ModelForm):
         return payment
 
 
-class ServicePackageForm(forms.ModelForm):
+class ServicePackageForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = ServicePackage
         fields = ['client', 'template', 'name', 'sessions_purchased', 'sessions_used', 'total_price', 'status', 'purchased_at', 'expires_at', 'notes']
@@ -208,7 +210,7 @@ class ServicePackageForm(forms.ModelForm):
         return package
 
 
-class SessionPackageTemplateForm(forms.ModelForm):
+class SessionPackageTemplateForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = SessionPackageTemplate
         fields = ['name', 'sessions_included', 'price', 'description', 'active']
@@ -231,7 +233,7 @@ class SessionPackageTemplateForm(forms.ModelForm):
         return template
 
 
-class InsurancePayerForm(forms.ModelForm):
+class InsurancePayerForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = InsurancePayer
         fields = ['name', 'payer_id', 'active', 'notes']
@@ -255,7 +257,7 @@ class InsurancePayerForm(forms.ModelForm):
         return payer
 
 
-class InsuranceRateForm(forms.ModelForm):
+class InsuranceRateForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = InsuranceRate
         fields = ['payer', 'state', 'service_code', 'service_label', 'reimbursement_amount', 'active', 'notes']
@@ -279,7 +281,7 @@ class InsuranceRateForm(forms.ModelForm):
     def clean_state(self):
         state = self.cleaned_data['state'].upper()
         if len(state) != 2 or not state.isascii() or not state.isalpha():
-            raise forms.ValidationError('Use a two-letter US state code.')
+            raise forms.ValidationError(ui_text('Use a two-letter US state code.'))
         return state
 
     def save(self, commit=True):
@@ -292,7 +294,7 @@ class InsuranceRateForm(forms.ModelForm):
         return rate
 
 
-class PackageUsageForm(forms.ModelForm):
+class PackageUsageForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = PackageUsage
         fields = ['package', 'appointment', 'quantity', 'charge_reason', 'used_at', 'notes']
@@ -313,7 +315,7 @@ class PackageUsageForm(forms.ModelForm):
             self.fields['appointment'].queryset = self.fields['appointment'].queryset.none()
 
 
-class ProfessionalBillingForm(forms.Form):
+class ProfessionalBillingForm(InterfaceFormMixin, forms.Form):
     legal_name = forms.CharField(label='Legal billing name', max_length=200, help_text='Your business or professional name as it should appear on invoices.')
     line1 = forms.CharField(label='Address line 1', max_length=200)
     line2 = forms.CharField(label='Address line 2', max_length=200, required=False)
@@ -357,12 +359,12 @@ class ProfessionalBillingForm(forms.Form):
             states = dict(self.US_STATES)
             code = next((code for code, name in states.items() if name.lower() == state.lower()), state.upper())
             if state and code not in states:
-                self.add_error('state', 'Enter a valid United States state or District of Columbia.')
+                self.add_error('state', ui_text('Enter a valid United States state or District of Columbia.'))
             else:
                 data['state'] = code
             postal = data.get('postal_code', '')
             if postal and not re.fullmatch(r'\d{5}(-\d{4})?', postal):
-                self.add_error('postal_code', 'Enter a five-digit ZIP code or ZIP+4.')
+                self.add_error('postal_code', ui_text('Enter a five-digit ZIP code or ZIP+4.'))
         return data
 
     def stripe_address(self):

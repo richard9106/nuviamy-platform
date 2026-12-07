@@ -1,13 +1,13 @@
-{% if form.errors %}<div class="form-error" role="alert" tabindex="-1"><strong>Please review the fields below.</strong>{{ form.non_field_errors }}</div>{% endif %}
+{% load i18n %}{% if form.errors %}<div class="form-error" role="alert" tabindex="-1"><strong>{% translate "Please review the fields below." %}</strong>{{ form.non_field_errors }}</div>{% endif %}
 <div class="field-grid two">
-  <div class="field"><label for="{{ form.name.id_for_label }}">Template name</label>{{ form.name }}{{ form.name.errors }}</div>
-  <div class="field checkbox-field intake-checkbox"><label for="{{ form.active.id_for_label }}">{{ form.active }} <span>Available for new assignments</span></label>{{ form.active.errors }}</div>
-  <div class="field full checkbox-field"><label>{{ form.requires_signature }} Require the client’s electronic signature when submitting</label><small>Applies to future assignments. The client reviews the completed form before signing.</small>{{ form.requires_signature.errors }}</div>
-  <div class="field full"><label for="{{ form.description.id_for_label }}">Introduction for the client <span class="intake-optional">(optional)</span></label>{{ form.description }}{{ form.description.errors }}</div>
+  <div class="field"><label for="{{ form.name.id_for_label|unlocalize }}">{% translate "Template name" %}</label>{{ form.name }}{{ form.name.errors }}</div>
+  <div class="field checkbox-field intake-checkbox"><label for="{{ form.active.id_for_label|unlocalize }}">{{ form.active }} <span>{% translate "Available for new assignments" %}</span></label>{{ form.active.errors }}</div>
+  <div class="field full checkbox-field"><label>{{ form.requires_signature }} {% translate "Require the client’s electronic signature when submitting" %}</label><small>{% translate "Applies to future assignments. The client reviews the completed form before signing." %}</small>{{ form.requires_signature.errors }}</div>
+  <div class="field full"><label for="{{ form.description.id_for_label|unlocalize }}">{% translate "Introduction for the client" %} <span class="intake-optional">{% translate "(optional)" %}</span></label>{{ form.description }}{{ form.description.errors }}</div>
   <div class="field full" data-intake-builder>
-    <h2>Pages and questions</h2><p>Create pages, choose answer types, and mark questions as required.</p>
+    <h2>{% translate "Pages and questions" %}</h2><p>{% translate "Create pages, choose answer types, and mark questions as required." %}</p>
     {{ form.form_structure }}{{ form.form_structure.errors }}{{ form.question_lines.errors }}
-    <div data-builder-fallback><label for="{{ form.question_lines.id_for_label }}">Questions — one per line</label>{{ form.question_lines }}<noscript><p>Enable JavaScript for pages, answer types and live preview.</p></noscript></div>
+    <div data-builder-fallback><label for="{{ form.question_lines.id_for_label|unlocalize }}">{% translate "Questions — one per line" %}</label>{{ form.question_lines }}<noscript><p>{% translate "Enable JavaScript for pages, answer types and live preview." %}</p></noscript></div>
   </div>
 </div>
 {% load static %}<link rel="stylesheet" href="{% static 'intake-builder.css' %}"><script src="{% static 'intake-builder.js' %}" defer></script>

@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const ui = text => typeof gettext === 'function' ? gettext(text) : text;
   const config = document.currentScript;
   const wrapForm = form => {
     if (form.classList.contains('workspace-panel-form') || form.querySelector(':scope > .client-drawer-fields')) return;
@@ -34,13 +35,13 @@
   const header = document.createElement('header'); header.className = 'modal-head workspace-remote-header';
   const title = document.createElement('h2'); title.id = 'workspace-remote-title'; title.className = 'workspace-remote-title';
   const utilities = document.createElement('div'); utilities.className = 'workspace-remote-utilities';
-  const fullPage = document.createElement('a'); fullPage.textContent = 'Open full page'; fullPage.target = '_blank'; fullPage.rel = 'noopener';
+  const fullPage = document.createElement('a'); fullPage.textContent = ui("Open full page"); fullPage.target = '_blank'; fullPage.rel = 'noopener';
   const close = document.createElement('button'); close.type = 'button'; close.className = 'modal-close'; close.textContent = '×'; close.setAttribute('aria-label','Close editor');
-  const loading = document.createElement('p'); loading.className = 'workspace-loading'; loading.setAttribute('role','status'); loading.textContent = 'Loading…';
+  const loading = document.createElement('p'); loading.className = 'workspace-loading'; loading.setAttribute('role','status'); loading.textContent = ui("Loading\u2026");
   const unsaved = document.createElement('div'); unsaved.className = 'workspace-unsaved'; unsaved.hidden = true; unsaved.setAttribute('role','alert');
-  const unsavedText = document.createElement('p'); unsavedText.textContent = 'You have unsaved changes.';
-  const keepEditing = document.createElement('button'); keepEditing.type = 'button'; keepEditing.className = 'btn btn-secondary'; keepEditing.textContent = 'Keep editing';
-  const discard = document.createElement('button'); discard.type = 'button'; discard.className = 'btn btn-secondary'; discard.textContent = 'Discard changes';
+  const unsavedText = document.createElement('p'); unsavedText.textContent = ui("You have unsaved changes.");
+  const keepEditing = document.createElement('button'); keepEditing.type = 'button'; keepEditing.className = 'btn btn-secondary'; keepEditing.textContent = ui("Keep editing");
+  const discard = document.createElement('button'); discard.type = 'button'; discard.className = 'btn btn-secondary'; discard.textContent = ui("Discard changes");
   unsaved.append(unsavedText,keepEditing,discard);
   const frame = document.createElement('iframe'); frame.title = 'Create or edit record'; frame.referrerPolicy = 'same-origin';
   utilities.append(fullPage,close); header.append(title,utilities); card.append(header,unsaved,loading,frame); remote.append(card); document.body.append(remote);

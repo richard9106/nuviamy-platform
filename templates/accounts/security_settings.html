@@ -1,10 +1,10 @@
-{% extends 'accounts/security_base.html' %}
-{% block content %}<h2>Account security</h2>
-{% if mfa_required %}<p>Authenticator protection is active. {{ recovery_count }} recovery codes remain.</p><a class="btn btn-secondary" href="{% url 'mfa_setup' %}?replace=1">Replace authenticator</a>{% endif %}
-{% if email_two_step_required %}<p>Email verification is required at sign-in. Codes expire after 10 minutes.</p>{% endif %}
-<p>Sessions expire after {{ security_idle_minutes }} minutes without activity and a maximum of 8 hours.</p>
-<h3>Confirm a security action</h3><form method="post" class="login-form">{% csrf_token %}{{ form.as_p }}
-{% if mfa_required %}<button type="submit" name="action" value="recovery_codes">Generate new recovery codes</button>{% endif %}
-<button type="submit" name="action" value="revoke_sessions">Sign out other sessions</button></form>
-<a class="btn btn-secondary" href="{% if mfa_required %}/accounts/profile/{% else %}/portal/{% endif %}">Back to account</a>
+{% extends 'accounts/security_base.html' %}{% load i18n %}
+{% block content %}<h2>{% translate "Account security" %}</h2>
+{% if mfa_required %}<p>{% translate "Authenticator protection is active." %} {{ recovery_count }} {% translate "recovery codes remain." %}</p><a class="btn btn-secondary" href="{% url 'mfa_setup' %}?replace=1">{% translate "Replace authenticator" %}</a>{% endif %}
+{% if email_two_step_required %}<p>{% translate "Email verification is required at sign-in. Codes expire after 10 minutes." %}</p>{% endif %}
+<p>{% translate "Sessions expire after" %} {{ security_idle_minutes }} {% translate "minutes without activity and a maximum of 8 hours." %}</p>
+<h3>{% translate "Confirm a security action" %}</h3><form method="post" class="login-form">{% csrf_token %}{{ form.as_p }}
+{% if mfa_required %}<button type="submit" name="action" value="recovery_codes">{% translate "Generate new recovery codes" %}</button>{% endif %}
+<button type="submit" name="action" value="revoke_sessions">{% translate "Sign out other sessions" %}</button></form>
+<a class="btn btn-secondary" href="{% if mfa_required %}/accounts/profile/{% else %}/portal/{% endif %}">{% translate "Back to account" %}</a>
 {% endblock %}

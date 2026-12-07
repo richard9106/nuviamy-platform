@@ -1,28 +1,29 @@
-{% load static %}{% if request and request.resolver_match.url_name != 'founding_therapists' %}{% include 'marketing/partials/founding_offer.html' %}{% endif %}
-<header class="marketing-nav" aria-label="NuviaMy navigation">
-  <input class="marketing-nav-check" id="marketing-nav-toggle" type="checkbox" aria-label="Toggle navigation">
+{% load i18n %}{% load static %}{% if request and request.resolver_match.url_name != 'founding_therapists' %}{% include 'marketing/partials/founding_offer.html' %}{% endif %}
+<header class="marketing-nav" aria-label="{% filter force_escape %}{% translate "NuviaMy navigation" %}{% endfilter %}">
+  <input class="marketing-nav-check" id="marketing-nav-toggle" type="checkbox" aria-label="{% filter force_escape %}{% translate "Toggle navigation" %}{% endfilter %}">
   <div class="marketing-nav-head">
-    <a class="brand" href="{% url 'home' %}" aria-label="NuviaMy home"><span class="logo-mark" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span><span>NuviaMy</span></a>
-    <label class="marketing-menu-button" for="marketing-nav-toggle"><span>Menu</span><span class="menu-bars" aria-hidden="true"></span></label>
+    <a class="brand" href="{% url 'home' %}" aria-label="{% filter force_escape %}{% translate "NuviaMy home" %}{% endfilter %}"><span class="logo-mark" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span><span>NuviaMy</span></a>
+    <label class="marketing-menu-button" for="marketing-nav-toggle"><span>{% translate "Menu" %}</span><span class="menu-bars" aria-hidden="true"></span></label>
   </div>
   <div class="marketing-nav-content">
-  <nav class="marketing-nav-links" aria-label="Main navigation">
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'features' %}">Features</a>
-    <a href="{% url 'pricing' %}">Pricing</a>
-    <a href="{% url 'therapy_practice_management' %}">Practice software</a>
-    <a href="{% url 'clinical_notes_software' %}">Clinical notes</a>
-    <a href="{% url 'blog' %}">Blog</a>
-    <a href="{% url 'support_nuviamy' %}">Support NuviaMy</a>
-    <a href="{% url 'help_center' %}">Help</a>
+  <nav class="marketing-nav-links" aria-label="{% filter force_escape %}{% translate "Main navigation" %}{% endfilter %}">
+    <a href="{% url 'home' %}">{% translate "Home" %}</a>
+    <a href="{% url 'features' %}">{% translate "Features" %}</a>
+    <a href="{% url 'pricing' %}">{% translate "Pricing" %}</a>
+    <a href="{% url 'therapy_practice_management' %}">{% translate "Practice software" %}</a>
+    <a href="{% url 'clinical_notes_software' %}">{% translate "Clinical notes" %}</a>
+    <a href="{% url 'blog' %}">{% translate "Blog" %}</a>
+    <a href="{% url 'support_nuviamy' %}">{% translate "Support NuviaMy" %}</a>
+    <a href="{% url 'help_center' %}">{% translate "Help" %}</a>
   </nav>
   <div class="marketing-nav-actions">
+    {% include 'partials/language_switcher.html' %}
     {% if user.is_authenticated %}
-      {% if user.nuvia_profile.role == 'client' %}<a class="btn btn-secondary" href="{% url 'portal:dashboard' %}">Open portal</a>{% else %}<a class="btn btn-secondary" href="{% url 'dashboard' %}">Open dashboard</a>{% endif %}
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Sign out</button></form>
+      {% if user.nuvia_profile.role == 'client' %}<a class="btn btn-secondary" href="{% url 'portal:dashboard' %}">{% translate "Open portal" %}</a>{% else %}<a class="btn btn-secondary" href="{% url 'dashboard' %}">{% translate "Open dashboard" %}</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% translate "Sign out" %}</button></form>
     {% else %}
-      <a href="{% url 'login' %}">Sign in</a>
-      <a class="btn btn-primary" href="{% url 'signup' %}">Start free trial</a>
+      <a href="{% url 'login' %}">{% translate "Sign in" %}</a>
+      <a class="btn btn-primary" href="{% url 'signup' %}">{% translate "Start free trial" %}</a>
     {% endif %}
   </div>
   </div>

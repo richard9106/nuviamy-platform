@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.utils import timezone
@@ -7,7 +8,7 @@ class SessionNoteQuerySet(models.QuerySet):
     def _protect_locked(self):
         # Lock before checking to prevent concurrent finalization from racing a write.
         if any(self.select_for_update().values_list('is_locked', flat=True)):
-            raise ValidationError('Locked clinical notes cannot be changed or deleted.')
+            raise ValidationError(ui_text('Locked clinical notes cannot be changed or deleted.'))
 
     @transaction.atomic
     def update(self, **kwargs):
@@ -24,10 +25,10 @@ class SessionNote(models.Model):
     """Clinical documentation for a client session or related clinical event."""
 
     class NoteType(models.TextChoices):
-        PROGRESS_NOTE = "progress_note", "Progress Note"
-        INTAKE_NOTE = "intake_note", "Intake Note"
-        TREATMENT_PLAN = "treatment_plan", "Treatment Plan"
-        GENERAL_NOTE = "general_note", "General Note"
+        PROGRESS_NOTE = "progress_note", ui_text("Progress Note")
+        INTAKE_NOTE = "intake_note", ui_text("Intake Note")
+        TREATMENT_PLAN = "treatment_plan", ui_text("Treatment Plan")
+        GENERAL_NOTE = "general_note", ui_text("General Note")
 
     practice = models.ForeignKey(
         "practices.Practice",
@@ -150,16 +151,16 @@ class SessionNote(models.Model):
         import secrets
         note = type(self).objects.select_for_update(of=('self',)).select_related('therapist__user', 'appointment', 'signature').get(pk=self.pk)
         if note.therapist.user_id != user.pk:
-            raise ValidationError('Only the responsible therapist can sign this note.')
+            raise ValidationError(ui_text('Only the responsible therapist can sign this note.'))
         if note.signed_at:
-            raise ValidationError('This note has already been signed.')
+            raise ValidationError(ui_text('This note has already been signed.'))
         if not note.content.strip():
-            raise ValidationError('Write the clinical note before signing it.')
+            raise ValidationError(ui_text('Write the clinical note before signing it.'))
         if (not isinstance(reviewed_digest, str) or not reviewed_digest.isascii()
                 or not secrets.compare_digest(note.review_digest(), reviewed_digest)):
-            raise ValidationError('The note changed after review. Review the current version before signing.')
+            raise ValidationError(ui_text('The note changed after review. Review the current version before signing.'))
         if note.appointment and note.appointment.ends_at > timezone.now():
-            raise ValidationError('The session must end before its note is signed.')
+            raise ValidationError(ui_text('The session must end before its note is signed.'))
         if not note.is_locked:
             note.is_locked = True
             note.locked_at = timezone.now()
@@ -180,7 +181,7 @@ class SessionNote(models.Model):
         if self.pk:
             previous = type(self).objects.select_for_update().filter(pk=self.pk).values("is_locked").first()
             if previous and previous["is_locked"]:
-                raise ValidationError("Locked clinical notes cannot be edited or unlocked.")
+                raise ValidationError(ui_text("Locked clinical notes cannot be edited or unlocked."))
         if self.is_locked and not self.locked_at:
             self.locked_at = timezone.now()
         super().save(*args, **kwargs)
@@ -189,7 +190,7 @@ class SessionNote(models.Model):
     def delete(self, *args, **kwargs):
         current = type(self).objects.select_for_update().filter(pk=self.pk).values_list("is_locked", flat=True).first()
         if current:
-            raise ValidationError("Locked clinical notes cannot be deleted.")
+            raise ValidationError(ui_text("Locked clinical notes cannot be deleted."))
         return super().delete(*args, **kwargs)
 
     def __str__(self):
@@ -223,10 +224,10 @@ class Diagnosis(models.Model):
 
 class TreatmentPlan(models.Model):
     class Status(models.TextChoices):
-        ACTIVE = "active", "Active"
-        REVIEW_DUE = "review_due", "Review Due"
-        COMPLETED = "completed", "Completed"
-        DISCONTINUED = "discontinued", "Discontinued"
+        ACTIVE = "active", ui_text("Active")
+        REVIEW_DUE = "review_due", ui_text("Review Due")
+        COMPLETED = "completed", ui_text("Completed")
+        DISCONTINUED = "discontinued", ui_text("Discontinued")
 
     practice = models.ForeignKey("practices.Practice", on_delete=models.PROTECT, related_name="treatment_plans")
     client = models.ForeignKey("clients.Client", on_delete=models.PROTECT, related_name="treatment_plans")
@@ -273,10 +274,10 @@ class TreatmentPlan(models.Model):
 
 class SignatureQuerySet(models.QuerySet):
     def update(self, **kwargs):
-        raise ValidationError('Signatures are immutable.')
+        raise ValidationError(ui_text('Signatures are immutable.'))
 
     def delete(self):
-        raise ValidationError('Signatures cannot be deleted.')
+        raise ValidationError(ui_text('Signatures cannot be deleted.'))
 
 
 class SessionNoteSignature(models.Model):
@@ -289,20 +290,20 @@ class SessionNoteSignature(models.Model):
 
     def clean(self):
         if not self.note.content.strip():
-            raise ValidationError('A signature requires clinical note content.')
+            raise ValidationError(ui_text('A signature requires clinical note content.'))
         if not self.note.is_locked or self.note.therapist.user_id != self.signed_by_id:
-            raise ValidationError('The responsible therapist must attest to a finalized note.')
+            raise ValidationError(ui_text('The responsible therapist must attest to a finalized note.'))
         if self.digest != self.note.review_digest():
-            raise ValidationError('Signature content does not match the reviewed note.')
+            raise ValidationError(ui_text('Signature content does not match the reviewed note.'))
 
     def save(self, *args, **kwargs):
         if self.pk:
-            raise ValidationError('Signatures are immutable.')
+            raise ValidationError(ui_text('Signatures are immutable.'))
         self.full_clean()
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
-        raise ValidationError('Signatures cannot be deleted.')
+        raise ValidationError(ui_text('Signatures cannot be deleted.'))
 
 
 class SessionNoteAddendum(models.Model):
@@ -329,21 +330,21 @@ class SessionNoteAddendum(models.Model):
 
     def clean(self):
         if not self.note.is_locked or not self.note.signed_at:
-            raise ValidationError('Addenda require an already signed note.')
+            raise ValidationError(ui_text('Addenda require an already signed note.'))
         if self.note.therapist.user_id != self.signed_by_id:
-            raise ValidationError('Only the responsible therapist can sign an addendum.')
+            raise ValidationError(ui_text('Only the responsible therapist can sign an addendum.'))
         if not self.reason.strip() or not self.content.strip():
-            raise ValidationError('A reason and addendum content are required.')
+            raise ValidationError(ui_text('A reason and addendum content are required.'))
         if self.original_digest != self.note.signature_digest or self.digest != self.review_digest():
-            raise ValidationError('The addendum does not match the reviewed record.')
+            raise ValidationError(ui_text('The addendum does not match the reviewed record.'))
 
     @transaction.atomic
     def save(self, *args, **kwargs):
         if not self._state.adding:
-            raise ValidationError('Signed addenda are immutable.')
+            raise ValidationError(ui_text('Signed addenda are immutable.'))
         self.note = SessionNote.objects.select_for_update(of=('self',)).select_related('signature', 'therapist').get(pk=self.note_id)
         self.full_clean()
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
-        raise ValidationError('Signed addenda cannot be deleted.')
+        raise ValidationError(ui_text('Signed addenda cannot be deleted.'))

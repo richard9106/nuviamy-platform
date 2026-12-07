@@ -7,6 +7,7 @@ from django import forms
 from django.db import transaction
 from django.utils import timezone
 from django.template.loader import render_to_string
+from django.utils.translation import override
 
 from .legal import TERMS_VERSION, PRIVACY_VERSION, legal_context
 
@@ -17,6 +18,7 @@ CONSENT = ('I am authorized to bind the identified practice. I have read and ele
            'These agreements cover the free trial and any subsequent subscription.')
 
 
+@override('en-us')
 def documents():
     directory = Path(__file__).parent / 'agreements' / '2026-10-29-v2'
     result = {name: (directory / f'{name}.txt').read_text() for name in ('dpa', 'baa', 'schedule')}

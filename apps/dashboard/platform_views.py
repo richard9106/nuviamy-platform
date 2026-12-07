@@ -1,4 +1,6 @@
 """Platform operations using business records and existing account workflows."""
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 import uuid
 from datetime import timedelta
 
@@ -129,7 +131,7 @@ class PlatformUserActionView(PlatformOperatorMixin, View):
     def post(self, request, pk):
         user = get_object_or_404(internal_accounts().select_for_update(of=('self',)), pk=pk)
         if user.is_staff or user.is_superuser or user.pk == request.user.pk:
-            messages.error(request, 'Manage privileged account security from its own security settings.')
+            messages.error(request, ui_text('Manage privileged account security from its own security settings.'))
             return redirect('staff_users')
         action = request.POST.get('action')
         if action == 'resend':
@@ -140,25 +142,25 @@ class PlatformUserActionView(PlatformOperatorMixin, View):
                 sent = False
             event = 'platform_access_email_sent' if sent else 'platform_access_email_failed'
             if sent:
-                messages.success(request, 'Account access email sent.')
+                messages.success(request, ui_text('Account access email sent.'))
             else:
-                messages.error(request, 'The access email could not be sent. Check the account status and email delivery.')
+                messages.error(request, ui_text('The access email could not be sent. Check the account status and email delivery.'))
         elif action == 'revoke':
             state, _ = AccountSecurity.objects.get_or_create(user=user)
             state = AccountSecurity.objects.select_for_update().get(pk=state.pk)
             state.session_version = uuid.uuid4()
             state.save(update_fields=['session_version'])
             event = 'platform_sessions_revoked'
-            messages.success(request, 'Existing sessions revoked. The user can sign in again.')
+            messages.success(request, ui_text('Existing sessions revoked. The user can sign in again.'))
         else:
-            messages.error(request, 'Choose an available account action.')
+            messages.error(request, ui_text('Choose an available account action.'))
             return redirect('staff_users')
         log_audit_event(request, AuditLog.Action.UPDATE, 'auth.User', user.pk,
             platform=True, metadata={'event': event})
         return redirect('staff_users')
 
 
-class FoundingOfferIssueForm(forms.Form):
+class FoundingOfferIssueForm(InterfaceFormMixin, forms.Form):
     email = forms.EmailField(label='Applicant email', max_length=254)
     rotate = forms.BooleanField(required=False, label='Replace an unused code already issued to this email')
 
@@ -247,12 +249,12 @@ class PlatformNotificationsView(PlatformOperatorMixin, ListView):
         try:
             target = forms.IntegerField(min_value=1, max_value=2**63 - 1).clean(request.POST.get('notification'))
         except ValidationError:
-            messages.error(request, 'Choose a valid notification.')
+            messages.error(request, ui_text('Choose a valid notification.'))
             return redirect('staff_notifications')
         notification = get_object_or_404(SessionEmailNotification.objects.select_for_update(), pk=target)
         if (request.POST.get('action') != 'retry' or notification.state != 'failed'
                 or notification.created_at <= timezone.now() - timedelta(hours=24)):
-            messages.error(request, 'Only recent exhausted alerts can be retried.')
+            messages.error(request, ui_text('Only recent exhausted alerts can be retried.'))
         else:
             notification.state = 'pending'
             notification.attempts = 0
@@ -261,7 +263,7 @@ class PlatformNotificationsView(PlatformOperatorMixin, ListView):
             log_audit_event(request, AuditLog.Action.UPDATE, 'appointments.SessionEmailNotification',
                 notification.pk, practice=notification.practice, metadata={'event': 'platform_notification_retry'})
             transaction.on_commit(lambda: deliver_session_email(notification.pk), robust=True)
-            messages.success(request, 'Retry requested. Current notification preferences and eligibility will be checked.')
+            messages.success(request, ui_text('Retry requested. Current notification preferences and eligibility will be checked.'))
         return redirect('staff_notifications')
 
 

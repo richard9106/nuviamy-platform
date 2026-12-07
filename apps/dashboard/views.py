@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from apps.appointments.access import scope_sessions
 from datetime import date
 from decimal import Decimal, ROUND_CEILING
@@ -46,12 +47,15 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
     def get_greeting(self, hour):
         if hour < 12:
-            return 'Good morning'
+            return ui_text('Good morning')
         if hour < 20:
-            return 'Good afternoon'
-        return 'Good evening'
+            return ui_text('Good afternoon')
+        return ui_text('Good evening')
 
     def get_date_label(self, value):
+        from django.utils import formats, translation
+        if translation.get_language() == 'es':
+            return formats.date_format(value, r'l, j \d\e F')
         weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
         months = [
             'January', 'February', 'March', 'April', 'May', 'June',
@@ -368,7 +372,7 @@ class TaskCreateView(LoginRequiredMixin, PracticePermissionMixin, FormView):
         task.practice = get_practice_for_user(self.request.user)
         task.created_by = self.request.user
         task.save()
-        messages.success(self.request, 'Task assigned to your team.')
+        messages.success(self.request, ui_text('Task assigned to your team.'))
         return redirect('tasks_list')
 
     def form_invalid(self, form):
@@ -404,7 +408,7 @@ class TaskStatusUpdateView(LoginRequiredMixin, PracticePermissionMixin, Template
         if status in dict(Task.Status.choices):
             task.status = status
             task.save(update_fields=['status', 'updated_at'])
-            messages.success(request, 'Task status updated.')
+            messages.success(request, ui_text('Task status updated.'))
         destination = request.POST.get('next')
         if destination == 'task_detail':
             return redirect('tasks_detail', pk=task.pk)
@@ -470,7 +474,7 @@ class SupportContactView(PostRateLimitMixin, FormView):
         try:
             get_fernet()  # Support storage must never fall back to plaintext.
         except (ImproperlyConfigured, ValueError):
-            form.add_error(None, 'Support is temporarily unavailable. Please try again later.')
+            form.add_error(None, ui_text('Support is temporarily unavailable. Please try again later.'))
             return self.form_invalid(form)
         practice = get_practice_for_user(user) if user.is_authenticated else None
         requester = user if practice else None

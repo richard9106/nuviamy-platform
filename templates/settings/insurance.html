@@ -1,58 +1,59 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Insurance Settings | NuviaMy</title>
+  <title>{% translate "Insurance Settings | NuviaMy" %}</title>
   <link rel="stylesheet" href="{% static 'dashboard.css' %}">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Insurance setup' card_text='Configure payers and reimbursement rates by state and service.' %}
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
       <section class="action-bar">
         <div class="quick-actions">
-           {% if workspace_permissions.billing.create %}<a class="btn btn-primary" href="{% url 'settings:insurance_rate_create' %}" data-modal-target="rate-create-modal">+ Rate</a>
-           <a class="btn btn-secondary" href="{% url 'settings:insurance_payer_create' %}" data-modal-target="payer-create-modal">+ Custom payer</a>{% endif %}
+           {% if workspace_permissions.billing.create %}<a class="btn btn-primary" href="{% url 'settings:insurance_rate_create' %}" data-modal-target="rate-create-modal">{% translate "+ Rate" %}</a>
+           <a class="btn btn-secondary" href="{% url 'settings:insurance_payer_create' %}" data-modal-target="payer-create-modal">{% translate "+ Custom payer" %}</a>{% endif %}
         </div>
         {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu">
           <summary>{{ request.user.first_name|default:request.user.username }}</summary>
           <div class="profile-menu-panel">
-            <a href="{% url 'profile_settings' %}">Profile settings</a>
-            {% if request.user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
-            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+            <a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>
+            {% if request.user.is_staff %}<a href="/admin/">{% translate "Admin" %}</a>{% endif %}
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form>
           </div>
         </details>
       </section>
 
       <header class="topbar compact-topbar">
         <div>
-          <p class="eyebrow">Settings</p>
-          <h1>Insurance</h1>
-          <p>Enable the payers your practice uses, assign them to clients, and add your contracted rates by state and service. No electronic claims connection is created.</p>
+          <p class="eyebrow">{% translate "Settings" %}</p>
+          <h1>{% translate "Insurance" %}</h1>
+          <p>{% translate "Enable the payers your practice uses, assign them to clients, and add your contracted rates by state and service. No electronic claims connection is created." %}</p>
         </div>
       </header>
 
       <section class="billing-grid insurance-settings-grid">
         <article class="panel">
-          <div class="panel-head"><div><h2 id="insurance-rates-heading">Reimbursement rates</h2><p>Practice-specific allowed totals, including the client share. Review existing amounts before using them. These are not official payer rates.</p></div></div>
+          <div class="panel-head"><div><h2 id="insurance-rates-heading">{% translate "Reimbursement rates" %}</h2><p>{% translate "Practice-specific allowed totals, including the client share. Review existing amounts before using them. These are not official payer rates." %}</p></div></div>
           <div class="table-wrap" role="region" aria-labelledby="insurance-rates-heading" aria-describedby="insurance-rates-scroll-help" tabindex="0">
-            <p class="sr-only" id="insurance-rates-scroll-help">Scroll horizontally to view all reimbursement rate columns.</p>
+            <p class="sr-only" id="insurance-rates-scroll-help">{% translate "Scroll horizontally to view all reimbursement rate columns." %}</p>
             <table>
-              <thead><tr><th scope="col">Payer</th><th scope="col">State</th><th scope="col">Service</th><th scope="col">Rate</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <thead><tr><th scope="col">{% translate "Payer" %}</th><th scope="col">{% translate "State" %}</th><th scope="col">{% translate "Service" %}</th><th scope="col">{% translate "Rate" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead>
               <tbody>
                 {% for rate in insurance_rates %}
                   <tr>
                     <td>{{ rate.payer.name }}</td>
                     <td>{{ rate.state }}</td>
                     <td>{{ rate.get_service_code_display }}</td>
-                    <td>{% if rate.reimbursement_amount != None %}${{ rate.reimbursement_amount }}{% else %}Not set{% endif %}</td>
-                     <td><span class="badge {% if rate.active %}success{% else %}brand{% endif %}">{% if rate.active and rate.payer_id in enabled_payer_ids %}Active{% elif rate.active %}Payer disabled{% else %}Inactive{% endif %}</span></td>
-                     <td class="invoice-actions-cell">{% if workspace_permissions.billing.edit %}<button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ rate.payer.name }} {{ rate.state }}" aria-expanded="false" aria-controls="rate-actions-{{ rate.pk }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="rate-actions-{{ rate.pk }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'settings:insurance_rate_edit' rate.pk %}" data-modal-target="rate-modal-{{ rate.pk }}">Edit rate</a></div>{% else %}<span class="sr-only">No actions available</span>{% endif %}</td>
+                    <td>{% if rate.reimbursement_amount != None %}{{ rate.reimbursement_amount|money:'USD' }}{% else %}{% translate "Not set" %}{% endif %}</td>
+                     <td><span class="badge {% if rate.active %}success{% else %}brand{% endif %}">{% if rate.active and rate.payer_id in enabled_payer_ids %}{% translate "Active" %}{% elif rate.active %}{% translate "Payer disabled" %}{% else %}{% translate "Inactive" %}{% endif %}</span></td>
+                     <td class="invoice-actions-cell">{% if workspace_permissions.billing.edit %}<button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ rate.payer.name }} {{ rate.state }}" aria-expanded="false" aria-controls="rate-actions-{{ rate.pk|unlocalize }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="rate-actions-{{ rate.pk|unlocalize }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'settings:insurance_rate_edit' rate.pk %}" data-modal-target="rate-modal-{{ rate.pk|unlocalize }}">{% translate "Edit rate" %}</a></div>{% else %}<span class="sr-only">{% translate "No actions available" %}</span>{% endif %}</td>
                   </tr>
                 {% empty %}
-                  <tr><td colspan="6">No insurance rates configured yet.</td></tr>
+                  <tr><td colspan="6">{% translate "No insurance rates configured yet." %}</td></tr>
                 {% endfor %}
               </tbody>
             </table>
@@ -60,30 +61,30 @@
         </article>
 
         <aside class="panel">
-          <div class="panel-head"><div><h2 id="insurance-payers-heading">My payers</h2><p>Enabled catalogue payers and your custom payers. Disabling preserves existing records.</p></div></div>
+          <div class="panel-head"><div><h2 id="insurance-payers-heading">{% translate "My payers" %}</h2><p>{% translate "Enabled catalogue payers and your custom payers. Disabling preserves existing records." %}</p></div></div>
           <div class="table-wrap" role="region" aria-labelledby="insurance-payers-heading" aria-describedby="insurance-payers-scroll-help" tabindex="0">
-            <p class="sr-only" id="insurance-payers-scroll-help">Scroll horizontally to view all payer columns.</p>
+            <p class="sr-only" id="insurance-payers-scroll-help">{% translate "Scroll horizontally to view all payer columns." %}</p>
             <table>
-              <thead><tr><th scope="col">Payer</th><th scope="col">Type</th><th scope="col">Payer ID</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <thead><tr><th scope="col">{% translate "Payer" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Payer ID" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead>
               <tbody>
                 {% for payer in system_payers %}
-                  <tr><td><strong>{{ payer.name }}</strong></td><td>System</td><td>{{ payer.payer_id|default:'Not set' }}</td><td><span class="badge success">Active</span></td><td>{% if workspace_permissions.billing.edit %}<form method="post" action="{% url 'settings:insurance_payer_selection' payer.pk %}">{% csrf_token %}<input type="hidden" name="active" value="0"><button type="submit" class="inline-button">Disable</button></form>{% endif %}</td></tr>
+                  <tr><td><strong>{{ payer.name }}</strong></td><td>{% translate "System" %}</td><td>{{ payer.payer_id|default:'Not set' }}</td><td><span class="badge success">{% translate "Active" %}</span></td><td>{% if workspace_permissions.billing.edit %}<form method="post" action="{% url 'settings:insurance_payer_selection' payer.pk %}">{% csrf_token %}<input type="hidden" name="active" value="0"><button type="submit" class="inline-button">{% translate "Disable" %}</button></form>{% endif %}</td></tr>
                 {% endfor %}
                 {% for payer in custom_payers %}
-                  <tr><td><strong>{{ payer.name }}</strong>{% if payer.notes %}<small class="table-subtext">{{ payer.notes|truncatechars:80 }}</small>{% endif %}</td><td>Custom</td><td>{{ payer.payer_id|default:'Not set' }}</td><td><span class="badge {% if payer.active %}success{% else %}brand{% endif %}">{% if payer.active %}Active{% else %}Inactive{% endif %}</span></td><td class="invoice-actions-cell">{% if workspace_permissions.billing.edit %}<button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ payer.name }}" aria-expanded="false" aria-controls="payer-actions-{{ payer.pk }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="payer-actions-{{ payer.pk }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'settings:insurance_payer_edit' payer.pk %}" data-modal-target="payer-modal-{{ payer.pk }}">Edit payer</a></div>{% else %}<span class="sr-only">No actions available</span>{% endif %}</td></tr>
+                  <tr><td><strong>{{ payer.name }}</strong>{% if payer.notes %}<small class="table-subtext">{{ payer.notes|truncatechars:80 }}</small>{% endif %}</td><td>{% translate "Custom" %}</td><td>{{ payer.payer_id|default:'Not set' }}</td><td><span class="badge {% if payer.active %}success{% else %}brand{% endif %}">{% if payer.active %}{% translate "Active" %}{% else %}{% translate "Inactive" %}{% endif %}</span></td><td class="invoice-actions-cell">{% if workspace_permissions.billing.edit %}<button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ payer.name }}" aria-expanded="false" aria-controls="payer-actions-{{ payer.pk|unlocalize }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="payer-actions-{{ payer.pk|unlocalize }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'settings:insurance_payer_edit' payer.pk %}" data-modal-target="payer-modal-{{ payer.pk|unlocalize }}">{% translate "Edit payer" %}</a></div>{% else %}<span class="sr-only">{% translate "No actions available" %}</span>{% endif %}</td></tr>
                 {% endfor %}
-                {% if not system_payers and not custom_payers %}<tr><td colspan="5" class="empty-state">No payers enabled yet. Open the catalogue below to add one.</td></tr>{% elif not custom_payers %}<tr><td colspan="5" class="empty-state">No custom payers yet.</td></tr>{% endif %}
+                {% if not system_payers and not custom_payers %}<tr><td colspan="5" class="empty-state">{% translate "No payers enabled yet. Open the catalogue below to add one." %}</td></tr>{% elif not custom_payers %}<tr><td colspan="5" class="empty-state">{% translate "No custom payers yet." %}</td></tr>{% endif %}
               </tbody>
             </table>
           </div>
           <details class="payer-catalogue" data-payer-catalogue>
-            <summary><span>Available payer catalogue</span><span class="payer-catalogue__count">{{ catalog_payers|length }}</span></summary>
+            <summary><span>{% translate "Available payer catalogue" %}</span><span class="payer-catalogue__count">{{ catalog_payers|length }}</span></summary>
             <div class="payer-catalogue__content">
-              <p class="payer-catalogue__help">Add the payers your practice uses. Adding a payer does not enroll you with the insurer.</p>
+              <p class="payer-catalogue__help">{% translate "Add the payers your practice uses. Adding a payer does not enroll you with the insurer." %}</p>
               {% if catalog_payers %}
-              <label class="payer-catalogue__label" for="payer-catalogue-search">Find an insurance payer</label>
-              <input class="payer-catalogue__search" id="payer-catalogue-search" type="search" placeholder="Search by name…" autocomplete="off" data-payer-search aria-controls="payer-catalogue-list">
-              <p class="payer-catalogue__results" data-payer-results role="status" aria-live="polite">{{ catalog_payers|length }} payers available</p>
+              <label class="payer-catalogue__label" for="payer-catalogue-search">{% translate "Find an insurance payer" %}</label>
+              <input class="payer-catalogue__search" id="payer-catalogue-search" type="search" placeholder="{% filter force_escape %}{% translate "Search by name…" %}{% endfilter %}" autocomplete="off" data-payer-search aria-controls="payer-catalogue-list">
+              <p class="payer-catalogue__results" data-payer-results role="status" aria-live="polite">{{ catalog_payers|length }} {% translate "payers available" %}</p>
               <ul class="payer-catalogue__list" id="payer-catalogue-list">
               {% for payer in catalog_payers %}
                 <li class="payer-catalogue__row" data-payer-row>
@@ -91,23 +92,23 @@
                   {% if workspace_permissions.billing.edit %}
                   <form method="post" action="{% url 'settings:insurance_payer_selection' payer.pk %}">
                     {% csrf_token %}<input type="hidden" name="active" value="1">
-                    <button type="submit" class="btn btn-secondary payer-catalogue__add" aria-label="Add {{ payer.name }} to my payers"><span aria-hidden="true">+</span> Add</button>
+                    <button type="submit" class="btn btn-secondary payer-catalogue__add" aria-label="Add {{ payer.name }} to my payers"><span aria-hidden="true">+</span> {% translate "Add" %}</button>
                   </form>
                   {% endif %}
                 </li>
               {% endfor %}
               </ul>
-              <p class="payer-catalogue__empty" data-payer-empty hidden>No payers match your search. Try another name.</p>
-              {% else %}<p class="payer-catalogue__empty">All catalogue payers have been added.</p>{% endif %}
+              <p class="payer-catalogue__empty" data-payer-empty hidden>{% translate "No payers match your search. Try another name." %}</p>
+              {% else %}<p class="payer-catalogue__empty">{% translate "All catalogue payers have been added." %}</p>{% endif %}
             </div>
           </details>
         </aside>
       </section>
 
-       {% if workspace_permissions.billing.create %}<dialog class="modal-dialog" id="rate-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Insurance</p><h2>Add reimbursement rate</h2></div><button class="modal-close" type="button" data-modal-close>×</button></div>{% include 'settings/partials/insurance_rate_form.html' with action_url='settings:insurance_rate_create' submit_label='Create rate' %}</div></dialog>
-       <dialog class="modal-dialog" id="payer-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Insurance</p><h2>Add custom payer</h2></div><button class="modal-close" type="button" data-modal-close>×</button></div>{% include 'settings/partials/insurance_payer_form.html' with action_url='settings:insurance_payer_create' submit_label='Create payer' %}</div></dialog>{% endif %}
-       {% if workspace_permissions.billing.edit %}{% for rate in insurance_rates %}<dialog class="modal-dialog" id="rate-modal-{{ rate.pk }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Insurance</p><h2>Edit rate</h2></div><button class="modal-close" type="button" data-modal-close>×</button></div>{% include 'settings/partials/insurance_rate_form.html' with action_url='settings:insurance_rate_edit' object=rate submit_label='Save rate' %}</div></dialog>{% endfor %}
-       {% for payer in custom_payers %}<dialog class="modal-dialog" id="payer-modal-{{ payer.pk }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Insurance</p><h2>Edit payer</h2></div><button class="modal-close" type="button" data-modal-close>×</button></div>{% include 'settings/partials/insurance_payer_form.html' with action_url='settings:insurance_payer_edit' object=payer submit_label='Save payer' %}</div></dialog>{% endfor %}{% endif %}
+       {% if workspace_permissions.billing.create %}<dialog class="modal-dialog" id="rate-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Insurance" %}</p><h2>{% translate "Add reimbursement rate" %}</h2></div><button class="modal-close" type="button" data-modal-close>×</button></div>{% include 'settings/partials/insurance_rate_form.html' with action_url='settings:insurance_rate_create' submit_label='Create rate' %}</div></dialog>
+       <dialog class="modal-dialog" id="payer-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Insurance" %}</p><h2>{% translate "Add custom payer" %}</h2></div><button class="modal-close" type="button" data-modal-close>×</button></div>{% include 'settings/partials/insurance_payer_form.html' with action_url='settings:insurance_payer_create' submit_label='Create payer' %}</div></dialog>{% endif %}
+       {% if workspace_permissions.billing.edit %}{% for rate in insurance_rates %}<dialog class="modal-dialog" id="rate-modal-{{ rate.pk|unlocalize }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Insurance" %}</p><h2>{% translate "Edit rate" %}</h2></div><button class="modal-close" type="button" data-modal-close>×</button></div>{% include 'settings/partials/insurance_rate_form.html' with action_url='settings:insurance_rate_edit' object=rate submit_label='Save rate' %}</div></dialog>{% endfor %}
+       {% for payer in custom_payers %}<dialog class="modal-dialog" id="payer-modal-{{ payer.pk|unlocalize }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Insurance" %}</p><h2>{% translate "Edit payer" %}</h2></div><button class="modal-close" type="button" data-modal-close>×</button></div>{% include 'settings/partials/insurance_payer_form.html' with action_url='settings:insurance_payer_edit' object=payer submit_label='Save payer' %}</div></dialog>{% endfor %}{% endif %}
     </main>
   </div>
   <script>document.addEventListener('click',(event)=>{const trigger=event.target.closest('[data-modal-target]');if(!trigger)return;const dialog=document.getElementById(trigger.dataset.modalTarget);if(!dialog||typeof dialog.showModal!=='function')return;event.preventDefault();dialog.showModal();});document.addEventListener('click',(event)=>{const trigger=event.target.closest('[data-modal-close]');if(trigger)trigger.closest('dialog')?.close();});</script>

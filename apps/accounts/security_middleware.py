@@ -17,6 +17,8 @@ from .security import requires_mfa, security_state, verified
 
 class SecuritySessionMiddleware(MiddlewareMixin):
     def process_view(self, request, view_func, view_args, view_kwargs):
+        if request.resolver_match.view_name in {'set_language', 'javascript_catalog'}:
+            return None
         if request.method == 'POST' and request.resolver_match.view_name == 'admin:login':
             limiter = PostRateLimitMixin()
             limiter.request = request

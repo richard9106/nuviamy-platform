@@ -1,4 +1,5 @@
 """Password format requirements for newly chosen passwords; never recheck login secrets."""
+from django.utils.translation import gettext_lazy as ui_text
 import unicodedata
 
 from django.core.exceptions import ValidationError
@@ -17,7 +18,7 @@ class PasswordCharacterValidator:
         if not any(unicodedata.category(char)[0] in {'P', 'S'} for char in password):
             missing.append('a special character (not a space)')
         if missing:
-            raise ValidationError('Include %(requirements)s.', code='password_missing_characters',
+            raise ValidationError(ui_text('Include %(requirements)s.'), code='password_missing_characters',
                                   params={'requirements': ', '.join(missing)})
 
     def get_help_text(self):

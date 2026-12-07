@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 import uuid
 from django import forms
 from django.utils import timezone
@@ -6,7 +8,7 @@ from apps.appointments.models import Appointment
 from .provider import TOPICS
 
 
-class ActionRequestForm(forms.Form):
+class ActionRequestForm(InterfaceFormMixin, forms.Form):
     request_id = forms.UUIDField(widget=forms.HiddenInput, initial=uuid.uuid4)
 
     def __init__(self, *args, tool, practice, user, **kwargs):
@@ -99,13 +101,13 @@ class ActionRequestForm(forms.Form):
         data = super().clean()
         if self.tool == "appointments" and data.get("starts_at"):
             if data["starts_at"] <= timezone.now():
-                self.add_error("starts_at", "Choose a future session.")
+                self.add_error("starts_at", ui_text("Choose a future session."))
         if (
             self.tool == "availability"
             and data.get("date")
             and data["date"] < timezone.localdate()
         ):
-            self.add_error("date", "Choose today or a future date.")
+            self.add_error("date", ui_text("Choose today or a future date."))
         return data
 
     def payload(self):

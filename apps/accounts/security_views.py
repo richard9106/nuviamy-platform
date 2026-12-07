@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 import base64
 import io
 import time
@@ -28,7 +30,7 @@ from .security import (confirm_enrollment, decrypt_session_value, encrypt_sessio
                        safe_next, security_state, verified, verify_factor)
 
 
-class CodeForm(forms.Form):
+class CodeForm(InterfaceFormMixin, forms.Form):
     code = forms.CharField(label='Authenticator or recovery code', max_length=64,
                           widget=forms.PasswordInput(render_value=False, attrs={'autocomplete': 'one-time-code', 'autofocus': True}))
 
@@ -94,19 +96,19 @@ class MFASetupView(LoginRequiredMixin, PostRateLimitMixin, FormView):
         pending = self.request.session.get('mfa_pending')
         if not pending or time.time() - pending['started'] >= settings.SECURITY_CHALLENGE_TIMEOUT:
             self.request.session.pop('mfa_pending', None)
-            form.add_error(None, 'Setup expired. Scan the new QR code and try again.')
+            form.add_error(None, ui_text('Setup expired. Scan the new QR code and try again.'))
             return self.form_invalid(form)
         try:
             secret = decrypt_session_value(pending['secret'])
         except InvalidToken:
             self.request.session.pop('mfa_pending', None)
-            form.add_error(None, 'Setup expired. Please try again.')
+            form.add_error(None, ui_text('Setup expired. Please try again.'))
             return self.form_invalid(form)
         enrollment = confirm_enrollment(self.request.user, secret, form.cleaned_data['code'],
                                    form.cleaned_data['password'], pending['version'], pending['replace'])
         if enrollment is None:
             audit_security(self.request, 'mfa_setup_failed')
-            form.add_error(None, 'Password or code is invalid, already used, or temporarily locked. Try again later.')
+            form.add_error(None, ui_text('Password or code is invalid, already used, or temporarily locked. Try again later.'))
             return self.form_invalid(form)
         self.request.session.pop('mfa_pending', None)
         codes, verified_state = enrollment
@@ -136,7 +138,7 @@ class MFAChallengeView(LoginRequiredMixin, PostRateLimitMixin, FormView):
         verified_state = verify_factor(self.request.user, form.cleaned_data['code'])
         if not verified_state:
             audit_security(self.request, 'mfa_challenge_failed')
-            form.add_error(None, 'Code is invalid, already used, or temporarily locked. Try again later.')
+            form.add_error(None, ui_text('Code is invalid, already used, or temporarily locked. Try again later.'))
             return self.form_invalid(form)
         establish_session(self.request, verified_state, mfa=True)
         audit_security(self.request, 'mfa_verified')
@@ -174,7 +176,7 @@ class ReauthenticateView(LoginRequiredMixin, PostRateLimitMixin, FormView):
             valid = user.check_password(form.cleaned_data['password'])
         if not valid:
             audit_security(self.request, 'reauthentication_failed')
-            form.add_error(None, 'Credentials are invalid, already used, or temporarily locked.')
+            form.add_error(None, ui_text('Credentials are invalid, already used, or temporarily locked.'))
             return self.form_invalid(form)
         establish_session(self.request, valid if requires_mfa(user) else state, mfa=requires_mfa(user))
         audit_security(self.request, 'reauthenticated')
@@ -208,7 +210,7 @@ class SecuritySettingsView(LoginRequiredMixin, PostRateLimitMixin, FormView):
     def form_valid(self, form):
         action = self.request.POST.get('action')
         if action not in {'recovery_codes', 'revoke_sessions'} or (action == 'recovery_codes' and not requires_mfa(self.request.user)):
-            form.add_error(None, 'Unknown security action.')
+            form.add_error(None, ui_text('Unknown security action.'))
             return self.form_invalid(form)
         user = self.request.user
         if requires_mfa(user):
@@ -217,7 +219,7 @@ class SecuritySettingsView(LoginRequiredMixin, PostRateLimitMixin, FormView):
             valid = user.check_password(form.cleaned_data['password'])
         if not valid:
             audit_security(self.request, 'security_action_failed')
-            form.add_error(None, 'Credentials are invalid, already used, or temporarily locked.')
+            form.add_error(None, ui_text('Credentials are invalid, already used, or temporarily locked.'))
             return self.form_invalid(form)
         state = AccountSecurity.objects.select_for_update().get(user=user)
         codes = new_recovery_codes(state) if action == 'recovery_codes' else None

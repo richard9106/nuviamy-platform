@@ -1,4 +1,5 @@
 """Read-only client answers rendered locally. No model invocation, prompt or quota."""
+from apps.accounts.localized_forms import InterfaceFormMixin
 
 from django import forms
 from django.core.exceptions import PermissionDenied
@@ -25,7 +26,7 @@ def permitted(user, question):
     )
 
 
-class ClientQuestionForm(forms.Form):
+class ClientQuestionForm(InterfaceFormMixin, forms.Form):
     def __init__(self, *args, practice, user, **kwargs):
         super().__init__(*args, **kwargs)
         clients = practice.clients.all()

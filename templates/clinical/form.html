@@ -1,46 +1,47 @@
-{% load static %}
+{% load i18n %}{% load static %}
 <!doctype html>
-<html lang="en">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ form_title }} | NuviaMy</title>
+  <title>{{ form_title }} {% translate "| NuviaMy" %}</title>
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Clinical documentation' card_text='Notes can be saved as drafts or locked when complete.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
-        <div class="quick-actions"><a class="btn btn-primary" href="{% url 'clinical:create' %}">+ New note</a><a class="btn btn-secondary" href="{% url 'clients:list' %}">Client directory</a><a class="btn btn-soft" href="{% url 'appointments:list' %}">Practice calendar</a></div>
-        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">Profile settings</a>{% if request.user.is_staff %}<a href="/admin/">Admin</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div></details>
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
+        <div class="quick-actions"><a class="btn btn-primary" href="{% url 'clinical:create' %}">{% translate "+ New note" %}</a><a class="btn btn-secondary" href="{% url 'clients:list' %}">{% translate "Client directory" %}</a><a class="btn btn-soft" href="{% url 'appointments:list' %}">{% translate "Practice calendar" %}</a></div>
+        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>{% if request.user.is_staff %}<a href="/admin/">{% translate "Admin" %}</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form></div></details>
       </section>
-      <header class="topbar compact-topbar"><div><p class="eyebrow">{% if is_diagnosis_form %}Patient diagnoses{% else %}Clinical Notes{% endif %}</p><h1>{{ form_title }}</h1></div></header>
+      <header class="topbar compact-topbar"><div><p class="eyebrow">{% if is_diagnosis_form %}{% translate "Patient diagnoses" %}{% else %}{% translate "Clinical Notes" %}{% endif %}</p><h1>{{ form_title }}</h1></div></header>
 
-      {% if workflow_appointment %}<p>Documenting {{ workflow_appointment.client }} · {{ workflow_appointment.starts_at|date:"M j, Y, g:i A" }}.{% if workspace_permissions.appointments.edit %} After saving, return to the session to continue with billing.{% endif %}</p>{% endif %}
+      {% if workflow_appointment %}<p>{% translate "Documenting" %} {{ workflow_appointment.client }} · {{ workflow_appointment.starts_at|regional_date:"M j, Y, g:i A" }}.{% if workspace_permissions.appointments.edit %} {% translate "After saving, return to the session to continue with billing." %}{% endif %}</p>{% endif %}
       <section class="panel form-panel notes-panel">
-        <div class="panel-head"><div><h2>{{ form_heading }}</h2><p>{% if is_diagnosis_form %}Record this patient's diagnosis and select it in their treatment plans.{% else %}Keep documentation concise, scoped, and ready to lock when complete.{% endif %}</p></div></div>
+        <div class="panel-head"><div><h2>{{ form_heading }}</h2><p>{% if is_diagnosis_form %}{% translate "Record this patient's diagnosis and select it in their treatment plans." %}{% else %}{% translate "Keep documentation concise, scoped, and ready to lock when complete." %}{% endif %}</p></div></div>
         <form id="note-form" class="appointment-form" {% if form.appointment and not form.appointment.is_hidden %}data-client-session-form data-sessions-url="{% url 'clinical:appointment_options' 0 %}"{% endif %} method="post" novalidate>{% include 'dashboard/partials_first_session_return.html' %}
           {% csrf_token %}
           {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
           <div class="field-grid two">
             {% for field in form %}{% if field.is_hidden %}{{ field }}{% else %}
               <div {% if field.name == 'diagnoses' %}data-diagnosis-picker data-options-url="{% url 'clinical:diagnosis_options' 0 %}"{% endif %} class="field {% if field.name == 'content' or field.name == 'treatment_progress' or field.name == 'notes' %}full{% endif %}{% if field.field.widget.input_type == 'checkbox' and field.name != 'diagnoses' %} checkbox-field diagnosis-checkbox{% endif %}">
-                {% if field.field.widget.input_type == 'checkbox' and field.name != 'diagnoses' %}<label for="{{ field.id_for_label }}">{{ field }} <span>{{ field.label }}</span></label>{% else %}
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {% if field.name == 'diagnoses' %}<div data-diagnosis-choices>{{ field }}</div><p data-diagnosis-status role="status">Select diagnoses for this patient.</p><button class="inline-link" type="button" data-diagnosis-reload>Reload diagnoses</button>{% else %}{{ field }}{% endif %}
+                {% if field.field.widget.input_type == 'checkbox' and field.name != 'diagnoses' %}<label for="{{ field.id_for_label|unlocalize }}">{{ field }} <span>{{ field.label }}</span></label>{% else %}
+                <label for="{{ field.id_for_label|unlocalize }}">{{ field.label }}</label>
+                {% if field.name == 'diagnoses' %}<div data-diagnosis-choices>{{ field }}</div><p data-diagnosis-status role="status">{% translate "Select diagnoses for this patient." %}</p><button class="inline-link" type="button" data-diagnosis-reload>{% translate "Reload diagnoses" %}</button>{% else %}{{ field }}{% endif %}
                 {% endif %}
-                {% if field.name == 'appointment' %}<p class="sync-meta" data-session-picker-status role="status"></p><button class="inline-link" type="button" data-session-picker-retry hidden>Retry loading sessions</button>{% endif %}
+                {% if field.name == 'appointment' %}<p class="sync-meta" data-session-picker-status role="status"></p><button class="inline-link" type="button" data-session-picker-retry hidden>{% translate "Retry loading sessions" %}</button>{% endif %}
                 {% if field.errors %}{{ field.errors }}{% endif %}
               </div>
             {% endif %}{% endfor %}
           </div>
         </form>
         <div class="form-actions split-actions">
-          {% if show_delete_action %}<form method="post" action="{% url 'clinical:delete' object.pk %}" data-confirm-message="Delete this clinical note? Deleted notes cannot be restored.">{% csrf_token %}<button class="btn btn-danger" type="submit">Delete note</button></form>{% endif %}
-          <div class="form-actions"><a class="btn btn-secondary" href="{% if diagnosis_patient %}{% url 'clients:detail' diagnosis_patient.pk %}{% elif workflow_appointment and workspace_permissions.appointments.edit %}{% url 'appointments:edit' workflow_appointment.pk %}{% else %}{% url 'clinical:list' %}{% endif %}">Cancel</a><button class="btn btn-primary" type="submit" form="note-form">{{ submit_label }}</button></div>
+          {% if show_delete_action %}<form method="post" action="{% url 'clinical:delete' object.pk %}" data-confirm-message="Delete this clinical note? Deleted notes cannot be restored.">{% csrf_token %}<button class="btn btn-danger" type="submit">{% translate "Delete note" %}</button></form>{% endif %}
+          <div class="form-actions"><a class="btn btn-secondary" href="{% if diagnosis_patient %}{% url 'clients:detail' diagnosis_patient.pk %}{% elif workflow_appointment and workspace_permissions.appointments.edit %}{% url 'appointments:edit' workflow_appointment.pk %}{% else %}{% url 'clinical:list' %}{% endif %}">{% translate "Cancel" %}</a><button class="btn btn-primary" type="submit" form="note-form">{{ submit_label }}</button></div>
         </div>
       </section>
     </main>

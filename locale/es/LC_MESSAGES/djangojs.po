@@ -1,0 +1,118 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: NuviaMy\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid "%(count)s of 5 format requirements met."
+msgstr "%(count)s de 5 requisitos cumplidos."
+
+msgid "Add at least one question to every page."
+msgstr "Añadir al menos una pregunta a cada página."
+
+msgid "All format requirements met. Avoid common or reused passwords."
+msgstr ""
+"Cumples todos los requisitos. Evita contraseñas comunes o reutilizadas."
+
+msgid "Choose a client first."
+msgstr "Elige un cliente primero."
+
+msgid "Choose a client to see their sessions."
+msgstr "Elija un cliente para ver sus sesiones."
+
+msgid "Choose a patient first."
+msgstr "Elige a un paciente primero."
+
+msgid ""
+"Could not confirm the save. Your text is still here; check your connection "
+"before retrying."
+msgstr ""
+"No se puede confirmar el ahorro. Su texto todavía está aquí; verifique su "
+"conexión antes de volver a intentarlo."
+
+msgid ""
+"Could not load diagnoses. Existing selections are retained; reload the page "
+"to try again."
+msgstr ""
+"No se pueden cargar diagnósticos. Se mantienen las selecciones existentes; "
+"vuelva a cargar la página para intentarlo de nuevo."
+
+msgid "Could not load sessions. Retry before choosing an appointment."
+msgstr "No podía cargar sesiones. Regresar antes de elegir una cita."
+
+msgid "Discard changes"
+msgstr "Descartar cambios"
+
+msgid "Keep editing"
+msgstr "Seguir editando"
+
+msgid "Limit: 100 questions per form."
+msgstr "Límite: 100 preguntas por forma."
+
+msgid "Limit: 20 pages per form."
+msgstr "Límite: 20 páginas por formulario."
+
+msgid ""
+"Link an enabled payer and choose Insurance in the client profile first. "
+"Existing amounts were kept."
+msgstr ""
+"Enlazar a un pagador habilitado y elegir Seguro en el perfil del cliente "
+"primero. Se guardaron las cantidades existentes."
+
+msgid "Loading note form…"
+msgstr "Cargando formulario de nota..."
+
+msgid "Loading patient diagnoses…"
+msgstr "Cargando diagnósticos de pacientes..."
+
+msgid "Loading this client’s sessions…"
+msgstr "Cargando las sesiones de este cliente..."
+
+msgid "Loading…"
+msgstr "Cargando…"
+
+msgid "Meet all five password requirements to continue."
+msgstr "Cumple los cinco requisitos de la contraseña para continuar."
+
+msgid "Met: "
+msgstr "Cumplido: "
+
+msgid "Needed: "
+msgstr "Pendiente: "
+
+msgid "No matching clients."
+msgstr "No hay clientes iguales."
+
+msgid "Open full page"
+msgstr "Abrir página completa"
+
+msgid "Open note form"
+msgstr "Forma de nota abierta"
+
+msgid "Passwords do not match."
+msgstr "Las contraseñas no coinciden."
+
+msgid "Please wait while this client’s sessions load."
+msgstr "Por favor, espere mientras se cargan las sesiones de este cliente."
+
+#, python-format
+msgid "Step %(step)s of %(total)s"
+msgstr "Paso %(step)s de %(total)s"
+
+msgid "The form could not be loaded. "
+msgstr "El formulario no puede ser cargado."
+
+msgid "Use a unique password without personal information."
+msgstr "Utiliza una contraseña única sin información personal."
+
+msgid "You can now select Google Calendar sync to continue."
+msgstr ""
+"Ahora puede seleccionar la sincronización de Google Calendar para continuar."
+
+msgid "You have unsaved changes."
+msgstr "Tienes cambios sin guardar."

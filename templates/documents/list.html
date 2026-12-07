@@ -1,47 +1,48 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Documents | NuviaMy</title>
+  <title>{% translate "Documents | NuviaMy" %}</title>
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Document storage' card_text='Files are practice-scoped now and ready for R2-backed storage later.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
-        <div class="quick-actions"><a class="btn btn-primary" href="{% url 'documents:create' %}" data-modal-target="document-create-modal">+ Upload document</a><a class="btn btn-secondary" href="{% url 'clients:list' %}">My patients</a></div>
-        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">Profile settings</a>{% if request.user.is_staff %}<a href="/admin/">Admin</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div></details>
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
+        <div class="quick-actions"><a class="btn btn-primary" href="{% url 'documents:create' %}" data-modal-target="document-create-modal">{% translate "+ Upload document" %}</a><a class="btn btn-secondary" href="{% url 'clients:list' %}">{% translate "My patients" %}</a></div>
+        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>{% if request.user.is_staff %}<a href="/admin/">{% translate "Admin" %}</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form></div></details>
       </section>
 
-      <header class="topbar compact-topbar"><div><p class="eyebrow">Documents</p><h1>Document Vault</h1></div></header>
+      <header class="topbar compact-topbar"><div><p class="eyebrow">{% translate "Documents" %}</p><h1>{% translate "Document Vault" %}</h1></div></header>
 
       <section class="panel documents-panel">
-        <div class="panel-head"><div><h2 id="document-vault-heading">Client documents</h2><p>Upload, download, and manage client-scoped files.</p></div><span class="badge brand">{{ documents|length }} documents</span></div>
+        <div class="panel-head"><div><h2 id="document-vault-heading">{% translate "Client documents" %}</h2><p>{% translate "Upload, download, and manage client-scoped files." %}</p></div><span class="badge brand">{{ documents|length }} {% translate "documents" %}</span></div>
         <div class="table-wrap" role="region" aria-labelledby="document-vault-heading" aria-describedby="document-vault-scroll-help" tabindex="0">
-          <p class="sr-only" id="document-vault-scroll-help">Scroll horizontally to view all document columns.</p>
+          <p class="sr-only" id="document-vault-scroll-help">{% translate "Scroll horizontally to view all document columns." %}</p>
           <table>
-            <thead><tr><th scope="col">Document</th><th scope="col">Client</th><th scope="col">Type</th><th scope="col">Created</th><th scope="col">Google Drive</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Client" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Created" %}</th><th scope="col">{% translate "Google Drive" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead>
             <tbody>
               {% for document in documents %}
                 <tr>
                   <td><strong>{{ document.title }}</strong><small class="table-subtext">{{ document.original_filename|default:document.file.name }}</small></td>
                   <td>{{ document.client }}</td>
                   <td>{{ document.get_document_type_display }}</td>
-                  <td>{{ document.created_at|date:"M j, Y" }}</td>
+                  <td>{{ document.created_at|regional_date:"M j, Y" }}</td>
                   <td>{{ document.get_external_sync_status_display }}{% if document.external_sync_error %}<small class="table-subtext">{{ document.external_sync_error|truncatechars:80 }}</small>{% endif %}</td>
-                  <td class="invoice-actions-cell"><button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ document.title }}" aria-expanded="false" aria-controls="document-actions-{{ document.pk }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="document-actions-{{ document.pk }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'documents:download' document.pk %}">Download</a>{% if document.external_file_url %}<a role="menuitem" class="inline-link" href="{{ document.external_file_url }}" target="_blank" rel="noopener">Open in Drive</a>{% endif %}<form method="post" action="{% url 'documents:delete' document.pk %}" data-confirm-message="Delete this document? The file will be removed from the client record.">{% csrf_token %}<button role="menuitem" class="inline-button" type="submit" data-destructive-action>Delete</button></form></div></td>
+                  <td class="invoice-actions-cell"><button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ document.title }}" aria-expanded="false" aria-controls="document-actions-{{ document.pk|unlocalize }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="document-actions-{{ document.pk|unlocalize }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'documents:download' document.pk %}">{% translate "Download" %}</a>{% if document.external_file_url %}<a role="menuitem" class="inline-link" href="{{ document.external_file_url|unlocalize }}" target="_blank" rel="noopener">{% translate "Open in Drive" %}</a>{% endif %}<form method="post" action="{% url 'documents:delete' document.pk %}" data-confirm-message="Delete this document? The file will be removed from the client record.">{% csrf_token %}<button role="menuitem" class="inline-button" type="submit" data-destructive-action>{% translate "Delete" %}</button></form></div></td>
                 </tr>
-              {% empty %}<tr><td colspan="6" class="empty-state">No documents have been uploaded yet.</td></tr>{% endfor %}
+              {% empty %}<tr><td colspan="6" class="empty-state">{% translate "No documents have been uploaded yet." %}</td></tr>{% endfor %}
             </tbody>
           </table>
         </div>
       </section>
 
-      <dialog class="modal-dialog" id="document-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Upload Document</p><h2>Add a client document</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>{% include 'documents/partials/document_form.html' with action_url='documents:create' submit_label='Upload document' %}</div></dialog>
+      <dialog class="modal-dialog" id="document-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Upload Document" %}</p><h2>{% translate "Add a client document" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>{% include 'documents/partials/document_form.html' with action_url='documents:create' submit_label='Upload document' %}</div></dialog>
     </main>
   </div>
 </body>

@@ -1,0 +1,9 @@
+{% load i18n %}{% get_current_language as interface_language %}
+<form class="language-switcher" action="{% url 'set_language' %}" method="post">
+  {% csrf_token %}<input type="hidden" name="return_to" value="{{ request.path|default:'/'|unlocalize }}">
+  <label><span class="sr-only">{% translate "Language" %}</span><select name="language" aria-label="{% filter force_escape %}{% translate 'Language' %}{% endfilter %}">
+    <option value="en-us"{% if interface_language == 'en-us' %} selected{% endif %}>English</option>
+    <option value="es"{% if interface_language == 'es' %} selected{% endif %}>Español</option>
+  </select></label>
+  <button type="submit" class="btn btn-secondary">{% translate "Apply" %}</button>
+</form>

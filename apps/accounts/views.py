@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from .review_access import requires_email_verification
 from datetime import datetime, timezone as dt_timezone
 
@@ -142,7 +143,7 @@ class ProfileSettingsView(LoginRequiredMixin, FormView):
 
     def form_valid(self, form):
         form.save()
-        messages.success(self.request, 'Profile details updated. Gmail and Stripe connections were not changed.')
+        messages.success(self.request, ui_text('Profile details updated. Gmail and Stripe connections were not changed.'))
         return super().form_valid(form)
 
     def get_subscription_invoices(self, subscription):
@@ -227,7 +228,7 @@ class PracticeDataExportView(LoginRequiredMixin, View):
         except ExportFileUnavailable:
             log_audit_event(request, AuditLog.Action.DENIED, 'practices.Practice', practice.pk,
                 practice=practice, metadata={'event': 'export_file_unavailable', 'export_scope': scope, 'format': export_format})
-            messages.error(request, 'A file could not be read, so no ZIP was delivered. Your records are unchanged. Please contact support for an export review, without sending clinical records.')
+            messages.error(request, ui_text('A file could not be read, so no ZIP was delivered. Your records are unchanged. Please contact support for an export review, without sending clinical records.'))
             return redirect('profile_settings')
         log_audit_event(
             request,
@@ -310,7 +311,7 @@ class TeamManagementView(LoginRequiredMixin, FormView):
         if sent:
             messages.success(self.request, f"Invitation sent to {user.email}. They can set their password using the link.")
         else:
-            messages.warning(self.request, "Team member was added, but the invitation email could not be sent. Use Resend invitation to try again.")
+            messages.warning(self.request, ui_text("Team member was added, but the invitation email could not be sent. Use Resend invitation to try again."))
         log_audit_event(
             self.request,
             AuditLog.Action.CREATE,
@@ -320,7 +321,7 @@ class TeamManagementView(LoginRequiredMixin, FormView):
             metadata={"user_id": user.pk, "role": user.nuvia_profile.role},
         )
         if not sync_subscription_user_quantity(user.nuvia_profile.practice):
-            messages.warning(self.request, 'Team member was created, but Stripe subscription quantity could not be updated. Please review billing in Stripe.')
+            messages.warning(self.request, ui_text('Team member was created, but Stripe subscription quantity could not be updated. Please review billing in Stripe.'))
         return super().form_valid(form)
 
 
@@ -344,13 +345,13 @@ class TeamMemberActionView(LoginRequiredMixin, View):
         action = request.POST.get("action")
         if action == "delete":
             if target.role == UserProfile.Role.OWNER:
-                messages.error(request, "Practice owners cannot be deleted from Team Management.")
+                messages.error(request, ui_text("Practice owners cannot be deleted from Team Management."))
                 return redirect("team_management")
             if target.user_id == request.user.pk:
-                messages.error(request, "You cannot delete your own account.")
+                messages.error(request, ui_text("You cannot delete your own account."))
                 return redirect("team_management")
             if target.user.is_active:
-                messages.error(request, "Deactivate the team member before deleting the account permanently.")
+                messages.error(request, ui_text("Deactivate the team member before deleting the account permanently."))
                 return redirect("team_management")
             member_name = target.user.get_full_name() or target.user.email
             target_user_id = target.user_id
@@ -360,13 +361,13 @@ class TeamMemberActionView(LoginRequiredMixin, View):
                     log_audit_event(request, AuditLog.Action.DELETE, 'auth.User', target_user_id,
                         practice=practice, metadata={'event': 'team_member_deleted'})
             except ProtectedError:
-                messages.error(request, "This member has related records and cannot be deleted. Keep the account deactivated instead.")
+                messages.error(request, ui_text("This member has related records and cannot be deleted. Keep the account deactivated instead."))
                 return redirect("team_management")
             messages.success(request, f"{member_name} was permanently deleted.")
             return redirect("team_management")
         if action == 'update_permissions':
             if target.role not in {UserProfile.Role.THERAPIST, UserProfile.Role.ASSISTANT}:
-                messages.error(request, 'Only therapist and assistant permissions can be customized.')
+                messages.error(request, ui_text('Only therapist and assistant permissions can be customized.'))
                 return redirect('team_management')
             target.permissions = {
                 resource_key: {
@@ -388,10 +389,10 @@ class TeamMemberActionView(LoginRequiredMixin, View):
         if target.role == UserProfile.Role.OWNER and action == "deactivate":
             owner_count = practice.user_profiles.filter(role=UserProfile.Role.OWNER, user__is_active=True).count()
             if owner_count <= 1:
-                messages.error(request, "The practice must keep at least one active owner.")
+                messages.error(request, ui_text("The practice must keep at least one active owner."))
                 return redirect("team_management")
         if target.pk == request.user.nuvia_profile.pk and action == "deactivate":
-            messages.error(request, "You cannot deactivate your own account.")
+            messages.error(request, ui_text("You cannot deactivate your own account."))
             return redirect("team_management")
         if action == "deactivate":
             with db_transaction.atomic():
@@ -401,7 +402,7 @@ class TeamMemberActionView(LoginRequiredMixin, View):
                     practice=practice, metadata={'event': 'team_member_deactivated'})
             messages.success(request, f"{target.user.get_full_name() or target.user.email} was deactivated.")
             if not sync_subscription_user_quantity(practice):
-                messages.warning(request, 'Stripe subscription quantity could not be updated. Please review billing in Stripe.')
+                messages.warning(request, ui_text('Stripe subscription quantity could not be updated. Please review billing in Stripe.'))
         elif action == "reactivate":
             from apps.practices.early_access import assert_free_seat_available
             from apps.practices.models import Practice
@@ -419,10 +420,10 @@ class TeamMemberActionView(LoginRequiredMixin, View):
                     practice=practice, metadata={'event': 'team_member_reactivated'})
             messages.success(request, f"{target.user.get_full_name() or target.user.email} was reactivated.")
             if not sync_subscription_user_quantity(practice):
-                messages.warning(request, 'Stripe subscription quantity could not be updated. Please review billing in Stripe.')
+                messages.warning(request, ui_text('Stripe subscription quantity could not be updated. Please review billing in Stripe.'))
         elif action == "resend_invitation":
             if target.user.has_usable_password():
-                messages.error(request, 'This account is already set up. They can use password recovery from the sign-in page.')
+                messages.error(request, ui_text('This account is already set up. They can use password recovery from the sign-in page.'))
                 return redirect('team_management')
             log_audit_event(request, AuditLog.Action.UPDATE, 'auth.User', target.user_id,
                 practice=practice, metadata={'event': 'team_invitation_requested'})
@@ -431,11 +432,11 @@ class TeamMemberActionView(LoginRequiredMixin, View):
             except Exception:
                 sent = False
             if sent:
-                messages.success(request, 'A new invitation was sent. Previous invitation links no longer work.')
+                messages.success(request, ui_text('A new invitation was sent. Previous invitation links no longer work.'))
             else:
-                messages.warning(request, 'The invitation email could not be sent. Check the email address and try again.')
+                messages.warning(request, ui_text('The invitation email could not be sent. Check the email address and try again.'))
         else:
-            messages.error(request, "Unknown team action.")
+            messages.error(request, ui_text("Unknown team action."))
         return redirect("team_management")
 
 
@@ -510,9 +511,9 @@ class NotificationPreferencesView(LoginRequiredMixin, View):
             profile.save(update_fields=['session_email_notifications', 'request_email_notifications', 'updated_at'])
             log_audit_event(request, AuditLog.Action.UPDATE, 'accounts.UserProfile', profile.pk,
                 practice=profile.practice, metadata={'notification_preferences_updated': True})
-            messages.success(request, 'Email notification preferences saved.')
+            messages.success(request, ui_text('Email notification preferences saved.'))
         else:
-            messages.error(request, 'Unable to save email notification preferences.')
+            messages.error(request, ui_text('Unable to save email notification preferences.'))
         return redirect('profile_settings')
 
 
@@ -536,9 +537,9 @@ class RedeemFoundingOfferView(LoginRequiredMixin, PostRateLimitMixin, View):
             else:
                 log_audit_event(request,AuditLog.Action.UPDATE,'practices.Practice',practice.pk,
                     practice=practice,metadata={'founding_offer_redeemed':True,'months':6})
-                messages.success(request,'Your six months of free access are active for one internal user. No automatic charges.')
+                messages.success(request,ui_text('Your six months of free access are active for one internal user. No automatic charges.'))
         else:
-            messages.error(request,'Enter a valid personal offer code.')
+            messages.error(request,ui_text('Enter a valid personal offer code.'))
         return redirect('profile_settings')
 
 
@@ -554,5 +555,5 @@ class AppearancePreferencesView(LoginRequiredMixin, View):
             return HttpResponseBadRequest('Choose one of the available workspace themes.')
         profile.workspace_theme = theme
         profile.save(update_fields=['workspace_theme', 'updated_at'])
-        messages.success(request, 'Your workspace appearance has been saved.')
+        messages.success(request, ui_text('Your workspace appearance has been saved.'))
         return redirect(reverse('profile_settings') + '#appearance')

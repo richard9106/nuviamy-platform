@@ -3,6 +3,8 @@ from django.contrib import admin
 from django.contrib.auth.views import PasswordResetCompleteView, PasswordResetDoneView
 from django.urls import path, include
 from django.views.generic import RedirectView, TemplateView
+from django.views.i18n import JavaScriptCatalog
+from apps.accounts.localization import set_interface_language
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -46,6 +48,8 @@ from apps.portal.views import PublicBookingRequestCreateView
 from apps.practices.settings_urls import urlpatterns as practice_settings_patterns
 
 urlpatterns = [
+    path('language/', set_interface_language, name='set_language'),
+    path('language/catalog.js', JavaScriptCatalog.as_view(), name='javascript_catalog'),
     path('admin/', admin.site.urls),
     path('accounts/', include('apps.accounts.urls')),
     path('appointments/', include('apps.appointments.urls')),

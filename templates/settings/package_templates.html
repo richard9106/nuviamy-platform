@@ -1,39 +1,40 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Package Settings | NuviaMy</title>
+  <title>{% translate "Package Settings | NuviaMy" %}</title>
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Package settings' card_text='Preconfigure prepaid package names, session counts, and prices.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
-        <div class="quick-actions">{% if workspace_permissions.billing.create %}<a class="btn btn-primary" href="{% url 'settings:package_template_create' %}" data-modal-target="template-create-modal">+ Package template</a>{% endif %}<a class="btn btn-secondary" href="{% url 'billing:list' %}">Billing</a></div>
-        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">Profile settings</a>{% if request.user.is_staff %}<a href="/admin/">Admin</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div></details>
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
+        <div class="quick-actions">{% if workspace_permissions.billing.create %}<a class="btn btn-primary" href="{% url 'settings:package_template_create' %}" data-modal-target="template-create-modal">{% translate "+ Package template" %}</a>{% endif %}<a class="btn btn-secondary" href="{% url 'billing:list' %}">{% translate "Billing" %}</a></div>
+        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>{% if request.user.is_staff %}<a href="/admin/">{% translate "Admin" %}</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form></div></details>
       </section>
-      <header class="topbar compact-topbar"><div><p class="eyebrow">Settings</p><h1>Session Package Templates</h1></div></header>
+      <header class="topbar compact-topbar"><div><p class="eyebrow">{% translate "Settings" %}</p><h1>{% translate "Session Package Templates" %}</h1></div></header>
       <section class="panel billing-panel">
-        <div class="panel-head"><div><h2 id="settings-package-templates-heading">Available packages</h2><p>These templates can be selected when creating prepaid packages in Billing, and later in the client portal.</p></div><span class="badge brand">{{ templates|length }} templates</span></div>
+        <div class="panel-head"><div><h2 id="settings-package-templates-heading">{% translate "Available packages" %}</h2><p>{% translate "These templates can be selected when creating prepaid packages in Billing, and later in the client portal." %}</p></div><span class="badge brand">{{ templates|length }} {% translate "templates" %}</span></div>
         <div class="table-wrap" role="region" aria-labelledby="settings-package-templates-heading" aria-describedby="settings-package-templates-scroll-help" tabindex="0">
-          <p class="sr-only" id="settings-package-templates-scroll-help">Scroll horizontally to view all package template columns.</p>
+          <p class="sr-only" id="settings-package-templates-scroll-help">{% translate "Scroll horizontally to view all package template columns." %}</p>
           <table>
-            <thead><tr><th scope="col">Template</th><th scope="col">Sessions</th><th scope="col">Price</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">{% translate "Template" %}</th><th scope="col">{% translate "Sessions" %}</th><th scope="col">{% translate "Price" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col"><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead>
             <tbody>
               {% for template in templates %}
-                <tr><td><strong>{{ template.name }}</strong>{% if template.description %}<small class="table-subtext">{{ template.description|truncatechars:80 }}</small>{% endif %}</td><td>{{ template.sessions_included }} sessions</td><td>${{ template.price }}</td><td><span class="badge {% if template.active %}success{% else %}brand{% endif %}">{% if template.active %}Active{% else %}Inactive{% endif %}</span></td><td class="invoice-actions-cell">{% if workspace_permissions.billing.edit %}<button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ template.name }}" aria-expanded="false" aria-controls="template-actions-{{ template.pk }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="template-actions-{{ template.pk }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'settings:package_template_edit' template.pk %}" data-modal-target="template-modal-{{ template.pk }}">Edit template</a></div>{% else %}<span class="sr-only">No actions available</span>{% endif %}</td></tr>
-              {% empty %}<tr><td colspan="5" class="empty-state">No package templates yet.</td></tr>{% endfor %}
+                <tr><td><strong>{{ template.name }}</strong>{% if template.description %}<small class="table-subtext">{{ template.description|truncatechars:80 }}</small>{% endif %}</td><td>{{ template.sessions_included }} {% translate "sessions" %}</td><td>{{ template.price|money:'USD' }}</td><td><span class="badge {% if template.active %}success{% else %}brand{% endif %}">{% if template.active %}{% translate "Active" %}{% else %}{% translate "Inactive" %}{% endif %}</span></td><td class="invoice-actions-cell">{% if workspace_permissions.billing.edit %}<button class="invoice-actions-trigger" type="button" aria-label="Actions for {{ template.name }}" aria-expanded="false" aria-controls="template-actions-{{ template.pk|unlocalize }}" data-row-actions-trigger><span aria-hidden="true">⋮</span></button><div class="invoice-actions-menu" id="template-actions-{{ template.pk|unlocalize }}" role="menu" hidden data-row-actions-menu><a role="menuitem" class="inline-link" href="{% url 'settings:package_template_edit' template.pk %}" data-modal-target="template-modal-{{ template.pk|unlocalize }}">{% translate "Edit template" %}</a></div>{% else %}<span class="sr-only">{% translate "No actions available" %}</span>{% endif %}</td></tr>
+              {% empty %}<tr><td colspan="5" class="empty-state">{% translate "No package templates yet." %}</td></tr>{% endfor %}
             </tbody>
           </table>
         </div>
       </section>
 
-       {% if workspace_permissions.billing.create %}<dialog class="modal-dialog" id="template-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">New Template</p><h2>Package template</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>{% include 'settings/partials/package_template_form.html' with action_url='settings:package_template_create' submit_label='Create template' %}</div></dialog>{% endif %}
-       {% if workspace_permissions.billing.edit %}{% for template in templates %}<dialog class="modal-dialog" id="template-modal-{{ template.pk }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">Edit Template</p><h2>{{ template.name }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>{% include 'settings/partials/package_template_form.html' with action_url='settings:package_template_edit' object=template submit_label='Save changes' %}</div></dialog>{% endfor %}{% endif %}
+       {% if workspace_permissions.billing.create %}<dialog class="modal-dialog" id="template-create-modal"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "New Template" %}</p><h2>{% translate "Package template" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>{% include 'settings/partials/package_template_form.html' with action_url='settings:package_template_create' submit_label='Create template' %}</div></dialog>{% endif %}
+       {% if workspace_permissions.billing.edit %}{% for template in templates %}<dialog class="modal-dialog" id="template-modal-{{ template.pk|unlocalize }}"><div class="modal-card"><div class="modal-head"><div><p class="eyebrow">{% translate "Edit Template" %}</p><h2>{{ template.name }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>{% include 'settings/partials/package_template_form.html' with action_url='settings:package_template_edit' object=template submit_label='Save changes' %}</div></dialog>{% endfor %}{% endif %}
     </main>
   </div>
   <script>document.addEventListener('click',(event)=>{const trigger=event.target.closest('[data-modal-target]');if(!trigger)return;const dialog=document.getElementById(trigger.dataset.modalTarget);if(!dialog||typeof dialog.showModal!=='function')return;event.preventDefault();dialog.showModal();});document.addEventListener('click',(event)=>{const trigger=event.target.closest('[data-modal-close]');if(trigger)trigger.closest('dialog')?.close();});</script>

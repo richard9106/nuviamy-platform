@@ -1,1 +1,1 @@
-{% if invoice.billing_type == 'insurance' %}<small class="table-subtext">Client: ${{ invoice.client_responsibility|floatformat:2 }}</small><small class="table-subtext">Insurance: ${{ invoice.insurance_responsibility|floatformat:2 }}</small>{% endif %}
+{% load i18n %}{% if invoice.billing_type == 'insurance' %}<small class="table-subtext">{% translate "Client:" %} {{ invoice.client_responsibility|money:'USD' }}</small><small class="table-subtext">{% translate "Insurance:" %} {{ invoice.insurance_responsibility|money:'USD' }}</small>{% endif %}

@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 from django import forms
 from django.utils import timezone
 from django.db.models import Q
@@ -5,7 +7,7 @@ from django.db.models import Q
 from .models import Diagnosis, SessionNote, TreatmentPlan
 
 
-class SessionNoteForm(forms.ModelForm):
+class SessionNoteForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = SessionNote
         fields = [
@@ -67,14 +69,14 @@ class SessionNoteForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         if self.instance.pk and self.instance.is_locked:
-            raise forms.ValidationError("Locked clinical notes are read-only and cannot be changed.")
+            raise forms.ValidationError(ui_text("Locked clinical notes are read-only and cannot be changed."))
         # ModelForm validates the model before save(), so establish the lock timestamp now.
         if cleaned_data.get('is_locked') and not self.instance.locked_at:
             self.instance.locked_at = timezone.now()
         client = cleaned_data.get('client')
         treatment_plan = cleaned_data.get('treatment_plan')
         if client and treatment_plan and treatment_plan.client_id != client.pk:
-            self.add_error('treatment_plan', 'Selected treatment plan must belong to the note client.')
+            self.add_error('treatment_plan', ui_text('Selected treatment plan must belong to the note client.'))
         return cleaned_data
 
     def save(self, commit=True):
@@ -91,7 +93,7 @@ class SessionNoteForm(forms.ModelForm):
         return note
 
 
-class DiagnosisForm(forms.ModelForm):
+class DiagnosisForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = Diagnosis
         fields = ['client', 'code', 'label', 'diagnosed_at', 'active', 'notes']
@@ -126,7 +128,7 @@ class DiagnosisForm(forms.ModelForm):
         return diagnosis
 
 
-class TreatmentPlanForm(forms.ModelForm):
+class TreatmentPlanForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = TreatmentPlan
         fields = [
@@ -181,7 +183,7 @@ class TreatmentPlanForm(forms.ModelForm):
         if client and diagnoses:
             mismatched = [diagnosis.code for diagnosis in diagnoses if diagnosis.client_id != client.pk]
             if mismatched:
-                self.add_error('diagnoses', 'Selected diagnoses must belong to the treatment plan client.')
+                self.add_error('diagnoses', ui_text('Selected diagnoses must belong to the treatment plan client.'))
         return cleaned_data
 
     def save(self, commit=True):
@@ -194,6 +196,6 @@ class TreatmentPlanForm(forms.ModelForm):
         return plan
 
 
-class SessionNoteAddendumForm(forms.Form):
+class SessionNoteAddendumForm(InterfaceFormMixin, forms.Form):
     reason = forms.CharField(max_length=300, label='Reason for addendum')
     content = forms.CharField(max_length=20000, label='Addendum', widget=forms.Textarea(attrs={'rows': 8}))

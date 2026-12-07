@@ -1,67 +1,68 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Treatment Plans | NuviaMy</title>
+  <title>{% translate "Treatment Plans | NuviaMy" %}</title>
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page">
   <div class="app-shell">
     {% include 'partials/sidebar.html' with card_title='Notes & treatment' card_text='Document sessions and connect progress to active care plans.' %}
 
     <main class="app-main">
       {% include 'partials/workspace_status.html' with hide_free_trial=True %}
-      <section class="action-bar" aria-label="Workspace actions">
+      <section class="action-bar" aria-label="{% filter force_escape %}{% translate "Workspace actions" %}{% endfilter %}">
         <div class="quick-actions">
-          {% if workspace_permissions.clinical.create %}<a class="btn btn-primary" href="{% url 'clinical:treatment_plan_create' %}" data-modal-target="plan-create-modal">+ New plan</a>
+          {% if workspace_permissions.clinical.create %}<a class="btn btn-primary" href="{% url 'clinical:treatment_plan_create' %}" data-modal-target="plan-create-modal">{% translate "+ New plan" %}</a>
           {% endif %}
-          <a class="btn btn-soft" href="{% url 'clinical:list' %}">Notes</a>
+          <a class="btn btn-soft" href="{% url 'clinical:list' %}">{% translate "Notes" %}</a>
         </div>
-        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">Profile settings</a>{% if request.user.is_staff %}<a href="/admin/">Admin</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div></details>
+        {% include 'partials/trial_toolbar_notice.html' %}<details class="profile-menu"><summary>{{ request.user.first_name|default:request.user.username }}</summary><div class="profile-menu-panel"><a href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>{% if request.user.is_staff %}<a href="/admin/">{% translate "Admin" %}</a>{% endif %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form></div></details>
       </section>
 
-      <header class="topbar compact-topbar"><div><p class="eyebrow">Notes & Treatment</p><h1>Treatment Plans</h1></div></header>
+      <header class="topbar compact-topbar"><div><p class="eyebrow">{% translate "Notes &amp; Treatment" %}</p><h1>{% translate "Treatment Plans" %}</h1></div></header>
 
       <section class="content-grid treatment-plans-layout">
         <div class="panel notes-panel">
           <div class="panel-head">
-            <div><h2>Active planning workspace</h2><p>Manage clinical goals, objectives, interventions, and upcoming reviews.</p></div>
-            <span class="badge brand">{{ plans|length }} plans</span>
+            <div><h2>{% translate "Active planning workspace" %}</h2><p>{% translate "Manage clinical goals, objectives, interventions, and upcoming reviews." %}</p></div>
+            <span class="badge brand">{{ plans|length }} {% translate "plans" %}</span>
           </div>
           <div class="notes-workspace">
             <details class="filter-sidebar" open>
-              <summary><span>Filters</span><strong>Show / hide</strong></summary>
-              <form class="filter-stack" method="get" aria-label="Filter treatment plans">
-                <div class="field"><label for="plan-filter-q">Search</label><input id="plan-filter-q" name="q" type="search" value="{{ plan_filters.q }}" placeholder="Client, goals, diagnosis"></div>
-                <div class="field"><label for="plan-filter-client">Client</label><select id="plan-filter-client" name="client"><option value="">All clients</option>{% for client in plan_clients %}<option value="{{ client.pk }}" {% if plan_filters.client == client.pk|stringformat:"s" %}selected{% endif %}>{{ client }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="plan-filter-therapist">Therapist</label><select id="plan-filter-therapist" name="therapist"><option value="">All therapists</option>{% for therapist in plan_therapists %}<option value="{{ therapist.pk }}" {% if plan_filters.therapist == therapist.pk|stringformat:"s" %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="plan-filter-diagnosis">Diagnosis</label><select id="plan-filter-diagnosis" name="diagnosis"><option value="">All diagnoses</option>{% for diagnosis in diagnosis_options %}<option value="{{ diagnosis.pk }}" {% if plan_filters.diagnosis == diagnosis.pk|stringformat:"s" %}selected{% endif %}>{{ diagnosis.code }} · {{ diagnosis.client }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="plan-filter-status">Status</label><select id="plan-filter-status" name="status"><option value="">All statuses</option>{% for value,label in plan_status_choices %}<option value="{{ value }}" {% if plan_filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-                <div class="field"><label for="plan-filter-review-from">Review from</label><input id="plan-filter-review-from" name="review_from" type="date" value="{{ plan_filters.review_from }}"></div>
-                <div class="field"><label for="plan-filter-review-to">Review to</label><input id="plan-filter-review-to" name="review_to" type="date" value="{{ plan_filters.review_to }}"></div>
-                <div class="filter-actions"><button class="btn btn-primary" type="submit">Apply filters</button><a class="btn btn-secondary" href="{% url 'clinical:treatment_plans' %}">Clear</a></div>
+              <summary><span>{% translate "Filters" %}</span><strong>{% translate "Show / hide" %}</strong></summary>
+              <form class="filter-stack" method="get" aria-label="{% filter force_escape %}{% translate "Filter treatment plans" %}{% endfilter %}">
+                <div class="field"><label for="plan-filter-q">{% translate "Search" %}</label><input id="plan-filter-q" name="q" type="search" value="{{ plan_filters.q|unlocalize }}" placeholder="{% filter force_escape %}{% translate "Client, goals, diagnosis" %}{% endfilter %}"></div>
+                <div class="field"><label for="plan-filter-client">{% translate "Client" %}</label><select id="plan-filter-client" name="client"><option value="">{% translate "All clients" %}</option>{% for client in plan_clients %}<option value="{{ client.pk|unlocalize }}" {% if plan_filters.client == client.pk|stringformat:"s" %}selected{% endif %}>{{ client }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="plan-filter-therapist">{% translate "Therapist" %}</label><select id="plan-filter-therapist" name="therapist"><option value="">{% translate "All therapists" %}</option>{% for therapist in plan_therapists %}<option value="{{ therapist.pk|unlocalize }}" {% if plan_filters.therapist == therapist.pk|stringformat:"s" %}selected{% endif %}>{{ therapist }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="plan-filter-diagnosis">{% translate "Diagnosis" %}</label><select id="plan-filter-diagnosis" name="diagnosis"><option value="">{% translate "All diagnoses" %}</option>{% for diagnosis in diagnosis_options %}<option value="{{ diagnosis.pk|unlocalize }}" {% if plan_filters.diagnosis == diagnosis.pk|stringformat:"s" %}selected{% endif %}>{{ diagnosis.code }} · {{ diagnosis.client }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="plan-filter-status">{% translate "Status" %}</label><select id="plan-filter-status" name="status"><option value="">{% translate "All statuses" %}</option>{% for value,label in plan_status_choices %}<option value="{{ value|unlocalize }}" {% if plan_filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label for="plan-filter-review-from">{% translate "Review from" %}</label><input id="plan-filter-review-from" name="review_from" type="date" value="{{ plan_filters.review_from|unlocalize }}"></div>
+                <div class="field"><label for="plan-filter-review-to">{% translate "Review to" %}</label><input id="plan-filter-review-to" name="review_to" type="date" value="{{ plan_filters.review_to|unlocalize }}"></div>
+                <div class="filter-actions"><button class="btn btn-primary" type="submit">{% translate "Apply filters" %}</button><a class="btn btn-secondary" href="{% url 'clinical:treatment_plans' %}">{% translate "Clear" %}</a></div>
               </form>
             </details>
-            <div class="notes-list clinical-note-tree" aria-label="Treatment plans grouped by client">
+            <div class="notes-list clinical-note-tree" aria-label="{% filter force_escape %}{% translate "Treatment plans grouped by client" %}{% endfilter %}">
               {% for group in plan_groups %}
                 <details class="client-note-group" {% if plan_filters.client %}open{% endif %}>
-                  <summary><span class="client-avatar small" aria-hidden="true">{{ group.client.first_name|first }}{{ group.client.last_name|first }}</span><span><strong>{{ group.client }}</strong><small>{{ group.plans|length }} plan{{ group.plans|length|pluralize }} in this view</small></span><span class="badge brand">Open plans</span></summary>
+                  <summary><span class="client-avatar small" aria-hidden="true">{{ group.client.first_name|first }}{{ group.client.last_name|first }}</span><span><strong>{{ group.client }}</strong><small>{{ group.plans|length }} {% translate "plan" %}{{ group.plans|length|pluralize }} {% translate "in this view" %}</small></span><span class="badge brand">{% translate "Open plans" %}</span></summary>
                   <div class="client-note-children">
                     {% for plan in group.plans %}
                       <article class="note-tree-item{% if plan.is_review_due %} review-due-card{% endif %}">
-                        <button class="note-tree-trigger" type="button" data-modal-target="plan-detail-modal-{{ plan.pk }}" aria-label="Open {{ plan.title }} for {{ plan.client }}">
-                          <span><strong>{{ plan.title }}</strong><small>{{ plan.therapist.user.get_full_name|default:plan.therapist.user.username }} · Started {{ plan.start_date|date:"M j, Y" }}</small></span>
-                          <span class="badge {% if plan.is_review_due or plan.status == 'review_due' %}warning{% elif plan.status == 'active' %}success{% elif plan.status == 'completed' %}brand{% else %}danger{% endif %}">{% if plan.is_review_due %}Review due{% else %}{{ plan.get_status_display }}{% endif %}</span>
+                        <button class="note-tree-trigger" type="button" data-modal-target="plan-detail-modal-{{ plan.pk|unlocalize }}" aria-label="Open {{ plan.title }} for {{ plan.client }}">
+                          <span><strong>{{ plan.title }}</strong><small>{{ plan.therapist.user.get_full_name|default:plan.therapist.user.username }} {% translate "· Started" %} {{ plan.start_date|regional_date:"M j, Y" }}</small></span>
+                          <span class="badge {% if plan.is_review_due or plan.status == 'review_due' %}warning{% elif plan.status == 'active' %}success{% elif plan.status == 'completed' %}brand{% else %}danger{% endif %}">{% if plan.is_review_due %}{% translate "Review due" %}{% else %}{{ plan.get_status_display }}{% endif %}</span>
                         </button>
-                        <p class="note-preview"><strong>Goals:</strong> {{ plan.goals|truncatechars:190 }}</p>
-                        {% if plan.review_date %}<p class="sync-meta">Review date: {{ plan.review_date|date:"M j, Y" }}</p>{% endif %}
+                        <p class="note-preview"><strong>{% translate "Goals:" %}</strong> {{ plan.goals|truncatechars:190 }}</p>
+                        {% if plan.review_date %}<p class="sync-meta">{% translate "Review date:" %} {{ plan.review_date|regional_date:"M j, Y" }}</p>{% endif %}
                       </article>
                     {% endfor %}
                   </div>
                 </details>
               {% empty %}
-                <p class="empty-state">No treatment plans match these filters.</p>
+                <p class="empty-state">{% translate "No treatment plans match these filters." %}</p>
               {% endfor %}
             </div>
           </div>
@@ -71,31 +72,31 @@
 
       {% if workspace_permissions.clinical.create %}<dialog class="modal-dialog" id="plan-create-modal">
         <div class="modal-card">
-          <div class="modal-head"><div><p class="eyebrow">New Treatment Plan</p><h2>Create a care plan</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
-          <form class="appointment-form" method="post" action="{% url 'clinical:treatment_plan_create' %}">{% csrf_token %}{% include 'clinical/treatment_plan_fields.html' with prefix='plan-create' %}<div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Create plan</button></div></form>
+          <div class="modal-head"><div><p class="eyebrow">{% translate "New Treatment Plan" %}</p><h2>{% translate "Create a care plan" %}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
+          <form class="appointment-form" method="post" action="{% url 'clinical:treatment_plan_create' %}">{% csrf_token %}{% include 'clinical/treatment_plan_fields.html' with prefix='plan-create' %}<div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Create plan" %}</button></div></form>
         </div>
       </dialog>{% endif %}
 
       {% for plan in plans %}
-        <dialog class="modal-dialog" id="plan-detail-modal-{{ plan.pk }}">
+        <dialog class="modal-dialog" id="plan-detail-modal-{{ plan.pk|unlocalize }}">
           <div class="modal-card">
-            <div class="modal-head"><div><p class="eyebrow">Treatment Plan</p><h2>{{ plan.title }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
+            <div class="modal-head"><div><p class="eyebrow">{% translate "Treatment Plan" %}</p><h2>{{ plan.title }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
             <div class="note-detail-grid">
-              <div><span class="sync-meta">Client</span><strong>{{ plan.client }}</strong></div>
-              <div><span class="sync-meta">Therapist</span><strong>{{ plan.therapist.user.get_full_name|default:plan.therapist.user.username }}</strong></div>
-              <div><span class="sync-meta">Review</span><strong>{% if plan.review_date %}{{ plan.review_date|date:"M j, Y" }}{% else %}Not scheduled{% endif %}</strong></div>
-              <div><span class="sync-meta">Status</span><strong>{% if plan.is_review_due %}Review due{% else %}{{ plan.get_status_display }}{% endif %}</strong></div>
+              <div><span class="sync-meta">{% translate "Client" %}</span><strong>{{ plan.client }}</strong></div>
+              <div><span class="sync-meta">{% translate "Therapist" %}</span><strong>{{ plan.therapist.user.get_full_name|default:plan.therapist.user.username }}</strong></div>
+              <div><span class="sync-meta">{% translate "Review" %}</span><strong>{% if plan.review_date %}{{ plan.review_date|regional_date:"M j, Y" }}{% else %}{% translate "Not scheduled" %}{% endif %}</strong></div>
+              <div><span class="sync-meta">{% translate "Status" %}</span><strong>{% if plan.is_review_due %}{% translate "Review due" %}{% else %}{{ plan.get_status_display }}{% endif %}</strong></div>
             </div>
-            <section class="note-detail-section" aria-label="Goals"><h3>Goals</h3><p>{{ plan.goals|default:"No goals documented."|linebreaksbr }}</p></section>
-            {% if plan.objectives %}<section class="note-detail-section" aria-label="Objectives"><h3>Objectives</h3><p>{{ plan.objectives|linebreaksbr }}</p></section>{% endif %}
-            {% if plan.interventions %}<section class="note-detail-section" aria-label="Interventions"><h3>Interventions</h3><p>{{ plan.interventions|linebreaksbr }}</p></section>{% endif %}
-            {% if plan.diagnoses.all %}<p class="sync-panel"><strong>Diagnoses</strong><span>{% for diagnosis in plan.diagnoses.all %}{{ diagnosis.code }} · {{ diagnosis.label }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</span></p>{% endif %}
+            <section class="note-detail-section" aria-label="{% filter force_escape %}{% translate "Goals" %}{% endfilter %}"><h3>{% translate "Goals" %}</h3><p>{{ plan.goals|default:"No goals documented."|linebreaksbr }}</p></section>
+            {% if plan.objectives %}<section class="note-detail-section" aria-label="{% filter force_escape %}{% translate "Objectives" %}{% endfilter %}"><h3>{% translate "Objectives" %}</h3><p>{{ plan.objectives|linebreaksbr }}</p></section>{% endif %}
+            {% if plan.interventions %}<section class="note-detail-section" aria-label="{% filter force_escape %}{% translate "Interventions" %}{% endfilter %}"><h3>{% translate "Interventions" %}</h3><p>{{ plan.interventions|linebreaksbr }}</p></section>{% endif %}
+            {% if plan.diagnoses.all %}<p class="sync-panel"><strong>{% translate "Diagnoses" %}</strong><span>{% for diagnosis in plan.diagnoses.all %}{{ diagnosis.code }} · {{ diagnosis.label }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</span></p>{% endif %}
             <div class="form-actions split-actions">
-              <a class="btn btn-secondary" href="{% url 'clients:detail' plan.client.pk %}">Open client</a>
+              <a class="btn btn-secondary" href="{% url 'clients:detail' plan.client.pk %}">{% translate "Open client" %}</a>
               <div class="form-actions">
-                {% if plan.is_review_due and workspace_permissions.clinical.edit %}<form class="inline-review-form" method="post" action="{% url 'clinical:treatment_plan_complete_review' plan.pk %}">{% csrf_token %}<label for="next-review-detail-{{ plan.pk }}">Next review</label><input id="next-review-detail-{{ plan.pk }}" name="next_review_date" type="date" value="{{ default_next_review_date|date:'Y-m-d' }}" required><button class="btn btn-secondary" type="submit">Complete review</button></form>{% endif %}
-                {% if workspace_permissions.clinical.delete %}<form method="post" action="{% url 'clinical:treatment_plan_delete' plan.pk %}" data-confirm-message="Delete this treatment plan? This cannot be undone.">{% csrf_token %}<button class="btn btn-danger" type="submit">Delete plan</button></form>{% endif %}
-                {% if workspace_permissions.clinical.edit %}<a class="btn btn-primary" href="{% url 'clinical:treatment_plan_edit' plan.pk %}">Edit plan</a>{% endif %}
+                {% if plan.is_review_due and workspace_permissions.clinical.edit %}<form class="inline-review-form" method="post" action="{% url 'clinical:treatment_plan_complete_review' plan.pk %}">{% csrf_token %}<label for="next-review-detail-{{ plan.pk|unlocalize }}">{% translate "Next review" %}</label><input id="next-review-detail-{{ plan.pk|unlocalize }}" name="next_review_date" type="date" value="{{ default_next_review_date|date:'Y-m-d'|unlocalize }}" required><button class="btn btn-secondary" type="submit">{% translate "Complete review" %}</button></form>{% endif %}
+                {% if workspace_permissions.clinical.delete %}<form method="post" action="{% url 'clinical:treatment_plan_delete' plan.pk %}" data-confirm-message="Delete this treatment plan? This cannot be undone.">{% csrf_token %}<button class="btn btn-danger" type="submit">{% translate "Delete plan" %}</button></form>{% endif %}
+                {% if workspace_permissions.clinical.edit %}<a class="btn btn-primary" href="{% url 'clinical:treatment_plan_edit' plan.pk %}">{% translate "Edit plan" %}</a>{% endif %}
               </div>
             </div>
           </div>
@@ -103,10 +104,10 @@
       {% endfor %}
 
       {% for plan in plans %}{% if workspace_permissions.clinical.edit %}
-        <dialog class="modal-dialog" id="plan-modal-{{ plan.pk }}">
+        <dialog class="modal-dialog" id="plan-modal-{{ plan.pk|unlocalize }}">
           <div class="modal-card">
-            <div class="modal-head"><div><p class="eyebrow">Edit Treatment Plan</p><h2>{{ plan.client }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="Close">×</button></div>
-            <form class="appointment-form" method="post" action="{% url 'clinical:treatment_plan_edit' plan.pk %}">{% csrf_token %}{% include 'clinical/treatment_plan_fields.html' with prefix=plan.pk plan=plan %}<div class="form-actions split-actions">{% if workspace_permissions.clinical.delete %}<button class="btn btn-danger" type="submit" formaction="{% url 'clinical:treatment_plan_delete' plan.pk %}" data-confirm-message="Delete this treatment plan? This cannot be undone.">Delete plan</button>{% endif %}<div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div></div></form>
+            <div class="modal-head"><div><p class="eyebrow">{% translate "Edit Treatment Plan" %}</p><h2>{{ plan.client }}</h2></div><button class="modal-close" type="button" data-modal-close aria-label="{% filter force_escape %}{% translate "Close" %}{% endfilter %}">×</button></div>
+            <form class="appointment-form" method="post" action="{% url 'clinical:treatment_plan_edit' plan.pk %}">{% csrf_token %}{% include 'clinical/treatment_plan_fields.html' with prefix=plan.pk plan=plan %}<div class="form-actions split-actions">{% if workspace_permissions.clinical.delete %}<button class="btn btn-danger" type="submit" formaction="{% url 'clinical:treatment_plan_delete' plan.pk %}" data-confirm-message="Delete this treatment plan? This cannot be undone.">{% translate "Delete plan" %}</button>{% endif %}<div class="form-actions"><button class="btn btn-secondary" type="button" data-modal-close>{% translate "Cancel" %}</button><button class="btn btn-primary" type="submit">{% translate "Save changes" %}</button></div></div></form>
           </div>
         </dialog>
       {% endif %}{% endfor %}

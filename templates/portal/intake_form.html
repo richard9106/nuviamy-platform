@@ -1,31 +1,32 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load i18n %}{% load static %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Client form | NuviaMy</title>
+  <title>{% translate "Client form | NuviaMy" %}</title>
   <link rel="stylesheet" href="{% static 'dashboard.css' %}">
 <link rel="stylesheet" href="{% static 'portal.css' %}"></head>
-<body data-workspace-theme="{{ workspace_theme|default:'garden' }}" class="app-page portal-page portal-form-page">
+<body data-workspace-theme="{{ workspace_theme|default:'garden'|unlocalize }}" class="app-page portal-page portal-form-page">
   <main class="portal-shell">
     {% include 'portal/_header.html' %}<div id="portal-content" tabindex="-1"></div>
     <section class="portal-form-body">
-      <header class="portal-form-hero"><p>Client forms</p><h1>{{ assignment.packet_name }}</h1><p>{% if assignment.measure_definition %}Questions about your last two weeks.{% else %}{{ assignment.packet_description|default:'Please complete the questions below for your practice.' }}{% endif %}</p></header>
-      {% if assignment.measure_definition %}<p class="portal-measure-note">For routine care, not urgent help. Your responses are not monitored continuously. If you need immediate help, contact local emergency services or your practice’s urgent support service.</p><p class="intake-help">{{ assignment.packet_description }}</p>{% endif %}<form class="appointment-form" method="post" data-intake-pages>
+      <header class="portal-form-hero"><p>{% translate "Client forms" %}</p><h1>{{ assignment.packet_name }}</h1><p>{% if assignment.measure_definition %}{% translate "Questions about your last two weeks." %}{% else %}{{ assignment.packet_description|default:'Please complete the questions below for your practice.' }}{% endif %}</p></header>
+      {% if assignment.measure_definition %}<p class="portal-measure-note">{% translate "For routine care, not urgent help. Your responses are not monitored continuously. If you need immediate help, contact local emergency services or your practice’s urgent support service." %}</p><p class="intake-help">{{ assignment.packet_description }}</p>{% endif %}<form class="appointment-form" method="post" data-intake-pages>
         {% csrf_token %}
-        {% if form.errors %}<div class="form-error" role="alert"><strong>Please answer the highlighted questions before submitting.</strong>{{ form.non_field_errors }}</div>{% endif %}<p>Questions marked * are required. Your responses will be shared with your care team.</p>
-        <p class="portal-draft-note">{% if assignment.answers %}Draft saved {{ assignment.updated_at|date:"M j, g:i A" }}. {% endif %}Use “Save and continue later” before leaving this form.</p><p class="intake-page-progress" data-page-progress role="status" aria-live="polite"></p>
+        {% if form.errors %}<div class="form-error" role="alert"><strong>{% translate "Please answer the highlighted questions before submitting." %}</strong>{{ form.non_field_errors }}</div>{% endif %}<p>{% translate "Questions marked * are required. Your responses will be shared with your care team." %}</p>
+        <p class="portal-draft-note">{% if assignment.answers %}{% translate "Draft saved" %} {{ assignment.updated_at|regional_date:"M j, g:i A" }}. {% endif %}{% translate "Use “Save and continue later” before leaving this form." %}</p><p class="intake-page-progress" data-page-progress role="status" aria-live="polite"></p>
         {% for page in form.pages %}
         <section class="intake-answer-page" data-intake-page>
           <h2 tabindex="-1">{{ page.title }}</h2>{% if page.description %}<p>{{ page.description }}</p>{% endif %}
           {% for field in page.fields %}<div class="field full">
             {% if field.widget_type == 'radioselect' or field.widget_type == 'checkboxselectmultiple' %}
-            <fieldset{% if field.widget_type == 'checkboxselectmultiple' and field.field.required %} data-required-multiple{% endif %}><legend>{{ field.label }}{% if field.field.required %} *{% else %} (optional){% endif %}</legend>{% if field.help_text %}<p class="intake-help">{{ field.help_text }}</p>{% endif %}{{ field }}{{ field.errors }}</fieldset>
-            {% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% else %} (optional){% endif %}</label>{% if field.help_text %}<p class="intake-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}{{ field }}{{ field.errors }}{% endif %}
+            <fieldset{% if field.widget_type == 'checkboxselectmultiple' and field.field.required %} data-required-multiple{% endif %}><legend>{{ field.label }}{% if field.field.required %} *{% else %} {% translate "(optional)" %}{% endif %}</legend>{% if field.help_text %}<p class="intake-help">{{ field.help_text }}</p>{% endif %}{{ field }}{{ field.errors }}</fieldset>
+            {% else %}<label for="{{ field.id_for_label|unlocalize }}">{{ field.label }}{% if field.field.required %} *{% else %} {% translate "(optional)" %}{% endif %}</label>{% if field.help_text %}<p class="intake-help" id="{{ field.auto_id|unlocalize }}_helptext">{{ field.help_text }}</p>{% endif %}{{ field }}{{ field.errors }}{% endif %}
           </div>{% endfor %}
         </section>{% endfor %}
-        <div class="intake-page-controls" data-page-controls hidden><button class="btn btn-secondary" type="button" data-page-previous>Previous</button><button class="btn btn-primary" type="button" data-page-next>Next</button></div>
-        <div class="form-actions"><a class="btn btn-secondary" href="{% url 'portal:dashboard' %}">Back to portal</a><button class="btn btn-secondary" type="submit" name="action" value="save_draft" formnovalidate>Save and continue later</button><button class="btn btn-primary" type="submit" data-page-submit>{% if assignment.requires_signature %}Review &amp; sign{% else %}Submit form{% endif %}</button></div>
+        <div class="intake-page-controls" data-page-controls hidden><button class="btn btn-secondary" type="button" data-page-previous>{% translate "Previous" %}</button><button class="btn btn-primary" type="button" data-page-next>{% translate "Next" %}</button></div>
+        <div class="form-actions"><a class="btn btn-secondary" href="{% url 'portal:dashboard' %}">{% translate "Back to portal" %}</a><button class="btn btn-secondary" type="submit" name="action" value="save_draft" formnovalidate>{% translate "Save and continue later" %}</button><button class="btn btn-primary" type="submit" data-page-submit>{% if assignment.requires_signature %}{% translate "Review &amp; sign" %}{% else %}{% translate "Submit form" %}{% endif %}</button></div>
       </form>
     </section>
   </main>

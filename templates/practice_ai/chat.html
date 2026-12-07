@@ -1,12 +1,12 @@
-{% extends 'support/private_base.html' %}{% load static %}
+{% extends 'support/private_base.html' %}{% load i18n %}{% load static %}
 {% block page_title %}NuviaMy Assistant{% endblock %}
 {% block support_eyebrow %}Your administrative assistant{% endblock %}
 {% block support_title %}What can I help you with?{% endblock %}
-{% block support_actions %}<a class="btn btn-secondary" href="{% url 'dashboard' %}">Dashboard</a><a class="btn btn-secondary" href="?classic=1">Tools &amp; allowance</a>{% endblock %}
-{% block support_boundary %}Ask about clients, prepare sessions, tasks, draft invoices, forms or available hours. Client records and your messages are processed locally; only predefined task categories and form topics are sent to the AI model. No clinical notes are read.{% endblock %}
+{% block support_actions %}<a class="btn btn-secondary" href="{% url 'dashboard' %}">{% translate "Dashboard" %}</a><a class="btn btn-secondary" href="?classic=1">{% translate "Tools &amp; allowance" %}</a>{% endblock %}
+{% block support_boundary %}{% translate "Ask about clients, prepare sessions, tasks, draft invoices, forms or available hours. Client records and your messages are processed locally; only predefined task categories and form topics are sent to the AI model. No clinical notes are read." %}{% endblock %}
 {% block support_content %}
 <link rel="stylesheet" href="{% static 'assistant-chat.css' %}">
 <div class="ai-chat-page">{% include 'practice_ai/chat_panel.html' %}</div>
-<p class="ai-chat-footnote">Local client questions don’t use your allowance. No automatic overage charges.</p>
+<p class="ai-chat-footnote">{% translate "Local client questions don’t use your allowance. No automatic overage charges." %}</p>
 <script src="{% static 'assistant-chat.js' %}" defer></script>
 {% endblock %}

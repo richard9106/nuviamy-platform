@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 import io
 import json
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -75,7 +76,7 @@ class ContractsView(ContractOwnerMixin, PostRateLimitMixin, View):
             form = StandardAgreementForm(request.POST)
             if form.is_valid():
                 accept_standard_agreement(request.user, self.practice, form.cleaned_data)
-                messages.success(request, 'Practice agreements accepted. Your copy is ready to download.')
+                messages.success(request, ui_text('Practice agreements accepted. Your copy is ready to download.'))
                 return redirect('clinical_contracts')
             return self.show_standard(request, form)
         # Retain legacy request handling for existing custom packets.
@@ -89,12 +90,12 @@ class ContractsView(ContractOwnerMixin, PostRateLimitMixin, View):
         if not form.is_valid():
             return self.show(request, form)
         if not request.user.email:
-            form.add_error(None, 'Add a deliverable account email in Profile settings before requesting agreements.')
+            form.add_error(None, ui_text('Add a deliverable account email in Profile settings before requesting agreements.'))
             return self.show(request, form)
         submission = ClinicalContractRequest.objects.create(practice=self.practice,
             requested_by=request.user, details=form.cleaned_data)
         contract_event(request, self.practice, 'contract_requested', submission.pk)
-        messages.success(request, 'Your practice details have been submitted. NuviaMy will prepare your contract packet for review.')
+        messages.success(request, ui_text('Your practice details have been submitted. NuviaMy will prepare your contract packet for review.'))
         return redirect('clinical_contracts')
 
 
@@ -134,15 +135,15 @@ class ContractSignView(ContractOwnerMixin, PostRateLimitMixin, View):
                         and 0 <= timezone.now().timestamp() - review.get('at', 0) < 1800)
         latest_request = ClinicalContractRequest.objects.filter(practice=self.practice).order_by('-created_at', '-pk').first()
         if not valid_review or not latest or latest.pk != bundle.pk or latest_request.pk != submission.pk:
-            messages.error(request, 'Review the latest complete contract packet before signing.')
+            messages.error(request, ui_text('Review the latest complete contract packet before signing.'))
             return redirect('clinical_contracts')
         if form.is_valid():
             if not request.user.email:
-                form.add_error(None, 'Add a deliverable account email in Profile settings before signing.')
+                form.add_error(None, ui_text('Add a deliverable account email in Profile settings before signing.'))
             if form.cleaned_data['bundle_digest'] != bundle.digest:
-                form.add_error(None, 'The contract changed. Review the complete packet again.')
+                form.add_error(None, ui_text('The contract changed. Review the complete packet again.'))
             if form.cleaned_data['signer_name'].strip().casefold() != submission.details['representative_name'].strip().casefold():
-                form.add_error('signer_name', 'Use the authorized representative name supplied for this practice.')
+                form.add_error('signer_name', ui_text('Use the authorized representative name supplied for this practice.'))
         if not form.is_valid():
             return render(request, 'accounts/contract_review.html', {'bundle': bundle, 'form': form, 'is_latest': True})
         signature = ClinicalContractSignature.objects.create(bundle=bundle, signer=request.user,
@@ -150,7 +151,7 @@ class ContractSignView(ContractOwnerMixin, PostRateLimitMixin, View):
             signer_title=submission.details['representative_title'], bundle_digest=bundle.digest, consent_text=SIGNING_CONSENT)
         contract_event(request, self.practice, 'contract_customer_signed', signature.pk)
         request.session.pop('contract_review', None)
-        messages.success(request, 'Your signature has been recorded. Download your copy below. Clinical use remains pending separate approval.')
+        messages.success(request, ui_text('Your signature has been recorded. Download your copy below. Clinical use remains pending separate approval.'))
         return redirect('clinical_contract_review', pk=pk)
 
 

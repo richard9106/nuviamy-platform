@@ -1,4 +1,6 @@
 """Owner activation reuses the existing immutable contract evidence store."""
+from django.utils.translation import override, gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 from pathlib import Path
 from django import forms
 from django.conf import settings
@@ -32,11 +34,12 @@ def available(practice_id):
     return settings.TELEHEALTH_ENABLED and (settings.TELEHEALTH_GENERAL_AVAILABLE or practice_id in settings.TELEHEALTH_PRACTICE_IDS)
 
 
+@override('en-us')
 def offer():
     return {'telehealth': text(), 'privacy': render_to_string('marketing/privacy_policy.html',legal_context(None))}
 
 
-class VideoActivationForm(forms.Form):
+class VideoActivationForm(InterfaceFormMixin, forms.Form):
     representative_name = forms.CharField(max_length=200, label='Your full legal name')
     offer_digest = forms.CharField(widget=forms.HiddenInput)
     accept_scope = forms.BooleanField(label=CONSENT)
@@ -48,7 +51,7 @@ class VideoActivationForm(forms.Form):
 
     def clean_offer_digest(self):
         value=self.cleaned_data['offer_digest']
-        if value!=digest(offer()):raise forms.ValidationError('The video terms changed. Reload and review them before activating.')
+        if value!=digest(offer()):raise forms.ValidationError(ui_text('The video terms changed. Reload and review them before activating.'))
         return value
 
 
@@ -56,12 +59,12 @@ class VideoActivationForm(forms.Form):
 def activate(user,practice,data):
     profile=getattr(user,'nuvia_profile',None)
     if not user.is_active or not profile or profile.role!='owner' or profile.practice_id!=practice.pk:
-        raise forms.ValidationError('Only this practice owner can activate video.')
+        raise forms.ValidationError(ui_text('Only this practice owner can activate video.'))
     Practice.objects.select_for_update().get(pk=practice.pk)
-    if not available(practice.pk) or not base_ready(practice.pk):raise forms.ValidationError('Accept your current practice agreements in Contracts first.')
+    if not available(practice.pk) or not base_ready(practice.pk):raise forms.ValidationError(ui_text('Accept your current practice agreements in Contracts first.'))
     documents=offer()
     if not data.get('accept_scope') or not data.get('scope_confirmed') or data.get('offer_digest')!=digest(documents):
-        raise forms.ValidationError('Review the current video scope before activating.')
+        raise forms.ValidationError(ui_text('Review the current video scope before activating.'))
     receipt=accepted(practice.pk)
     if receipt is None:
         base=StandardAgreementAcceptance.objects.filter(practice=practice,version=AGREEMENT_VERSION).first()

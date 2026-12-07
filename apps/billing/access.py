@@ -41,6 +41,7 @@ def subscription_access(practice):
 
 class SubscriptionAccessMiddleware(MiddlewareMixin):
     always_available = {
+        'set_language', 'javascript_catalog',
         'home', 'pricing', 'features', 'support_nuviamy', 'help_center', 'support_contact', 'founding_therapists', 'support_requests', 'support_request_detail', 'cookie_policy', 'privacy_policy', 'terms_of_service', 'legal_notice',
         'standard_agreement_download', 'standard_agreement_offer', 'clinical_contracts', 'clinical_contract_review', 'clinical_contract_sign', 'clinical_contract_download',
         'email_security_challenge', 'login', 'logout', 'force_password_change', 'profile_settings', 'notification_preferences', 'appearance_preferences', 'redeem_founding_offer', 'practice_data_export',

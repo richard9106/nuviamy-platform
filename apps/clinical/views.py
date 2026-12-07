@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from apps.dashboard.first_session import FirstSessionCaptureMixin
 from urllib.parse import urlsplit, urlencode
 from collections import OrderedDict
@@ -274,7 +275,7 @@ class SessionNoteUpdateView(LoginRequiredMixin, PracticePermissionMixin, Practic
             response = super().form_valid(form)
         except ValidationError:
             self.request._audit_denied_reason = 'finalized_note_immutable'
-            form.add_error(None, 'This note has been finalized and can no longer be edited.')
+            form.add_error(None, ui_text('This note has been finalized and can no longer be edited.'))
             return self.form_invalid(form)
         log_audit_event(
             self.request,
@@ -319,7 +320,7 @@ class SessionNoteDeleteView(LoginRequiredMixin, PracticePermissionMixin, Practic
             response = super().form_valid(form)
         except ValidationError:
             self.request._audit_denied_reason = 'clinical_note_finalized'
-            messages.error(self.request, 'This note was finalized and cannot be deleted.')
+            messages.error(self.request, ui_text('This note was finalized and cannot be deleted.'))
             return redirect('clinical:list')
         log_audit_event(
             self.request,
@@ -498,7 +499,7 @@ class TreatmentPlanDeleteView(LoginRequiredMixin, PracticePermissionMixin, Treat
             response = super().form_valid(form)
         except ProtectedError:
             self.request._audit_denied_reason = 'clinical_record_retained'
-            messages.error(self.request, 'This plan is referenced by clinical notes and must be retained. Update its status instead.')
+            messages.error(self.request, ui_text('This plan is referenced by clinical notes and must be retained. Update its status instead.'))
             return redirect('clinical:treatment_plans')
         log_audit_event(
             self.request,
@@ -600,7 +601,7 @@ class PatientDiagnosisMixin:
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, 'Diagnosis saved to the patient record.')
+        messages.success(self.request, ui_text('Diagnosis saved to the patient record.'))
         return response
 
     def get_patient(self):
@@ -762,7 +763,7 @@ class SessionNoteSignView(LoginRequiredMixin, PracticePermissionMixin, PracticeC
             from django.core.exceptions import PermissionDenied
             raise PermissionDenied('Only the responsible therapist can sign.')
         if request.POST.get('confirm_signature') != 'on':
-            messages.error(request, 'Confirm that you reviewed this note before signing.')
+            messages.error(request, ui_text('Confirm that you reviewed this note before signing.'))
             return redirect(note_review_url(request, pk))
         try:
             note = note.sign(request.user, request.POST.get('review_digest', ''))
@@ -771,7 +772,7 @@ class SessionNoteSignView(LoginRequiredMixin, PracticePermissionMixin, PracticeC
             return redirect(note_review_url(request, pk))
         log_audit_event(request, AuditLog.Action.UPDATE, 'clinical.SessionNote', note.pk,
                         practice=note.practice, metadata={'event': 'signed', 'signed_by': request.user.pk, 'digest': note.signature_digest})
-        messages.success(request, 'Note signed. Its content is now read-only.')
+        messages.success(request, ui_text('Note signed. Its content is now read-only.'))
         return redirect(note_review_url(request, pk))
 
 
@@ -811,13 +812,13 @@ class SessionNoteAddendumView(SessionNoteSignView):
                 if data['note'] != note.pk or data['user'] != request.user.pk or data['original'] != note.signature_digest:
                     raise signing.BadSignature()
             except (signing.BadSignature, KeyError, TypeError, ValueError):
-                form.add_error(None, 'This review expired or changed. Review the addendum again.')
+                form.add_error(None, ui_text('This review expired or changed. Review the addendum again.'))
                 return self.render_form(request, note, form)
             form = SessionNoteAddendumForm(data)
             if not form.is_valid():
                 return self.render_form(request, note, form)
             if request.POST.get('confirm_signature') != 'on':
-                form.add_error(None, 'Confirm that you reviewed this addendum before signing.')
+                form.add_error(None, ui_text('Confirm that you reviewed this addendum before signing.'))
                 return self.render_form(request, note, form, review=data, review_token=request.POST['review_token'])
             addendum = SessionNoteAddendum(note=note, signed_by=request.user,
                 signer_name=request.user.get_full_name() or request.user.get_username(),
@@ -830,7 +831,7 @@ class SessionNoteAddendumView(SessionNoteSignView):
             if created:
                 log_audit_event(request, AuditLog.Action.CREATE, 'clinical.SessionNoteAddendum', saved.pk,
                     practice=note.practice, metadata={'note_id': note.pk, 'event': 'addendum_signed', 'digest': saved.digest})
-            messages.success(request, 'Addendum signed. The original note remains unchanged.')
+            messages.success(request, ui_text('Addendum signed. The original note remains unchanged.'))
             return redirect(note_review_url(request, pk) + ('&' if '?' in note_review_url(request, pk) else '?') + 'addendum=' + str(saved.pk) + '#addenda')
         if not form.is_valid():
             return self.render_form(request, note, form)

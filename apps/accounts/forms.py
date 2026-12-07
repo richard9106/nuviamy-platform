@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 from datetime import timedelta
 
 from django import forms
@@ -25,7 +27,7 @@ def configure_password_fields(form, first, confirmation, requirements_id):
     form.fields[first].widget.attrs.update({'data-password-minimum': minimum, 'aria-describedby': requirements_id})
 
 
-class PracticeSignupForm(StandardAgreementForm):
+class PracticeSignupForm(InterfaceFormMixin, StandardAgreementForm):
     representative_name = None
     invitation = forms.CharField(required=False, widget=forms.HiddenInput, max_length=200)
     offer_code = forms.CharField(label="Personal offer code", required=False, max_length=100, widget=forms.TextInput(attrs={"autocomplete":"off", "spellcheck":"false"}))
@@ -67,7 +69,7 @@ class PracticeSignupForm(StandardAgreementForm):
     def clean_email(self):
         email = self.cleaned_data["email"]
         if get_user_model().objects.filter(email__iexact=email).exists():
-            raise ValidationError("A user with this email already exists.")
+            raise ValidationError(ui_text("A user with this email already exists."))
         return email
 
     def build_username(self):
@@ -90,7 +92,7 @@ class PracticeSignupForm(StandardAgreementForm):
         license_state = cleaned_data.get("license_state")
 
         if password1 and password2 and password1 != password2:
-            self.add_error("password2", "Passwords do not match.")
+            self.add_error("password2", ui_text("Passwords do not match."))
 
         if password1:
             try:
@@ -105,10 +107,10 @@ class PracticeSignupForm(StandardAgreementForm):
             license_number__iexact=license_number,
             license_state__iexact=license_state,
         ).exists():
-            self.add_error("license_number", "A therapist profile with this license already exists in that state.")
+            self.add_error("license_number", ui_text("A therapist profile with this license already exists in that state."))
 
         if cleaned_data.get('invitation') and cleaned_data.get('offer_code'):
-            self.add_error('offer_code', 'Use only one invitation or offer code.')
+            self.add_error('offer_code', ui_text('Use only one invitation or offer code.'))
         elif cleaned_data.get('offer_code'):
             from apps.practices.founding_offer import offer_for
             try:
@@ -178,7 +180,7 @@ class PracticeSignupForm(StandardAgreementForm):
         return user
 
 
-class PasswordSetupForm(SetPasswordForm):
+class PasswordSetupForm(InterfaceFormMixin, SetPasswordForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         configure_password_fields(self, 'new_password1', 'new_password2', 'new-password-requirements')
@@ -187,7 +189,7 @@ class PasswordSetupForm(SetPasswordForm):
 class ForcePasswordChangeForm(PasswordSetupForm):
     pass
 
-class EmailAuthenticationForm(AuthenticationForm):
+class EmailAuthenticationForm(InterfaceFormMixin, AuthenticationForm):
     username = forms.EmailField(
         label="Email",
         widget=forms.EmailInput(attrs={"autofocus": True, "autocomplete": "email"}),
@@ -207,7 +209,7 @@ class EmailAuthenticationForm(AuthenticationForm):
         return super().clean()
 
 
-class TeamMemberCreateForm(forms.Form):
+class TeamMemberCreateForm(InterfaceFormMixin, forms.Form):
     role = forms.ChoiceField(choices=(
         (UserProfile.Role.THERAPIST, "Therapist"),
         (UserProfile.Role.ADMIN, "Practice Admin (full clinical access)"),
@@ -239,7 +241,7 @@ class TeamMemberCreateForm(forms.Form):
     def clean_email(self):
         email = self.cleaned_data["email"]
         if get_user_model().objects.filter(email__iexact=email).exists():
-            raise ValidationError("A user with this email already exists.")
+            raise ValidationError(ui_text("A user with this email already exists."))
         return email
 
     def clean(self):
@@ -252,14 +254,14 @@ class TeamMemberCreateForm(forms.Form):
 
         if role == UserProfile.Role.THERAPIST:
             if not license_number:
-                self.add_error("license_number", "Therapists need a license number.")
+                self.add_error("license_number", ui_text("Therapists need a license number."))
             if not license_state:
-                self.add_error("license_state", "Therapists need a license state.")
+                self.add_error("license_state", ui_text("Therapists need a license state."))
             if license_number and license_state and TherapistProfile.objects.filter(
                 license_number__iexact=license_number,
                 license_state__iexact=license_state,
             ).exists():
-                self.add_error("license_number", "A therapist profile with this license already exists in that state.")
+                self.add_error("license_number", ui_text("A therapist profile with this license already exists in that state."))
 
         return cleaned_data
 
@@ -305,7 +307,7 @@ class TeamMemberCreateForm(forms.Form):
         return user
 
 
-class ProfileDetailsForm(forms.Form):
+class ProfileDetailsForm(InterfaceFormMixin, forms.Form):
     first_name = forms.CharField(max_length=150)
     last_name = forms.CharField(max_length=150, required=False)
     email = forms.EmailField()
@@ -328,9 +330,9 @@ class ProfileDetailsForm(forms.Form):
     def clean_email(self):
         email = self.cleaned_data['email']
         if settings.EMAIL_TWO_STEP_REQUIRED and email.casefold() != self.user.email.casefold():
-            raise ValidationError('Contact support to change your sign-in email securely.')
+            raise ValidationError(ui_text('Contact support to change your sign-in email securely.'))
         if get_user_model().objects.filter(email__iexact=email).exclude(pk=self.user.pk).exists():
-            raise ValidationError('A user with this email already exists.')
+            raise ValidationError(ui_text('A user with this email already exists.'))
         return email
 
     def save(self):
@@ -345,7 +347,7 @@ class ProfileDetailsForm(forms.Form):
         return user
 
 
-class NotificationPreferencesForm(forms.ModelForm):
+class NotificationPreferencesForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = UserProfile
         fields = ('session_email_notifications', 'request_email_notifications')
@@ -355,6 +357,6 @@ class NotificationPreferencesForm(forms.ModelForm):
         }
 
 
-class FoundingOfferForm(forms.Form):
+class FoundingOfferForm(InterfaceFormMixin, forms.Form):
     offer_code = forms.CharField(label='Personal offer code', max_length=100,
         widget=forms.TextInput(attrs={'autocomplete':'off','spellcheck':'false'}))

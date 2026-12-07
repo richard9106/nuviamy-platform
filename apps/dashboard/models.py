@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.conf import settings
 from django.db import models
 import uuid
@@ -8,16 +9,16 @@ from .fields import SupportEncryptedTextField
 
 class SupportTicket(models.Model):
     class Topic(models.TextChoices):
-        SETUP = 'setup', 'Practice setup'
-        BILLING = 'billing', 'Billing or payments'
-        INTEGRATIONS = 'integrations', 'Google Calendar or Stripe'
-        TECHNICAL = 'technical', 'Technical issue'
-        OTHER = 'other', 'Other'
-        EARLY_ACCESS = 'early_access', 'Founding therapist application'
+        SETUP = 'setup', ui_text('Practice setup')
+        BILLING = 'billing', ui_text('Billing or payments')
+        INTEGRATIONS = 'integrations', ui_text('Google Calendar or Stripe')
+        TECHNICAL = 'technical', ui_text('Technical issue')
+        OTHER = 'other', ui_text('Other')
+        EARLY_ACCESS = 'early_access', ui_text('Founding therapist application')
 
     class Status(models.TextChoices):
-        OPEN = 'open', 'Open'
-        CLOSED = 'closed', 'Closed'
+        OPEN = 'open', ui_text('Open')
+        CLOSED = 'closed', ui_text('Closed')
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     requester = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
@@ -83,9 +84,9 @@ class Sale(models.Model):
 
 class OperationalEvent(models.Model):
     class Level(models.TextChoices):
-        INFO = 'info', 'Info'
-        WARNING = 'warning', 'Warning'
-        ERROR = 'error', 'Error'
+        INFO = 'info', ui_text('Info')
+        WARNING = 'warning', ui_text('Warning')
+        ERROR = 'error', ui_text('Error')
 
     level = models.CharField(max_length=20, choices=Level.choices, default=Level.INFO)
     title = models.CharField(max_length=160)
@@ -97,14 +98,14 @@ class OperationalEvent(models.Model):
 
 class Task(models.Model):
     class Priority(models.TextChoices):
-        LOW = 'low', 'Low'
-        NORMAL = 'normal', 'Normal'
-        HIGH = 'high', 'High'
+        LOW = 'low', ui_text('Low')
+        NORMAL = 'normal', ui_text('Normal')
+        HIGH = 'high', ui_text('High')
 
     class Status(models.TextChoices):
-        OPEN = 'open', 'Open'
-        IN_PROGRESS = 'in_progress', 'In progress'
-        DONE = 'done', 'Done'
+        OPEN = 'open', ui_text('Open')
+        IN_PROGRESS = 'in_progress', ui_text('In progress')
+        DONE = 'done', ui_text('Done')
 
     practice = models.ForeignKey(Practice, on_delete=models.CASCADE, related_name='tasks')
     title = models.CharField(max_length=160)

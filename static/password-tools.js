@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const ui = text => typeof gettext === 'function' ? gettext(text) : text;
   // The server enforces these rules. No password is stored, logged or sent here.
   const formatChecks = (value, minimum) => ({
     length: Array.from(value).length >= minimum,
@@ -39,12 +40,12 @@
         const met = checks[item.dataset.passwordRule];
         item.classList.toggle('is-met', met);
         item.querySelector('[data-password-rule-icon]').textContent = met ? '✓' : '○';
-        item.querySelector('[data-password-rule-status]').textContent = met ? 'Met: ' : 'Needed: ';
+        item.querySelector('[data-password-rule-status]').textContent = met ? ui("Met: ") : ui("Needed: ");
       });
       const count = Object.values(checks).filter(Boolean).length;
-      const text = !input.value ? 'Use a unique password without personal information.' :
-        count === 5 ? 'All format requirements met. Avoid common or reused passwords.' :
-          `${count} of 5 format requirements met.`;
+      const text = !input.value ? ui("Use a unique password without personal information.") :
+        count === 5 ? ui("All format requirements met. Avoid common or reused passwords.") :
+          ui('%(count)s of 5 format requirements met.').replace('%(count)s', count);
       const summary = panel.querySelector('[data-password-summary]');
       if (summary.textContent !== text) summary.textContent = text;
     };

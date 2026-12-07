@@ -1,4 +1,6 @@
 (() => {
+const ui = text => typeof gettext === 'function' ? gettext(text) : text;
+(() => {
   document.querySelectorAll('[data-client-session-form]').forEach(form => {
     const client = form.querySelector('[name="client"]');
     const sessions = form.querySelector('select[name="appointment"]');
@@ -22,11 +24,11 @@
       sessions.disabled = true;
       if (!client.value) {
         loading = false; placeholder('Select a client first');
-        status.textContent = 'Choose a client to see their sessions.';
+        status.textContent = ui("Choose a client to see their sessions.");
         return;
       }
       loading = true; placeholder('Loading sessions…');
-      status.textContent = 'Loading this client’s sessions…';
+      status.textContent = ui("Loading this client\u2019s sessions\u2026");
       try {
         const response = await fetch(form.dataset.sessionsUrl.replace('/0/', `/${client.value}/`), {signal: current.signal, headers: {Accept: 'application/json'}});
         if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error();
@@ -46,15 +48,17 @@
         if (!changed) { sessions.replaceChildren(...previousOptions); sessions.value = selected; }
         else placeholder('No appointment');
         sessions.disabled = false;
-        status.textContent = 'Could not load sessions. Retry before choosing an appointment.';
+        status.textContent = ui("Could not load sessions. Retry before choosing an appointment.");
         retry.hidden = false;
       } finally { if (!current.signal.aborted) loading = false; }
     }
     client.addEventListener('change', () => load(true));
     retry.addEventListener('click', () => load());
     form.addEventListener('submit', event => {
-      if (loading) { event.preventDefault(); status.textContent = 'Please wait while this client’s sessions load.'; }
+      if (loading) { event.preventDefault(); status.textContent = ui("Please wait while this client\u2019s sessions load."); }
     });
     load();
   });
+})();
+
 })();

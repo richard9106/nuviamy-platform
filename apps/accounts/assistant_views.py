@@ -1,4 +1,6 @@
 """Administrative projections: never render clinical objects or unrestricted forms."""
+from django.utils.translation import gettext_lazy as ui_text
+from apps.accounts.localized_forms import InterfaceFormMixin
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -23,7 +25,7 @@ from .assistant_access import assistant_permission
 from .invitations import send_account_access_email
 
 
-class ContactForm(forms.ModelForm):
+class ContactForm(InterfaceFormMixin, forms.ModelForm):
     class Meta:
         model = Client
         fields = ['first_name', 'last_name', 'email', 'phone', 'primary_therapist']
@@ -111,7 +113,7 @@ class AssistantContactView(AssistantView):
                 else:
                     obj.save()
                 self.audit(obj, created=pk is None)
-            messages.success(request, 'Contact saved.')
+            messages.success(request, ui_text('Contact saved.'))
             return redirect('assistant_workspace')
         return self.page(form, 'Edit contact' if pk else 'Create contact')
     get = post = handle
@@ -139,7 +141,7 @@ class AssistantAppointmentView(AssistantView):
                 form.add_error(None, ' '.join(error.messages))
             else:
                 sync_appointment_to_google(obj)
-                messages.success(request, 'Session saved.')
+                messages.success(request, ui_text('Session saved.'))
                 return redirect('assistant_workspace')
         return self.page(form, 'Reschedule session' if pk else 'Schedule session')
     get = post = handle
@@ -158,8 +160,8 @@ class AssistantCancelView(AssistantView):
         try:
             delete_google_event_for_appointment(obj)
         except Exception:
-            messages.warning(request, 'Cancelled. External calendar removal needs follow-up.')
-        messages.success(request, 'Session cancelled; its records are retained.')
+            messages.warning(request, ui_text('Cancelled. External calendar removal needs follow-up.'))
+        messages.success(request, ui_text('Session cancelled; its records are retained.'))
         return redirect('assistant_workspace')
 
 
@@ -169,12 +171,12 @@ class AssistantPortalInviteView(AssistantView):
         self.require('clients', 'view')
         client = get_object_or_404(Client, pk=pk, practice=self.practice)
         if ClientPortalAccess.objects.filter(client=client, practice=self.practice).exists():
-            messages.info(request, 'Portal access already exists. Ask the owner to manage account recovery.')
+            messages.info(request, ui_text('Portal access already exists. Ask the owner to manage account recovery.'))
             return redirect('assistant_workspace')
         form = ClientPortalAccessForm({'client': client.pk, 'username': suggest_portal_username(client),
             'email': client.email, 'is_active': True}, practice=self.practice)
         if not form.is_valid():
-            messages.error(request, 'Invitation unavailable. Check the email address with the practice owner.')
+            messages.error(request, ui_text('Invitation unavailable. Check the email address with the practice owner.'))
             return redirect('assistant_workspace')
         with transaction.atomic():
             access = form.save()
@@ -183,8 +185,8 @@ class AssistantPortalInviteView(AssistantView):
             sent = send_account_access_email(request, access.user)
         except Exception:
             sent = False
-        messages.success(request, 'Portal invitation sent.') if sent else messages.warning(request,
-            'Portal account created, but email delivery failed. Ask the owner to resend the invitation.')
+        messages.success(request, ui_text('Portal invitation sent.')) if sent else messages.warning(request,
+            ui_text('Portal account created, but email delivery failed. Ask the owner to resend the invitation.'))
         return redirect('assistant_workspace')
 
 
@@ -199,7 +201,7 @@ class AssistantPaymentView(AssistantView):
                 if invoice.billing_type == 'insurance':
                     cap = invoice.insurance_balance_due if form.cleaned_data['method'] == 'insurance' else invoice.client_balance_due
                 if form.cleaned_data['amount'] > cap:
-                    form.add_error('amount', 'The available balance changed. Review the payment allocation.')
+                    form.add_error('amount', ui_text('The available balance changed. Review the payment allocation.'))
                 else:
                     payment = form.save()
                     if invoice.balance_due <= 0:
@@ -207,7 +209,7 @@ class AssistantPaymentView(AssistantView):
                         invoice.paid_at = payment.paid_at
                         invoice.save(update_fields=['status', 'paid_at', 'updated_at'])
                     self.audit(payment, created=True)
-                    messages.success(request, 'Payment recorded.')
+                    messages.success(request, ui_text('Payment recorded.'))
                     return redirect('assistant_workspace')
         return self.page(form, 'Record payment')
     get = post = handle

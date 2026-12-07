@@ -1,29 +1,30 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE|unlocalize }}">
 <head>
+<script src="{% url 'javascript_catalog' %}" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Subscription started | NuviaMy</title>
+  <title>{% translate "Subscription started | NuviaMy" %}</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
 <body class="signup-page">
   <main class="login-shell">
     <section class="signup-intro">
-      <a class="brand brand-large" href="{% url 'home' %}" aria-label="NuviaMy home">
+      <a class="brand brand-large" href="{% url 'home' %}" aria-label="{% filter force_escape %}{% translate "NuviaMy home" %}{% endfilter %}">
         <span class="logo-mark" aria-hidden="true">{% include "partials/brand_symbol.html" %}</span>
         <span>NuviaMy</span>
       </a>
-      <p class="eyebrow">Subscription</p>
-      <h1>Your subscription is being confirmed.</h1>
-      <p>NuviaMy activates your paid subscription after receiving payment confirmation from Stripe.</p>
+      <p class="eyebrow">{% translate "Subscription" %}</p>
+      <h1>{% translate "Your subscription is being confirmed." %}</h1>
+      <p>{% translate "NuviaMy activates your paid subscription after receiving payment confirmation from Stripe." %}</p>
     </section>
     <section class="login-card">
-      <h2>Welcome to NuviaMy.</h2>
-      <p class="login-copy">Your paid subscription starts after Stripe confirms your payment. You can manage your subscription in billing settings.</p>
+      <h2>{% translate "Welcome to NuviaMy." %}</h2>
+      <p class="login-copy">{% translate "Your paid subscription starts after Stripe confirms your payment. You can manage your subscription in billing settings." %}</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="{% url 'dashboard' %}?tour=1">Go to dashboard</a>
-        <a class="btn btn-secondary" href="{% url 'pricing' %}">View pricing</a>
+        <a class="btn btn-primary" href="{% url 'dashboard' %}?tour=1">{% translate "Go to dashboard" %}</a>
+        <a class="btn btn-secondary" href="{% url 'pricing' %}">{% translate "View pricing" %}</a>
       </div>
     </section>
   </main>

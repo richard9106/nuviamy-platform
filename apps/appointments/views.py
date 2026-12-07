@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from apps.dashboard.first_session import FirstSessionCaptureMixin
 import calendar
 import uuid
@@ -614,15 +615,15 @@ class AppointmentCancelView(CalendarReturnMixin, LoginRequiredMixin, PracticePer
     def post(self, request, pk):
         appointment = get_object_or_404(scope_sessions(Appointment.objects.filter(practice=self.get_practice()), self.request.user), pk=pk)
         if appointment.status != Appointment.Status.SCHEDULED:
-            messages.info(request, 'Only scheduled sessions can be cancelled.')
+            messages.info(request, ui_text('Only scheduled sessions can be cancelled.'))
             return redirect(self.get_success_url())
         appointment.status = Appointment.Status.CANCELLED
         appointment.save(update_fields=['status', 'updated_at'])
         try:
             delete_google_event_for_appointment(appointment)
         except Exception:
-            messages.warning(request, 'Session cancelled. Its external calendar event could not be removed.')
-        messages.success(request, 'Session cancelled. Its record and linked notes or invoices are retained.')
+            messages.warning(request, ui_text('Session cancelled. Its external calendar event could not be removed.'))
+        messages.success(request, ui_text('Session cancelled. Its record and linked notes or invoices are retained.'))
         return redirect(self.get_success_url())
 
 
@@ -634,12 +635,12 @@ class AppointmentSeriesUpdateView(CalendarReturnMixin, LoginRequiredMixin, Pract
         practice = self.get_practice()
         appointment = get_object_or_404(scope_sessions(Appointment.objects.filter(practice=practice), self.request.user), pk=pk)
         if not appointment.series_id:
-            messages.error(request, 'This appointment is not part of a recurring series.')
+            messages.error(request, ui_text('This appointment is not part of a recurring series.'))
             return redirect('appointments:edit', pk=appointment.pk)
         original_start = appointment.starts_at
         form = AppointmentForm(request.POST, instance=appointment, practice=practice, user=request.user)
         if not form.is_valid():
-            messages.error(request, 'Review the appointment details before updating the series.')
+            messages.error(request, ui_text('Review the appointment details before updating the series.'))
             return redirect('appointments:edit', pk=appointment.pk)
         updated = form.save(commit=False)
         start_delta = updated.starts_at - original_start
@@ -679,7 +680,7 @@ class AppointmentSeriesCancelView(CalendarReturnMixin, LoginRequiredMixin, Pract
     def post(self, request, pk):
         appointment = get_object_or_404(scope_sessions(Appointment.objects.filter(practice=self.get_practice()), self.request.user), pk=pk)
         if not appointment.series_id:
-            messages.error(request, 'This appointment is not part of a recurring series.')
+            messages.error(request, ui_text('This appointment is not part of a recurring series.'))
             return redirect('appointments:edit', pk=appointment.pk)
         future = list(scope_sessions(Appointment.objects.filter(
             practice=appointment.practice, series_id=appointment.series_id,
@@ -711,9 +712,9 @@ class AppointmentGoogleSyncView(LoginRequiredMixin, PracticePermissionMixin, Pra
             metadata={'calendar_sync_retry': True},
         )
         if appointment.sync_status == Appointment.SyncStatus.SYNCED:
-            messages.success(request, 'Appointment synced to Google Calendar.')
+            messages.success(request, ui_text('Appointment synced to Google Calendar.'))
         else:
-            messages.error(request, 'Google Calendar could not sync this appointment. Try again or reconnect Google.')
+            messages.error(request, ui_text('Google Calendar could not sync this appointment. Try again or reconnect Google.'))
         next_url = request.POST.get('next')
         if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
             return redirect(next_url)
@@ -780,11 +781,11 @@ class AppointmentRescheduleView(CalendarReturnMixin, LoginRequiredMixin, Practic
                     practice=appointment.practice, metadata={'calendar_drag': True})
         sync_appointment_to_google(appointment)
         if inline:
-            return JsonResponse({'ok': True, 'message': 'Appointment moved successfully.',
+            return JsonResponse({'ok': True, 'message': ui_text('Appointment moved successfully.'),
                 'starts_at': timezone.localtime(appointment.starts_at).isoformat(),
                 'ends_at': timezone.localtime(appointment.ends_at).isoformat(),
                 'sync_failed': appointment.sync_status == Appointment.SyncStatus.FAILED})
-        messages.success(request, 'Appointment moved successfully.')
+        messages.success(request, ui_text('Appointment moved successfully.'))
         return redirect(self.get_success_url())
 
 
@@ -802,7 +803,7 @@ class CalendarAvailabilityCreateView(LoginRequiredMixin, PracticePermissionMixin
         practice = self.get_practice()
         form = PracticeAvailabilityOverrideForm(request.POST, practice=practice)
         if not form.is_valid():
-            messages.error(request, 'Review the availability details before saving.')
+            messages.error(request, ui_text('Review the availability details before saving.'))
             return redirect(self.get_success_url())
 
         base = form.save(commit=False)
@@ -892,7 +893,7 @@ class CalendarAvailabilityUpdateView(LoginRequiredMixin, PracticePermissionMixin
             self.object.pk, practice=self.object.practice,
             metadata={'date': self.object.date.isoformat(), 'is_available': self.object.is_available},
         )
-        messages.success(self.request, 'Availability updated for this date. Existing appointments were not changed.')
+        messages.success(self.request, ui_text('Availability updated for this date. Existing appointments were not changed.'))
         return response
 
 
@@ -926,7 +927,7 @@ class CalendarAvailabilityDeleteView(LoginRequiredMixin, PracticePermissionMixin
             practice=practice,
             metadata=metadata,
         )
-        messages.success(request, 'Availability change removed. Scheduling uses the remaining date changes or weekly hours; existing appointments were not changed.')
+        messages.success(request, ui_text('Availability change removed. Scheduling uses the remaining date changes or weekly hours; existing appointments were not changed.'))
         return redirect(self.get_success_url())
 
 
@@ -1003,7 +1004,7 @@ class CalendarEventFormMixin(CalendarReturnMixin, PracticeContextMixin):
             self.object = form.save()
             log_audit_event(self.request, AuditLog.Action.UPDATE if self.object_was_existing else AuditLog.Action.CREATE,
                 'CalendarEvent', self.object.pk, practice=self.get_practice())
-        messages.success(self.request, 'Calendar event saved. It does not block appointment availability.')
+        messages.success(self.request, ui_text('Calendar event saved. It does not block appointment availability.'))
         return redirect(self.get_success_url())
 
     @property
@@ -1035,5 +1036,5 @@ class CalendarEventDeleteView(CalendarReturnMixin, LoginRequiredMixin, PracticeP
         with transaction.atomic():
             log_audit_event(request, AuditLog.Action.DELETE, 'CalendarEvent', event.pk, practice=self.get_practice())
             event.delete()
-        messages.success(request, 'Calendar event deleted.')
+        messages.success(request, ui_text('Calendar event deleted.'))
         return redirect(self.get_success_url())

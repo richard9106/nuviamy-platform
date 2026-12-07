@@ -1,23 +1,23 @@
-<section class="ai-chat" data-ai-chat data-message-url="{% url 'practice_ai:chat_message' %}" data-confirm-base="{% url 'practice_ai:workspace' %}chat/confirm/" aria-label="NuviaMy Assistant chat">
+{% load i18n %}<section class="ai-chat" data-ai-chat data-message-url="{% url 'practice_ai:chat_message' %}" data-confirm-base="{% url 'practice_ai:workspace' %}chat/confirm/" aria-label="{% filter force_escape %}{% translate "NuviaMy Assistant chat" %}{% endfilter %}">
   <header class="ai-chat-header">
-    <div><span class="eyebrow">NuviaMy Assistant · Beta</span><h2>Your practice, a little simpler</h2></div>
-    <div class="ai-chat-controls"><button type="button" class="btn btn-secondary" data-ai-reset>New chat</button>{% if floating %}<button type="button" class="btn btn-secondary" data-ai-close aria-label="Close assistant">×</button>{% endif %}</div>
+    <div><span class="eyebrow">{% translate "NuviaMy Assistant · Beta" %}</span><h2>{% translate "Your practice, a little simpler" %}</h2></div>
+    <div class="ai-chat-controls"><button type="button" class="btn btn-secondary" data-ai-reset>{% translate "New chat" %}</button>{% if floating %}<button type="button" class="btn btn-secondary" data-ai-close aria-label="{% filter force_escape %}{% translate "Close assistant" %}{% endfilter %}">×</button>{% endif %}</div>
   </header>
-  <p class="ai-chat-privacy">Ask in English or Spanish. Client details stay inside NuviaMy. Always review before saving.</p>
-  <div class="ai-chat-thread" role="log" aria-label="Assistant conversation" aria-live="polite" aria-relevant="additions" tabindex="0" data-ai-thread>
-    <article class="ai-bubble ai-bubble--assistant"><strong>NuviaMy Assistant</strong><p>Hi! Tell me what you need to do or ask about a client. I’ll ask for any missing details and prepare changes for your review.</p></article>
+  <p class="ai-chat-privacy">{% translate "Ask in English or Spanish. Client details stay inside NuviaMy. Always review before saving." %}</p>
+  <div class="ai-chat-thread" role="log" aria-label="{% filter force_escape %}{% translate "Assistant conversation" %}{% endfilter %}" aria-live="polite" aria-relevant="additions" tabindex="0" data-ai-thread>
+    <article class="ai-bubble ai-bubble--assistant"><strong>{% translate "NuviaMy Assistant" %}</strong><p>{% translate "Hi! Tell me what you need to do or ask about a client. I’ll ask for any missing details and prepare changes for your review." %}</p></article>
   </div>
-  <div class="ai-chat-suggestions" aria-label="Example requests">
-    <button type="button" data-ai-suggestion="Create a task to review my intake forms">Create a task</button>
-    <button type="button" data-ai-suggestion="When is my next appointment?">Next appointment</button>
-    <button type="button" data-ai-suggestion="Prepare a welcome form">Prepare a form</button>
-    <button type="button" data-ai-suggestion="App help">App help</button>
+  <div class="ai-chat-suggestions" aria-label="{% filter force_escape %}{% translate "Example requests" %}{% endfilter %}">
+    <button type="button" data-ai-suggestion="Create a task to review my intake forms">{% translate "Create a task" %}</button>
+    <button type="button" data-ai-suggestion="When is my next appointment?">{% translate "Next appointment" %}</button>
+    <button type="button" data-ai-suggestion="Prepare a welcome form">{% translate "Prepare a form" %}</button>
+    <button type="button" data-ai-suggestion="App help">{% translate "App help" %}</button>
   </div>
   <p class="ai-chat-status" role="status" data-ai-status></p>
   <form class="ai-chat-compose" data-ai-compose method="post" action="{% url 'practice_ai:chat_message' %}">{% csrf_token %}
-    <label class="visually-hidden" for="{% if floating %}ai-floating-message{% else %}ai-page-message{% endif %}">Message NuviaMy Assistant</label>
+    <label class="visually-hidden" for="{% if floating %}ai-floating-message{% else %}ai-page-message{% endif %}">{% translate "Message NuviaMy Assistant" %}</label>
     <textarea id="{% if floating %}ai-floating-message{% else %}ai-page-message{% endif %}" name="message" rows="2" maxlength="1200" placeholder="Ask a question or tell me what to prepare…" required></textarea>
-    <button class="btn btn-primary" type="submit" aria-label="Send to assistant">Send <span aria-hidden="true">↑</span></button>
+    <button class="btn btn-primary" type="submit" aria-label="{% filter force_escape %}{% translate "Send to assistant" %}{% endfilter %}">{% translate "Send" %} <span aria-hidden="true">↑</span></button>
   </form>
-  <p class="ai-chat-footnote"><span data-ai-usage>{% if usage %}{{ usage.used }} / {{ usage.limit }} requests this month. {% endif %}</span>Administrative help only. No clinical advice. Chat history clears when you leave this page.</p>
+  <p class="ai-chat-footnote"><span data-ai-usage>{% if usage %}{{ usage.used }} / {{ usage.limit }} {% translate "requests this month." %} {% endif %}</span>{% translate "Administrative help only. No clinical advice. Chat history clears when you leave this page." %}</p>
 </section>

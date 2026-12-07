@@ -1,15 +1,15 @@
-{% if request.subscription_access.free_access and request.subscription_access.mode == 'full' %}
-<aside class="trial-toolbar-notice" role="status" aria-label="Free access status">
+{% load i18n %}{% if request.subscription_access.free_access and request.subscription_access.mode == 'full' %}
+<aside class="trial-toolbar-notice" role="status" aria-label="{% filter force_escape %}{% translate "Free access status" %}{% endfilter %}">
   <span class="trial-toolbar-icon" aria-hidden="true">!</span>
-  <span><strong>{% if request.subscription_access.free_access == 'early_access' %}Invited access{% else %}Free trial{% endif %}</strong> · Ends {{ request.subscription_access.until|date:"M j, Y" }}</span>
-  {% if request.subscription_manager %}<a href="{% url 'billing:subscribe' 'solo' 'monthly' %}" title="$39 per active user/month. Payment starts when you confirm in Stripe.">Get subscription<span class="sr-only"> — $39 per active user/month; payment starts when you confirm in Stripe</span></a>{% else %}<span class="trial-toolbar-help">No automatic charge</span>{% endif %}
+  <span><strong>{% if request.subscription_access.free_access == 'early_access' %}{% translate "Invited access" %}{% else %}{% translate "Free trial" %}{% endif %}</strong> {% translate "· Ends" %} {{ request.subscription_access.until|regional_date:"M j, Y" }}</span>
+  {% if request.subscription_manager %}<a href="{% url 'billing:subscribe' 'solo' 'monthly' %}" title="{% filter force_escape %}{% translate "$39 per active user/month. Payment starts when you confirm in Stripe." %}{% endfilter %}">{% translate "Get subscription" %}<span class="sr-only"> {% translate "— $39 per active user/month; payment starts when you confirm in Stripe" %}</span></a>{% else %}<span class="trial-toolbar-help">{% translate "No automatic charge" %}</span>{% endif %}
 </aside>
 {% endif %}
 {% if request.resolver_match.url_name == 'dashboard' and request.subscription_manager and request.subscription_cancellation %}
-<aside class="trial-toolbar-notice cancellation-toolbar-notice" role="status" aria-label="Subscription cancellation">
+<aside class="trial-toolbar-notice cancellation-toolbar-notice" role="status" aria-label="{% filter force_escape %}{% translate "Subscription cancellation" %}{% endfilter %}">
   <span class="trial-toolbar-icon" aria-hidden="true">!</span>
-  <span><strong>{% if request.subscription_access.cancellation_extension %}Subscription ended{% else %}Cancellation scheduled{% endif %}</strong>{% if request.subscription_cancellation.cancellation_access_date %} · Access through {{ request.subscription_cancellation.cancellation_access_date|date:"M j, Y" }} (full day, UTC){% else %} · Check Stripe for the end date{% endif %}</span>
-  <a href="{% url 'profile_settings' %}">Manage subscription</a>
+  <span><strong>{% if request.subscription_access.cancellation_extension %}{% translate "Subscription ended" %}{% else %}{% translate "Cancellation scheduled" %}{% endif %}</strong>{% if request.subscription_cancellation.cancellation_access_date %} {% translate "· Access through" %} {{ request.subscription_cancellation.cancellation_access_date|regional_date:"M j, Y" }} {% translate "(full day, UTC)" %}{% else %} {% translate "· Check Stripe for the end date" %}{% endif %}</span>
+  <a href="{% url 'profile_settings' %}">{% translate "Manage subscription" %}</a>
 </aside>
 {% endif %}
 

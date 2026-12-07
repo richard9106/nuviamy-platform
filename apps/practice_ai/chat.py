@@ -3,6 +3,7 @@
 Only the selected category/topic reaches the existing provider boundary. Conversation
 history stays in page memory; short-lived selections travel in an encrypted token.
 """
+from django.utils.translation import gettext_lazy as ui_text
 
 import json
 import re
@@ -69,7 +70,7 @@ def unpack(request, practice, token):
         return payload["state"]
     except (InvalidToken, ValueError, KeyError, TypeError, UnicodeDecodeError):
         raise ValidationError(
-            "This conversation has expired. Please start a new request."
+            ui_text("This conversation has expired. Please start a new request.")
         ) from None
 
 
@@ -191,7 +192,7 @@ def respond(request, message, token="", choice="", request_id=""):
     practice = require_access(request.user)
     message = message.strip()
     if len(message) > 1200 or len(token) > 16000 or len(choice) > 80:
-        raise ValidationError("Please keep your request under 1,200 characters.")
+        raise ValidationError(ui_text("Please keep your request under 1,200 characters."))
     if normalized(message) in {
         "cancel",
         "cancelar",
@@ -236,7 +237,7 @@ def respond(request, message, token="", choice="", request_id=""):
         ):
             raise PermissionDenied
     else:
-        raise ValidationError("Please start a new request.")
+        raise ValidationError(ui_text("Please start a new request."))
 
     if intent == "my_next":
         session = (
@@ -296,7 +297,7 @@ def respond(request, message, token="", choice="", request_id=""):
     if choice:
         if not awaiting or choice not in allowed_choices:
             raise ValidationError(
-                "That selection is unavailable. Please start a new request."
+                ui_text("That selection is unavailable. Please start a new request.")
             )
         data[awaiting] = choice
     elif awaiting in {"count", "duration"} and re.fullmatch(r"\d{1,3}", message):

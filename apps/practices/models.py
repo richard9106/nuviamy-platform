@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as ui_text
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.text import slugify
@@ -8,8 +9,8 @@ from .timezones import validate_time_zone
 
 class Practice(models.Model):
     class PracticeType(models.TextChoices):
-        SOLO = 'solo', 'Solo Practice'
-        CLINIC = 'clinic', 'Clinic / Group Practice'
+        SOLO = 'solo', ui_text('Solo Practice')
+        CLINIC = 'clinic', ui_text('Clinic / Group Practice')
     name = models.CharField(max_length=140)
     practice_type = models.CharField(max_length=60, 
                                      default=PracticeType.SOLO,
@@ -81,14 +82,14 @@ class TherapistProfile(models.Model):
 
 class ExternalIntegration(models.Model):
     class Provider(models.TextChoices):
-        GOOGLE = "google", "Google"
-        DROPBOX = "dropbox", "Dropbox"
-        CHIME = 'chime', 'NuviaMy video'
+        GOOGLE = "google", ui_text("Google")
+        DROPBOX = "dropbox", ui_text("Dropbox")
+        CHIME = 'chime', ui_text('NuviaMy video')
 
     class Status(models.TextChoices):
-        DISCONNECTED = "disconnected", "Disconnected"
-        CONNECTED = "connected", "Connected"
-        NEEDS_REAUTH = "needs_reauth", "Needs reauthorization"
+        DISCONNECTED = "disconnected", ui_text("Disconnected")
+        CONNECTED = "connected", ui_text("Connected")
+        NEEDS_REAUTH = "needs_reauth", ui_text("Needs reauthorization")
 
     practice = models.ForeignKey(Practice, on_delete=models.CASCADE, related_name="external_integrations")
     provider = models.CharField(max_length=30, choices=Provider.choices)

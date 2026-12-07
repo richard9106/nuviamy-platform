@@ -21,3 +21,33 @@
 .resource-article .btn-primary,.resource-article .btn-primary:hover,.resource-article .btn-primary:focus-visible { color: #fff; background: #245548; }
 .resource-article .btn-primary:hover { background: #183e35; }
 @media (max-width: 680px) { .resource-download { flex-direction: column; align-items: stretch; padding: 1.1rem; } .resource-download .btn { text-align: center; white-space: normal; } .resource-demo { padding: 1rem; } .resource-article h1 { font-size: clamp(2rem,8vw,3rem); } }
+
+.resource-table-wrap { overflow-x: auto; margin-block: 1.4rem; }
+.resource-table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.resource-table caption { text-align: left; font-weight: 700; margin-bottom: .75rem; }
+.resource-table th,.resource-table td { text-align: left; vertical-align: top; padding: 1rem; border-bottom: 1px solid #d5dfd2; min-width: 9rem; }
+.resource-table thead { background: #edf2e9; }
+.resource-table th { color: #224e42; text-transform: none; font-size: inherit; }
+.resource-example { border: 1px solid #d5dfd2; border-radius: 14px; padding: 1.15rem; margin-block: 1rem; }
+.resource-example summary { font-weight: 700; cursor: pointer; color: #224e42; }
+.resource-example dt { margin-top: 1rem; font-weight: 700; }
+.resource-example dd { margin: .4rem 0 0; line-height: 1.8; }
+.resource-inline-cta { padding: 1.5rem; border-radius: 18px; background: #edf2e9; margin-block: 2rem; }
+.resource-inline-cta h2 { margin-top: 0; }
+.resource-sources { font-size: .94rem; }
+.practice-budget { border: 1px solid #cddac9; padding: 1.5rem; border-radius: 20px; background: #fffafb; margin-block: 2rem; }
+.practice-budget h2 { margin-top: 0; }
+.practice-budget fieldset { border: 0; padding: 0; margin: 1.6rem 0; min-width: 0; }
+.practice-budget legend { color: #224e42; font-weight: 800; margin-bottom: .9rem; }
+.budget-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.budget-fields label { display: flex; flex-direction: column; justify-content: flex-end; gap: .55rem; font-size: .92rem; font-weight: 600; }
+.budget-fields input { width: 100%; min-width: 0; padding: .8rem; border: 1px solid #b5c5b4; border-radius: 10px; background: #fff; color: #224e42; font: inherit; }
+.budget-fields input:focus-visible { outline: 2px solid #245548; outline-offset: 2px; }
+.budget-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.budget-results { background: #edf2e9; padding: 1.2rem; border-radius: 14px; }
+.budget-results dl { margin: 0; }
+.budget-results dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: .9rem; border-bottom: 1px solid #cddac9; }
+.budget-results dl > div:last-child { border-bottom: 0; }
+.budget-results dt { max-width: 65%; line-height: 1.6; }
+.budget-results dd { margin: 0; text-align: right; font-size: 1.15rem; font-weight: 800; color: #224e42; overflow-wrap: anywhere; }
+@media (max-width: 680px) { .budget-fields { grid-template-columns: 1fr; } .practice-budget { padding: 1rem; } .budget-results dl > div { flex-direction: column; gap: .35rem; } .budget-results dt { max-width: none; } .budget-results dd { text-align: left; } .resource-inline-cta .btn { white-space: normal; } }

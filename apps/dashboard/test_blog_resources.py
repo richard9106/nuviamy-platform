@@ -26,7 +26,7 @@ from .test_marketing_seo import MetadataParser
 )
 class BlogResourcePagesTests(SimpleTestCase):
     def test_all_articles_have_resources_demonstrations_and_task_ctas(self):
-        self.assertEqual(len(ARTICLES), 5)
+        self.assertEqual(len(ARTICLES), 8)
         self.assertEqual(set(ARTICLES), set(RESOURCES))
         self.assertEqual(set(ARTICLES), set(ARTICLE_DEMOS))
         for slug, article in ARTICLES.items():
@@ -37,7 +37,7 @@ class BlogResourcePagesTests(SimpleTestCase):
                 )
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, "Download free PDF")
-                self.assertContains(response, "Start your free trial")
+                self.assertContains(response, article.get("trial_label", "Start your free trial"))
                 self.assertContains(response, "No email or account required")
                 self.assertContains(response, "Fictional demonstration data")
                 self.assertNotContains(response, "By the NuviaMy team")
@@ -48,8 +48,22 @@ class BlogResourcePagesTests(SimpleTestCase):
                 self.assertEqual(parser.h1_count, 1)
                 self.assertEqual(parser.schemas[0]["@type"], "Article")
                 self.assertEqual(parser.schemas[0]["headline"], article["title"])
-                self.assertEqual(parser.schemas[0]["dateModified"], "2026-12-05")
+                self.assertEqual(parser.schemas[0]["dateModified"], article.get("updated", "2026-12-05"))
+                self.assertEqual(parser.schemas[0]["datePublished"], article.get("published", "2026-12-05"))
                 self.assertNotIn("aggregateRating", parser.schemas[0])
+
+    def test_budget_is_a_local_calculator_and_new_articles_keep_distinct_task_links(self):
+        response = self.client.get(reverse("blog_article", args=["private-practice-startup-costs"]))
+        self.assertContains(response, "data-practice-budget")
+        self.assertContains(response, "marketing/practice-budget.js")
+        self.assertContains(response, "not sent to NuviaMy")
+        self.assertContains(response, "Illustrative monthly operating contribution")
+        for slug in ("soap-vs-dap-vs-birp-notes", "private-practice-startup-costs", "how-to-choose-ehr-solo-therapy-practice"):
+            with self.subTest(slug=slug):
+                response = self.client.get(reverse("blog_explore", args=[slug]))
+                self.assertEqual(urlsplit(response["Location"]).path, reverse(ARTICLES[slug]["product_url"]))
+                response = self.client.get(reverse("blog_start", args=[slug]))
+                self.assertEqual(parse_qs(urlsplit(response["Location"]).query)["blog_article"], [slug])
 
     def test_downloads_are_valid_public_pdf_attachments_without_indexing(self):
         for slug in ARTICLES:

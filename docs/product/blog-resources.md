@@ -36,7 +36,7 @@ update, then render and review every page:
 
 ```bash
 # Local authoring dependency only; not a production requirement.
-uv pip install --python /path/to/authoring/python reportlab pypdf
+uv pip install --python /path/to/authoring/python reportlab pypdf fonttools
 /path/to/authoring/python -m ops.build_blog_resources
 pdftoppm -png static/marketing/resources/therapy-intake-checklist.pdf /tmp/intake
 ```
@@ -95,3 +95,60 @@ actual PDF attachment, feature destination, registration URL and no horizontal
 overflow at 390px. The collected-static asset smoke check includes the five PDFs,
 resource CSS and assistant screenshot. Production image/releases use the
 normal GitHub CI/CD workflow; no manual production migration or deployment occurred.
+
+## Conversion guides added 7 December 2026
+
+Three further English-language guides extend the existing resources without changing
+or replacing their established URLs:
+
+- `soap-vs-dap-vs-birp-notes`: side-by-side structures, original abbreviated fictional
+  examples, a one-page comparison worksheet and a clinical-note workflow CTA. It
+  does not add native structured note editors, assessments or clinical advice.
+- `private-practice-startup-costs`: planning categories, a one-page blank worksheet
+  and an editable USD browser calculator. It separates upfront funding before
+  revenue from monthly operating contribution. Neither is take-home pay or a
+  forecast. Example numbers are explicitly fictional.
+- `how-to-choose-ehr-solo-therapy-practice`: a trial rehearsal, decision checklist and
+  one-page scorecard. Product scope and limitations are stated rather than inventing
+  competitor comparisons, migration coverage or certification.
+
+Each guide has an actual product screenshot with fictional records, a task-specific
+trial button and the existing allowlisted download/product/trial/signup attribution.
+The budget guide links to current pricing. The public index and sitemap discover
+all eight articles from the registry; no new model, data collection or migration
+is required. Article publication/modification dates are now per-guide; existing
+articles retain their December 5 metadata.
+
+The calculator has no form submission, network request, storage or analytics event
+for amounts. Inputs exist only in the current document. Native input constraints
+and finite-value checks reject invalid figures; fixed-cost break-even is unavailable
+when collection per attended session does not exceed variable cost. The example
+uses actual collected revenue assumptions, attendance, 52/12 weeks per month and
+rounded-up whole break-even sessions. Contribution excludes owner pay, tax, startup
+spending and missing costs. Only the existing article action counters are retained.
+
+Sources are linked in the articles: SOAP overview (NCBI Bookshelf), DAP organization
+(APSU Writing Center), BIRP structure (Placer County guidance), and general startup /
+break-even planning (U.S. SBA). The examples and checklists are original; no clinical
+review, endorsements, universal payer acceptance or new country launch is claimed.
+The blog content remains in English in this release.
+
+Rebuild only these PDFs with:
+
+```bash
+/path/to/authoring/python -m ops.build_blog_resources \
+  soap-vs-dap-vs-birp-notes private-practice-startup-costs \
+  how-to-choose-ehr-solo-therapy-practice
+```
+
+The generator supports selected slugs and uses the handout's preparation date;
+regenerating one handout need not change existing files or imply fresh review.
+
+Validation of this extension: 23 focused Django tests passed (resources, SEO and
+website metrics); budget arithmetic/edge cases and public-link JavaScript checks
+passed. Packaged static/PDF/English-Spanish catalog checks and migration-drift
+checks passed. All three new one-page PDFs were rendered and visually inspected
+with embedded brand fonts. Browser checks verified live calculator totals,
+article-to-signup attribution, all three guides at 390px without page overflow,
+and discovery of the new guides in the public index. Production publication is
+still pending the normal release workflow.

@@ -1,6 +1,92 @@
 """Original operational handouts. No patient data or remotely processed inputs."""
 
 RESOURCES = {
+    "soap-vs-dap-vs-birp-notes": {
+        "prepared": "December 7, 2026",
+        "title": "SOAP / DAP / BIRP comparison worksheet",
+        "intro": "Blank organization prompts for a qualified clinician to adapt. Use a fictional session to compare formats before choosing your practice workflow.",
+        "sections": [
+            ("SOAP: separate sources before assessment", [
+                "Subjective - client-reported information: __________________________",
+                "Objective - relevant observations/work performed: __________________________",
+                "Assessment - clinician-authored interpretation supported by the session: __________________________",
+                "Plan - agreed follow-up and next review: __________________________",
+            ]),
+            ("DAP: session data, assessment and plan", [
+                "Data - relevant session information, with sources distinguished: __________________________",
+                "Assessment - clinician-authored interpretation: __________________________",
+                "Plan - agreed follow-up: __________________________",
+            ]),
+            ("BIRP: connect the work and response", [
+                "Behavior - relevant reported/observed presenting information: __________________________",
+                "Intervention - work actually performed: __________________________",
+                "Response - the client's response: __________________________",
+                "Plan - agreed next steps: __________________________",
+            ]),
+            ("Before using a format", [
+                "Check the actual client, session, author and source of each statement.",
+                "Identify additional clinical, professional and payer content your practice requires.",
+                "Review and sign deliberately; preserve originals and use approved amendments.",
+            ]),
+        ],
+        "closing": "An organization aid, not a complete clinical note, validated assessment or assurance of legal/payer acceptance. Keep real records in an authorized system. Separately maintained psychotherapy notes need separate consideration. Source explanations and fictional examples: nuviamy.com/blog/soap-vs-dap-vs-birp-notes/",
+    },
+    "private-practice-startup-costs": {
+        "prepared": "December 7, 2026",
+        "title": "Private practice startup budget worksheet",
+        "intro": "USD planning worksheet. Use your own quotes and assumptions. All example calculations are illustrative, not market prices or earnings predictions.",
+        "sections": [
+            ("One-time setup", [
+                "Equipment / office setup: $________    Other initial costs: $________",
+                "Total one-time setup (A): $________",
+            ]),
+            ("Fixed monthly costs", [
+                "Space: $________    Software: $________",
+                "Insurance, communications and other overhead: $________",
+                "Total fixed monthly costs (B): $________",
+            ]),
+            ("Funding before revenue", [
+                "Months to include (C): ________    Extra cash buffer (D): $________",
+                "A + (B x C) + D = $________",
+                "Fictional example: $500 setup + (3 x $700 monthly) + $0 buffer = $2,600.",
+            ]),
+            ("Session assumptions", [
+                "Expected collected amount per attended session (E): $________",
+                "Variable cost per attended session (F): $________",
+                "Fixed-cost break-even: B / (E - F), rounded up, only when E exceeds F.",
+                "Scheduled sessions/week: ________    Expected attendance: ________%",
+                "Monthly contribution: sessions/week x attendance/100 x 52/12 x (E - F) - B.",
+            ]),
+        ],
+        "closing": "Contribution excludes owner pay, tax, setup spending and any missing costs. Planning months do not determine the timing of actual bills or collections. Use the private browser-only calculator and source links at nuviamy.com/blog/private-practice-startup-costs/",
+    },
+    "how-to-choose-ehr-solo-therapy-practice": {
+        "prepared": "December 7, 2026",
+        "title": "Solo therapy practice EHR trial scorecard",
+        "intro": "Use fictional information and an address you control. For each task, mark tested successfully / not yet tested / does not fit, and record the cost or limitation.",
+        "sections": [
+            ("Rehearse the first session", [
+                "Set practice time zone and working hours. Result / question: ____________________",
+                "Create a fictional client and check clinician/assistant access. Result: ____________________",
+                "Open a test portal invitation and complete a sample form. Result: ____________________",
+                "Schedule and move a session; recheck client and time. Result: ____________________",
+                "Draft a linked note and find review, signing and amendment steps. Result: ____________________",
+                "Review a draft invoice without sending or charging it. Result: ____________________",
+            ]),
+            ("Costs and access", [
+                "Billable roles, included seats, subscription term: __________________________",
+                "Payment, messaging and add-on charges: __________________________",
+                "Cancellation / read-only access / export limits: __________________________",
+            ]),
+            ("Make the decision", [
+                "Essential tasks still untested: __________________________",
+                "Essential requirements not met: __________________________",
+                "Contract / privacy / support questions to resolve: __________________________",
+                "Next action and owner: __________________________",
+            ]),
+        ],
+        "closing": "A scorecard is not a compliance certification or vendor endorsement. An essential missing requirement matters more than optional features. Review the current product scope and agreements before entering real records. Guide: nuviamy.com/blog/how-to-choose-ehr-solo-therapy-practice/",
+    },
     "private-practice-checklist-for-therapists": {
         "title": "First-session practice checklist",
         "intro": "Rehearse the work around a first appointment with a fictional client. Assign each action an owner before using the workflow with real records.",

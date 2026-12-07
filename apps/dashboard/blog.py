@@ -1,6 +1,7 @@
 """Public guides for therapists who run a private practice."""
 
 import json
+from datetime import date
 from urllib.parse import urlencode
 from django.http import Http404, FileResponse, HttpResponseRedirect
 from django.urls import reverse
@@ -13,6 +14,39 @@ from django.shortcuts import render
 
 
 ARTICLES = {
+    "soap-vs-dap-vs-birp-notes": {
+        "title": "SOAP vs. DAP vs. BIRP Notes: Examples for Therapists",
+        "description": "Compare three progress note formats, see a fictional session organized each way, and download a blank worksheet for your own documentation workflow.",
+        "category": "Clinical documentation",
+        "product_url": "clinical_notes_software",
+        "product_label": "Explore the NuviaMy clinical note workflow",
+        "trial_label": "Try your note workflow in NuviaMy",
+        "body": "marketing/blog/note_formats.html",
+        "published": "2026-12-07",
+        "updated": "2026-12-07",
+    },
+    "private-practice-startup-costs": {
+        "title": "Private Practice Startup Costs: A Budget Worksheet for Therapists",
+        "description": "Separate one-time and monthly practice costs, try a private browser-only budget calculator, and download a printable planning worksheet.",
+        "category": "Starting a practice",
+        "product_url": "pricing",
+        "product_label": "Check NuviaMy pricing and what is included",
+        "trial_label": "Explore NuviaMy with a free trial",
+        "body": "marketing/blog/startup_budget.html",
+        "published": "2026-12-07",
+        "updated": "2026-12-07",
+    },
+    "how-to-choose-ehr-solo-therapy-practice": {
+        "title": "How to Choose an EHR for a Solo Therapy Practice",
+        "description": "Use a practical EHR evaluation checklist to compare scheduling, notes, forms, client access, costs and exports against your real first-session workflow.",
+        "category": "Choosing practice software",
+        "product_url": "therapy_practice_management",
+        "product_label": "See the practice workflows NuviaMy supports",
+        "trial_label": "Test your first-session workflow",
+        "body": "marketing/blog/choose_ehr.html",
+        "published": "2026-12-07",
+        "updated": "2026-12-07",
+    },
     "private-practice-checklist-for-therapists": {
         "title": "Private Practice Checklist for Therapists",
         "description": "Set up your scheduling, intake, notes, and billing workflows, then test the first-client experience with a fictional appointment.",
@@ -57,6 +91,18 @@ ARTICLES = {
 
 
 ARTICLE_DEMOS = {
+    "soap-vs-dap-vs-birp-notes": (
+        "marketing/clinical-notes/create.webp",
+        "NuviaMy clinical note editor with fictional demonstration data",
+    ),
+    "private-practice-startup-costs": (
+        "marketing/product-overview.webp",
+        "NuviaMy practice dashboard with fictional demonstration data",
+    ),
+    "how-to-choose-ehr-solo-therapy-practice": (
+        "marketing/product-overview.webp",
+        "NuviaMy workspace used for a fictional first-session rehearsal",
+    ),
     "private-practice-checklist-for-therapists": (
         "marketing/product-overview.webp",
         "NuviaMy practice workspace with fictional demonstration data",
@@ -110,7 +156,8 @@ def blog_article(request, slug):
         "@type": "Article",
         "headline": article["title"],
         "description": article["description"],
-        "dateModified": "2026-12-05",
+        "datePublished": article.get("published", "2026-12-05"),
+        "dateModified": article.get("updated", "2026-12-05"),
         "mainEntityOfPage": "https://nuviamy.com"
         + reverse("blog_article", args=[slug]),
         "author": {
@@ -129,6 +176,7 @@ def blog_article(request, slug):
         "marketing/blog/article.html",
         {
             "article": article,
+            "article_updated": date.fromisoformat(article.get("updated", "2026-12-05")),
             "article_slug": slug,
             "resource": RESOURCES[slug],
             "demo": ARTICLE_DEMOS[slug],

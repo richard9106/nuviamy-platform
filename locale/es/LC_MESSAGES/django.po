@@ -198,10 +198,10 @@ msgid "2 · Email"
 msgstr "2 · Correo electrónico"
 
 msgid "3 · Review & send"
-msgstr "3 · Revisión \" enviar \""
+msgstr "3 · Revisar y enviar"
 
 msgid "3 · Review &amp; send"
-msgstr "3 · Revisión \" enviar \""
+msgstr "3 · Revisar y enviar"
 
 msgid "30 days free · No card required"
 msgstr "30 días gratis · No se requiere tarjeta"
@@ -284,7 +284,7 @@ msgid "A client requested a cancellation"
 msgstr "Un cliente solicitó una cancelación"
 
 msgid "A client requested a different time"
-msgstr "Un cliente solicitó un tiempo diferente"
+msgstr "Un cliente ha solicitado cambiar la hora"
 
 msgid "A day in a connected practice"
 msgstr "Un día en una práctica conectada"
@@ -677,7 +677,7 @@ msgid "Add a client before scheduling a session."
 msgstr "Añadir un cliente antes de programar una sesión."
 
 msgid "Add a client document"
-msgstr "Agregar un documento cliente"
+msgstr "Añadir un documento del cliente"
 
 msgid ""
 "Add a deliverable account email in Profile settings before requesting "
@@ -791,7 +791,7 @@ msgid "Add working hours"
 msgstr "Agregar horas de trabajo"
 
 msgid "Addenda require an already signed note."
-msgstr "Los adiciones requieren una nota ya firmada."
+msgstr "Las adendas requieren una nota ya firmada."
 
 msgid "Addenda ·"
 msgstr "Adiciones ·"
@@ -803,7 +803,7 @@ msgid "Addendum signed. The original note remains unchanged."
 msgstr "Adición firmada. La nota original sigue sin modificarse."
 
 msgid "Addendum | NuviaMy"
-msgstr "Adición Silencio NuviaMy"
+msgstr "Adenda | NuviaMy"
 
 msgid ""
 "Adding a measure does not assign it, send a message or enable automatic "
@@ -822,10 +822,10 @@ msgid "Address"
 msgstr "Dirección"
 
 msgid "Address & personal details"
-msgstr "Dirección \" datos personales"
+msgstr "Dirección y datos personales"
 
 msgid "Address &amp; personal details"
-msgstr "Dirección \" datos personales"
+msgstr "Dirección y datos personales"
 
 msgid "Address line 1"
 msgstr "Línea de dirección 1"
@@ -951,7 +951,7 @@ msgid "All catalogue payers have been added."
 msgstr "Todos los pagadores del catálogo han sido añadidos."
 
 msgid "All client requests, newest first"
-msgstr "Todas las solicitudes de clientes, la primera"
+msgstr "Todas las solicitudes de clientes, de más reciente a más antigua"
 
 msgid "All clients"
 msgstr "Todos los clientes"
@@ -1136,10 +1136,10 @@ msgid "App access"
 msgstr "Acceso a la aplicación"
 
 msgid "App help"
-msgstr "Ayuda a la aplicación"
+msgstr "Ayuda de la aplicación"
 
 msgid "App label"
-msgstr "etiqueta de la aplicación"
+msgstr "Nombre de la aplicación"
 
 msgid "Applicant email"
 msgstr "Correo electrónico aplicable"
@@ -1170,7 +1170,7 @@ msgid "Apply"
 msgstr "Aplicar"
 
 msgid "Apply filter"
-msgstr "Filtro de aplicación"
+msgstr "Aplicar filtro"
 
 msgid "Apply filters"
 msgstr "Aplicar filtros"
@@ -1188,7 +1188,7 @@ msgid "Apply one or more prepaid sessions to an appointment."
 msgstr "Aplicar una o más sesiones prepagadas a una cita."
 
 msgid "Apply profile fields"
-msgstr "Campos de perfil de aplicación"
+msgstr "Aplicar datos del perfil"
 
 msgid ""
 "Applying updates name, contact, address, birth date, emergency contact, "
@@ -1206,7 +1206,7 @@ msgid "Appointment"
 msgstr "Cita"
 
 msgid "Appointment agenda"
-msgstr "Programa de citas"
+msgstr "Agenda de citas"
 
 msgid "Appointment calendar"
 msgstr "Calendario de citas"
@@ -1218,7 +1218,7 @@ msgid "Appointment details"
 msgstr "Detalles de la cita"
 
 msgid "Appointment display"
-msgstr "Pantalla de citas"
+msgstr "Visualización de citas"
 
 msgid "Appointment fingerprint"
 msgstr "cita de huellas dactilares"
@@ -1261,22 +1261,22 @@ msgid "Appointments"
 msgstr "Citas"
 
 msgid "Appointments & consultation"
-msgstr "citas \" consulta"
+msgstr "Citas y consulta"
 
 msgid "Appointments &amp; consultation"
-msgstr "citas \" consulta"
+msgstr "Citas y consulta"
 
 msgid "Appointments and requests"
 msgstr "Citas y solicitudes"
 
 msgid "Appointments on today's calendar"
-msgstr "citas en el calendario de hoy"
+msgstr "Citas en el calendario de hoy"
 
 msgid "Appointments scheduled · last six months"
-msgstr "citas programados · los últimos seis meses"
+msgstr "Citas programadas · últimos seis meses"
 
 msgid "Appointments | NuviaMy"
-msgstr "citas Silencio NuviaMy"
+msgstr "Citas | NuviaMy"
 
 msgid "Approve a six-month place"
 msgstr "Aprobar un lugar de seis meses"
@@ -1309,7 +1309,7 @@ msgid "Area"
 msgstr "Zona"
 
 msgid "Ask a client question"
-msgstr "Hacer una pregunta del cliente"
+msgstr "Consultar información de un cliente"
 
 msgid "Ask about a client"
 msgstr "Preguntar por un cliente"
@@ -1349,10 +1349,10 @@ msgstr ""
 "administrativa no puede cambiar la configuración de suscripción."
 
 msgid "Assign & send"
-msgstr "Assign \" send"
+msgstr "Asignar y enviar"
 
 msgid "Assign &amp; send"
-msgstr "Assign \" send"
+msgstr "Asignar y enviar"
 
 msgid "Assign Package"
 msgstr "Paquete de asignación"
@@ -1422,10 +1422,10 @@ msgid "Attempts"
 msgstr "Intentos"
 
 msgid "Audio & video only · No recording"
-msgstr "Audio & video solamente · Sin grabación"
+msgstr "Solo audio y vídeo · Sin grabación"
 
 msgid "Audio &amp; video only · No recording"
-msgstr "Audio & video solamente · Sin grabación"
+msgstr "Solo audio y vídeo · Sin grabación"
 
 msgid "Audit events cannot be changed."
 msgstr "Los eventos de auditoría no pueden cambiarse."
@@ -1496,7 +1496,7 @@ msgstr ""
 "existentes."
 
 msgid "Availability | NuviaMy"
-msgstr "Disponibilidad Silencio NuviaMy"
+msgstr "Disponibilidad | NuviaMy"
 
 msgid ""
 "Availability, recurring appointments, reminders, Google Calendar workflows, "
@@ -1653,10 +1653,10 @@ msgid "Billing"
 msgstr "Facturación"
 
 msgid "Billing & payments"
-msgstr "Pagos facturados \""
+msgstr "Facturación y pagos"
 
 msgid "Billing &amp; payments"
-msgstr "Pagos facturados \""
+msgstr "Facturación y pagos"
 
 msgid "Billing Workspace"
 msgstr "Facturación del espacio de trabajo"
@@ -1674,7 +1674,7 @@ msgid "Billing details"
 msgstr "Detalles de facturación"
 
 msgid "Billing details | NuviaMy"
-msgstr "Detalles de facturación Silencio NuviaMy"
+msgstr "Datos de facturación | NuviaMy"
 
 msgid ""
 "Billing for therapy practices needs to stay connected to sessions, clients, "
@@ -1720,7 +1720,7 @@ msgid "Billing workflows therapists need"
 msgstr "Los terapeutas de flujos de trabajo de facturación necesitan"
 
 msgid "Billing | NuviaMy"
-msgstr "Facturación de la vida NuviaMy"
+msgstr "Facturación | NuviaMy"
 
 msgid "Billing, invoices, superbills, and documents"
 msgstr "Facturación, facturas, superbills y documentos"
@@ -1765,7 +1765,7 @@ msgid "Booking request declined."
 msgstr "La solicitud de reserva disminuyó."
 
 msgid "Booking unavailable | NuviaMy"
-msgstr "Reservas indisponibles Silencio NuviaMy"
+msgstr "Reservas no disponibles | NuviaMy"
 
 msgid ""
 "Bring appointments, intake forms and clinical notes into one practice "
@@ -1857,7 +1857,7 @@ msgstr ""
 "Calendario de eventos guardados. No bloquea la disponibilidad de citas."
 
 msgid "Calendar event | NuviaMy"
-msgstr "Calendario de eventos latitud NuviaMy"
+msgstr "Evento del calendario | NuviaMy"
 
 msgid "Calendar period"
 msgstr "Período del calendario"
@@ -1866,7 +1866,7 @@ msgid "Calendar sync issues"
 msgstr "Cuestiones de sincronización del calendario"
 
 msgid "Calendar sync issues | NuviaMy"
-msgstr "Calendario de los problemas de sincronización Silencio NuviaMy"
+msgstr "Problemas de sincronización del calendario | NuviaMy"
 
 msgid "Calendar views"
 msgstr "Opiniones de calendario"
@@ -1904,16 +1904,16 @@ msgid "Cancel / choose another file"
 msgstr "Cancelar / elegir otro archivo"
 
 msgid "Cancel appointment"
-msgstr "Cancelación"
+msgstr "Cancelar cita"
 
 msgid "Cancel at"
-msgstr "Cancelar"
+msgstr "Cancelar el"
 
 msgid "Cancel at period end"
-msgstr "Cancelación al final del período"
+msgstr "Cancelar al finalizar el periodo"
 
 msgid "Cancel session"
-msgstr "Cancelación de sesión"
+msgstr "Cancelar sesión"
 
 msgid "Cancel this and future sessions"
 msgstr "Cancele esta sesión y futuras"
@@ -1950,7 +1950,7 @@ msgid "Category"
 msgstr "Categoría"
 
 msgid "Change Temporary Password | NuviaMy"
-msgstr "Cambio de contraseña temporal Silencio Nuvia"
+msgstr "Cambiar contraseña temporal | NuviaMy"
 
 msgid "Change billing period"
 msgstr "Período de facturación de cambios"
@@ -2019,7 +2019,7 @@ msgid "Check your email"
 msgstr "Revisa tu correo electrónico"
 
 msgid "Check your email | NuviaMy"
-msgstr "Revisa tu correo electrónico ← NuviaMy"
+msgstr "Revisa tu correo electrónico | NuviaMy"
 
 msgid "Check your inbox."
 msgstr "Revisa tu buzón de entrada."
@@ -2032,7 +2032,7 @@ msgstr ""
 "segundos. Sólo el último código funciona. Mantenerlo privado."
 
 msgid "Checkout canceled | NuviaMy"
-msgstr "Checkout cancelado Silencio NuviaMy"
+msgstr "Pago cancelado | NuviaMy"
 
 msgid ""
 "Checkout is temporarily unavailable. Please try again or contact support."
@@ -2181,7 +2181,7 @@ msgstr ""
 "solicitud de reclamación."
 
 msgid "Choose new password | NuviaMy"
-msgstr "Elija nueva contraseña ← NuviaMy"
+msgstr "Elige una nueva contraseña | NuviaMy"
 
 msgid "Choose one of the available appointment times."
 msgstr "Elija uno de los horarios de cita disponibles."
@@ -2257,19 +2257,19 @@ msgid "Client Directory"
 msgstr "Directorio de clientes"
 
 msgid "Client Messages | NuviaMy"
-msgstr "Mensajes del cliente viv NuviaMy"
+msgstr "Mensajes del cliente | NuviaMy"
 
 msgid "Client Portal"
-msgstr "Portal de cliente"
+msgstr "Portal del cliente"
 
 msgid "Client Portal Access"
-msgstr "Portal de acceso al cliente"
+msgstr "Acceso al portal del cliente"
 
 msgid "Client Portal Settings | NuviaMy"
-msgstr "Ajustes del Portal del Cliente Silencio NuviaMy"
+msgstr "Configuración del portal del cliente | NuviaMy"
 
 msgid "Client Portal | NuviaMy"
-msgstr "Portal de cliente vivir NuviaMy"
+msgstr "Portal del cliente | NuviaMy"
 
 msgid "Client Requests"
 msgstr "Solicitudes de cliente"
@@ -2278,7 +2278,7 @@ msgid "Client activity"
 msgstr "Actividad del cliente"
 
 msgid "Client and clinical records only"
-msgstr "Registros clínicos y clientes solamente"
+msgstr "Solo fichas de clientes e información clínica"
 
 msgid "Client balance"
 msgstr "Saldo del cliente"
@@ -2290,13 +2290,13 @@ msgid "Client billing currency"
 msgstr "Moneda de facturación a clientes"
 
 msgid "Client cannot sign in."
-msgstr "El cliente no puede firmar."
+msgstr "El cliente no puede iniciar sesión."
 
 msgid "Client change requests"
-msgstr "Solicitudes de cambio de cliente"
+msgstr "Solicitudes de cambio del cliente"
 
 msgid "Client conversation"
-msgstr "Conversación cliente"
+msgstr "Conversación con el cliente"
 
 msgid "Client directory"
 msgstr "Directorio de clientes"
@@ -2308,34 +2308,34 @@ msgid "Client documents"
 msgstr "Documentos del cliente"
 
 msgid "Client due:"
-msgstr "adeudado por el cliente:"
+msgstr "A cargo del cliente:"
 
 msgid "Client due: $"
-msgstr "adeudado por el cliente: $"
+msgstr "A cargo del cliente: $"
 
 msgid "Client essentials"
-msgstr "Necesidades del cliente"
+msgstr "Datos básicos del cliente"
 
 msgid "Client form assigned. The patient can complete it in their portal."
 msgstr "El paciente puede completarlo en su portal."
 
 msgid "Client form totals"
-msgstr "Totales del formulario de cliente"
+msgstr "Resumen de formularios del cliente"
 
 msgid "Client form | NuviaMy"
-msgstr "Formulario de cliente latitud NuviaMy"
+msgstr "Formulario del cliente | NuviaMy"
 
 msgid "Client forms"
-msgstr "Formularios"
+msgstr "Formularios del cliente"
 
 msgid "Client forms forms"
-msgstr "Formularios de cliente"
+msgstr "Formularios del cliente"
 
 msgid "Client forms responses"
-msgstr "Respuestas del cliente"
+msgstr "Respuestas a los formularios del cliente"
 
 msgid "Client forms | NuviaMy"
-msgstr "Formularios de cliente latitud NuviaMy"
+msgstr "Formularios del cliente | NuviaMy"
 
 msgid "Client information"
 msgstr "Información del cliente"
@@ -2370,19 +2370,19 @@ msgstr ""
 "pagos de facturas."
 
 msgid "Client payments"
-msgstr "Pagos al cliente"
+msgstr "Pagos de clientes"
 
 msgid "Client portal"
 msgstr "Portal del cliente"
 
 msgid "Client portal & forms"
-msgstr "Portal del cliente \" formularios \""
+msgstr "Portal del cliente y formularios"
 
 msgid "Client portal &amp; forms"
-msgstr "Portal del cliente \" formularios \""
+msgstr "Portal del cliente y formularios"
 
 msgid "Client portal access"
-msgstr "Portal de acceso al cliente"
+msgstr "Acceso al portal del cliente"
 
 msgid "Client portal account linked."
 msgstr "Cuenta del portal del cliente conectada."
@@ -2416,26 +2416,26 @@ msgid "Client portal · NuviaMy"
 msgstr "Portal del cliente · NuviaMy"
 
 msgid "Client record"
-msgstr "Registro del cliente"
+msgstr "Ficha del cliente"
 
 msgid "Client record sections"
-msgstr "Secciones de registro de clientes"
+msgstr "Secciones de la ficha del cliente"
 
 msgid "Client records"
-msgstr "Registros de clientes"
+msgstr "Fichas de clientes"
 
 msgid "Client records, contact CSV import and appointment scheduling"
 msgstr ""
 "Registros de clientes, contacto con importación CSV y programación de citas"
 
 msgid "Client responsibility"
-msgstr "Responsabilidad del cliente"
+msgstr "Importe a cargo del cliente"
 
 msgid "Client responsibility:"
-msgstr "Responsabilidad del cliente:"
+msgstr "Importe a cargo del cliente:"
 
 msgid "Client responsibility: $"
-msgstr "Responsabilidad del cliente: $"
+msgstr "Importe a cargo del cliente: $"
 
 msgid "Client users are redirected away from internal practice pages."
 msgstr ""
@@ -2490,7 +2490,7 @@ msgstr ""
 "práctica para revisar en lugar de cambiar silenciosamente el calendario."
 
 msgid "Clients | NuviaMy"
-msgstr "Clientes ANTERIVIA NuviaMy"
+msgstr "Clientes | NuviaMy"
 
 msgid "Clinic"
 msgstr "Clínica"
@@ -2511,7 +2511,7 @@ msgid "Clinical Notes"
 msgstr "Notas clínicas"
 
 msgid "Clinical Notes | NuviaMy"
-msgstr "Notas clínicas ← NuviaMy"
+msgstr "Notas clínicas | NuviaMy"
 
 msgid "Clinical documentation belongs in a session note."
 msgstr "La documentación clínica pertenece a una nota de sesión."
@@ -2694,7 +2694,7 @@ msgid "Confirm authenticator"
 msgstr "Confirmar autenticador"
 
 msgid "Confirm cancellation"
-msgstr "Cancelación"
+msgstr "Confirmar cancelación"
 
 msgid "Confirm import"
 msgstr "Confirmación de importación"
@@ -2743,7 +2743,7 @@ msgid "Confirmed client share (%(currency)s)"
 msgstr "Parte confirmada del cliente (%(currency)s)"
 
 msgid "Confirmed client share (USD)"
-msgstr "Compromiso del cliente confirmado (USD)"
+msgstr "Parte confirmada a cargo del cliente (USD)"
 
 msgid "Connect Google"
 msgstr "Conectar Google"
@@ -2866,7 +2866,7 @@ msgid "Continue form"
 msgstr "Forma continua"
 
 msgid "Continue setup"
-msgstr "Continuación de la configuración"
+msgstr "Continuar configuración"
 
 msgid "Continue this session"
 msgstr "Continuación del período de sesiones"
@@ -2905,7 +2905,7 @@ msgid "Contracted reference at creation: $"
 msgstr "Referencia contractual en la creación: $"
 
 msgid "Contracted total (including client share)"
-msgstr "Total contratado (incluido el porcentaje de clientes)"
+msgstr "Total acordado (incluye la parte del cliente)"
 
 msgid "Contracts"
 msgstr "Contratos"
@@ -2977,10 +2977,10 @@ msgid "Create"
 msgstr "Crear"
 
 msgid "Create & open client"
-msgstr "Crear un cliente abierto"
+msgstr "Crear y abrir cliente"
 
 msgid "Create &amp; open client"
-msgstr "Crear un cliente abierto"
+msgstr "Crear y abrir cliente"
 
 msgid "Create a calmer client experience."
 msgstr "Cree una experiencia cliente más tranquila."
@@ -3225,10 +3225,10 @@ msgid "Dashboard"
 msgstr "Dashboard"
 
 msgid "Data use & privacy"
-msgstr "Uso de datos \" privacidad"
+msgstr "Uso de datos y privacidad"
 
 msgid "Data use &amp; privacy"
-msgstr "Uso de datos \" privacidad"
+msgstr "Uso de datos y privacidad"
 
 msgid "Date"
 msgstr "Fecha"
@@ -3368,10 +3368,10 @@ msgid "Details"
 msgstr "Detalles"
 
 msgid "Details & repeat"
-msgstr "Detalles \" repetir \""
+msgstr "Detalles y repetición"
 
 msgid "Details &amp; repeat"
-msgstr "Detalles \" repetir \""
+msgstr "Detalles y repetición"
 
 msgid "Development and operating costs"
 msgstr "Gastos de desarrollo y funcionamiento"
@@ -3478,10 +3478,10 @@ msgid "Documents"
 msgstr "Documentos"
 
 msgid "Documents & forms"
-msgstr "Documentos \" formas \""
+msgstr "Documentos y formularios"
 
 msgid "Documents &amp; forms"
-msgstr "Documentos \" formas \""
+msgstr "Documentos y formularios"
 
 msgid "Documents and Google Drive"
 msgstr "Documentos y Google Drive"
@@ -3493,7 +3493,7 @@ msgid "Documents your practice has made visible to you."
 msgstr "Documentos que tu práctica te ha hecho visible."
 
 msgid "Documents | NuviaMy"
-msgstr "Documentos ANTERIVIA NuviaMy"
+msgstr "Documentos | NuviaMy"
 
 msgid "Does NuviaMy submit insurance claims or import ERA?"
 msgstr "¿ NuviaMy presenta reclamaciones de seguro o importa ERA?"
@@ -3631,7 +3631,7 @@ msgid "Edit answers"
 msgstr "Editar respuestas"
 
 msgid "Edit availability | NuviaMy"
-msgstr "Editar disponibilidad Ø NuviaMy"
+msgstr "Editar disponibilidad | NuviaMy"
 
 msgid "Edit client"
 msgstr "Editar cliente"
@@ -3754,10 +3754,10 @@ msgid "Emergency contact relationship"
 msgstr "Relación de contacto de emergencia"
 
 msgid "Emergency contact, address & photo"
-msgstr "Contacto de emergencia, dirección & foto"
+msgstr "Contacto de emergencia, dirección y foto"
 
 msgid "Emergency contact, address &amp; photo"
-msgstr "Contacto de emergencia, dirección & foto"
+msgstr "Contacto de emergencia, dirección y foto"
 
 msgid "Employment status"
 msgstr "Situación laboral"
@@ -4017,10 +4017,10 @@ msgid "Explore a simpler start →"
 msgstr "Explora un comienzo más simple →"
 
 msgid "Explore client forms & portal →"
-msgstr "Explorar formularios de cliente & portal →"
+msgstr "Explorar formularios y portal del cliente →"
 
 msgid "Explore client forms &amp; portal →"
-msgstr "Explorar formularios de cliente & portal →"
+msgstr "Explorar formularios y portal del cliente →"
 
 msgid "Explore focused resources for mental health practice software."
 msgstr ""
@@ -4286,10 +4286,10 @@ msgstr ""
 "práctica de tratamiento a través del portal del paciente."
 
 msgid "For independent therapists & small teams"
-msgstr "Para los terapeutas independientes \" pequeños equipos"
+msgstr "Para terapeutas independientes y equipos pequeños"
 
 msgid "For independent therapists &amp; small teams"
-msgstr "Para los terapeutas independientes \" pequeños equipos"
+msgstr "Para terapeutas independientes y equipos pequeños"
 
 msgid ""
 "For non-clinical meetings and reminders. Events do not block appointment "
@@ -4614,13 +4614,13 @@ msgid "Google OAuth env vars are not configured yet."
 msgstr "Google OAuth env vars no están configurados todavía."
 
 msgid "Google Workspace | NuviaMy"
-msgstr "Google Workspace Silencio Silencio NuviaMy"
+msgstr "Google Workspace | NuviaMy"
 
 msgid "Google data use & privacy"
-msgstr "Uso de datos de Google & privacidad"
+msgstr "Uso de datos de Google y privacidad"
 
 msgid "Google data use &amp; privacy"
-msgstr "Uso de datos de Google & privacidad"
+msgstr "Uso de datos de Google y privacidad"
 
 msgid ""
 "Google did not grant the approved Calendar permissions. Reconnect Google "
@@ -4980,22 +4980,22 @@ msgid "Insurance"
 msgstr "Seguros"
 
 msgid "Insurance & billing"
-msgstr "Facturación del seguro"
+msgstr "Seguros y facturación"
 
 msgid "Insurance & payment"
-msgstr "Seguro \" pago \""
+msgstr "Seguro y pago"
 
 msgid "Insurance &amp; billing"
-msgstr "Facturación del seguro"
+msgstr "Seguros y facturación"
 
 msgid "Insurance &amp; payment"
-msgstr "Seguro \" pago \""
+msgstr "Seguro y pago"
 
 msgid "Insurance Document"
 msgstr "Documento de seguro"
 
 msgid "Insurance Settings | NuviaMy"
-msgstr "Ajustes de los seguros ¦ NuviaMy"
+msgstr "Configuración de seguros | NuviaMy"
 
 msgid ""
 "Insurance allocation applies to individual services, not prepaid packages."
@@ -5101,7 +5101,7 @@ msgid "Integrations"
 msgstr "Integraciones"
 
 msgid "Integrations | NuviaMy"
-msgstr "Integraciones peru NuviaMy"
+msgstr "Integraciones | NuviaMy"
 
 msgid "Internal"
 msgstr "Internos"
@@ -5221,7 +5221,7 @@ msgid "Invoice total: $"
 msgstr "Total de facturación: $"
 
 msgid "Invoice | NuviaMy"
-msgstr "Invocación Silenciosa NuviaMy"
+msgstr "Factura | NuviaMy"
 
 msgid "Invoices"
 msgstr "Facturas"
@@ -5561,7 +5561,7 @@ msgid "Lithuania"
 msgstr "Lituania"
 
 msgid "Load client insurance suggestion"
-msgstr "Sugerencia de seguro de cliente de carga"
+msgstr "Consultar la tarifa sugerida del seguro del cliente"
 
 msgid "Loading note form…"
 msgstr "Cargando formulario de nota..."
@@ -5826,7 +5826,7 @@ msgid "Messages"
 msgstr "Mensajes"
 
 msgid "Messages | NuviaMy"
-msgstr "Mensajes viv NuviaMy"
+msgstr "Mensajes | NuviaMy"
 
 msgid "Met: "
 msgstr "Cumplido: "
@@ -5853,7 +5853,7 @@ msgid "Monitoring stack"
 msgstr "Montaje de supervisión"
 
 msgid "Monitoring | NuviaMy"
-msgstr "Vigilancia latitud NuviaMy"
+msgstr "Supervisión | NuviaMy"
 
 msgid "Month"
 msgstr "Mes"
@@ -5912,7 +5912,7 @@ msgid "My information"
 msgstr "Mis datos"
 
 msgid "My information | NuviaMy"
-msgstr "Mi información Ø NuviaMy"
+msgstr "Mis datos | NuviaMy"
 
 msgid "My patients"
 msgstr "Mis pacientes"
@@ -6036,7 +6036,7 @@ msgid "Next"
 msgstr "Siguiente"
 
 msgid "Next appointment"
-msgstr "Siguiente cita"
+msgstr "Próxima cita"
 
 msgid ""
 "Next appointment, contact details, pending forms and invoice status. Local "
@@ -6101,7 +6101,7 @@ msgid "No appointment history yet."
 msgstr "Todavía no hay historia de citas."
 
 msgid "No appointment scheduled"
-msgstr "No hay citas programados"
+msgstr "No hay citas programadas"
 
 msgid "No appointments"
 msgstr "No hay citas"
@@ -6282,7 +6282,7 @@ msgid "No longer eligible"
 msgstr "Ya no es elegible"
 
 msgid "No matching clients."
-msgstr "No hay clientes iguales."
+msgstr "No se encontraron clientes."
 
 msgid "No matching help articles. Try another search or contact support."
 msgstr ""
@@ -6383,7 +6383,7 @@ msgid "No session alerts in this view."
 msgstr "No hay alertas de sesión a este respecto."
 
 msgid "No session note"
-msgstr "No se ha tomado nota del período de sesiones"
+msgstr "Sin nota de sesión"
 
 msgid "No session packages yet."
 msgstr "Todavía no hay paquetes de sesiones."
@@ -6401,7 +6401,7 @@ msgid "No shared documents yet."
 msgstr "Todavía no hay documentos compartidos."
 
 msgid "No show"
-msgstr "No hay show"
+msgstr "No se presentó"
 
 msgid "No submitted"
 msgstr "No presentado"
@@ -6588,13 +6588,13 @@ msgid "Notes & Treatment"
 msgstr "Notas y tratamiento"
 
 msgid "Notes & billing"
-msgstr "Notas \" Facturación \""
+msgstr "Notas y facturación"
 
 msgid "Notes &amp; Treatment"
 msgstr "Notas y tratamiento"
 
 msgid "Notes &amp; billing"
-msgstr "Notas \" Facturación \""
+msgstr "Notas y facturación"
 
 msgid ""
 "Notes are most useful when they connect with scheduling, billing, documents,"
@@ -7037,7 +7037,7 @@ msgid "Open client"
 msgstr "Cliente abierto"
 
 msgid "Open client record"
-msgstr "Registro de cliente abierto"
+msgstr "Abrir ficha del cliente"
 
 msgid "Open dashboard"
 msgstr "Abrir panel"
@@ -7058,7 +7058,7 @@ msgid "Open messages"
 msgstr "Mensajes abiertos"
 
 msgid "Open note form"
-msgstr "Forma de nota abierta"
+msgstr "Abrir formulario de nota"
 
 msgid "Open note →"
 msgstr "Nota abierta →"
@@ -7187,10 +7187,10 @@ msgid "Overview"
 msgstr "Resumen"
 
 msgid "Owner & admin only"
-msgstr "Propietario \" admin \""
+msgstr "Solo propietarios y administradores"
 
 msgid "Owner &amp; admin only"
-msgstr "Propietario \" admin \""
+msgstr "Solo propietarios y administradores"
 
 msgid "Owner account"
 msgstr "Cuenta del titular"
@@ -7208,13 +7208,13 @@ msgid "Package"
 msgstr "Paquete"
 
 msgid "Package Settings | NuviaMy"
-msgstr "Ajustes del paquete Ø NuviaMy"
+msgstr "Configuración de paquetes | NuviaMy"
 
 msgid "Package Template | NuviaMy"
-msgstr "Plantilla del paquete ¦ NuviaMy"
+msgstr "Plantilla de paquete | NuviaMy"
 
 msgid "Package Usage | NuviaMy"
-msgstr "Uso del paquete Silencio NuviaMy"
+msgstr "Uso del paquete | NuviaMy"
 
 msgid "Package balance"
 msgstr "Saldo del paquete"
@@ -7223,7 +7223,7 @@ msgid "Package template"
 msgstr "Plantilla del paquete"
 
 msgid "Package | NuviaMy"
-msgstr "Paquete Ø NuviaMy"
+msgstr "Paquete | NuviaMy"
 
 msgid "Page"
 msgstr "Página"
@@ -7272,7 +7272,7 @@ msgid "Password updated"
 msgstr "Contraseña actualizada"
 
 msgid "Password updated | NuviaMy"
-msgstr "Contraseña actualizada Ø NuviaMy"
+msgstr "Contraseña actualizada | NuviaMy"
 
 msgid "Password1"
 msgstr "Contraseña1"
@@ -7363,7 +7363,7 @@ msgid "Pending activities"
 msgstr "Actividades pendientes"
 
 msgid "Pending inbox"
-msgstr "Pendientes"
+msgstr "Bandeja de pendientes"
 
 msgid "Pending inbox pages"
 msgstr "Páginas de entrada pendientes"
@@ -7411,7 +7411,7 @@ msgid "Phone type"
 msgstr "Tipo de teléfono"
 
 msgid "Pink & sage"
-msgstr "Jaula rosada"
+msgstr "Rosa y verde salvia"
 
 msgid "Place"
 msgstr "Lugar"
@@ -7486,13 +7486,13 @@ msgid "Portal"
 msgstr "Portal"
 
 msgid "Portal & email"
-msgstr "Portal & email"
+msgstr "Portal y correo electrónico"
 
 msgid "Portal &amp; email"
-msgstr "Portal & email"
+msgstr "Portal y correo electrónico"
 
 msgid "Portal Access | NuviaMy"
-msgstr "Portal Access Ø NuviaMy"
+msgstr "Acceso al portal | NuviaMy"
 
 msgid "Portal access"
 msgstr "Acceso al portal"
@@ -7597,13 +7597,13 @@ msgid "Practice HIPAA role"
 msgstr "Función de la práctica en la lucha contra la pobreza"
 
 msgid "Practice Owner"
-msgstr "Titular de la consulta"
+msgstr "Propietario de la consulta"
 
 msgid "Practice access needs attention"
 msgstr "El acceso a la práctica necesita atención"
 
 msgid "Practice access | NuviaMy"
-msgstr "Acceso a la práctica NuviaMy"
+msgstr "Acceso a la consulta | NuviaMy"
 
 msgid "Practice account"
 msgstr "Cuenta de prácticas"
@@ -7688,7 +7688,7 @@ msgid "Practice subscription"
 msgstr "Inscripción de prácticas"
 
 msgid "Practice subscription | NuviaMy"
-msgstr "Inscripción de la práctica Ø NuviaMy"
+msgstr "Suscripción de la consulta | NuviaMy"
 
 msgid "Practice team"
 msgstr "Equipo de prácticas"
@@ -7794,10 +7794,10 @@ msgid "Pricing"
 msgstr "Precios"
 
 msgid "Pricing & free trial"
-msgstr "Precios \" prueba gratuita \""
+msgstr "Precios y prueba gratuita"
 
 msgid "Pricing &amp; free trial"
-msgstr "Precios \" prueba gratuita \""
+msgstr "Precios y prueba gratuita"
 
 msgid "Pricing FAQ"
 msgstr "Preguntas frecuentes"
@@ -7809,7 +7809,7 @@ msgid "Primary navigation"
 msgstr "Navegación primaria"
 
 msgid "Primary therapist"
-msgstr "Terapia primaria"
+msgstr "Terapeuta principal"
 
 msgid "Primary therapist must belong to the same practice as the client."
 msgstr ""
@@ -7883,10 +7883,10 @@ msgid "Profile"
 msgstr "Perfil"
 
 msgid "Profile & Subscription | NuviaMy"
-msgstr "Perfil \" Suscripción \" NuviaMy"
+msgstr "Perfil y suscripción | NuviaMy"
 
 msgid "Profile &amp; Subscription | NuviaMy"
-msgstr "Perfil \" Suscripción \" NuviaMy"
+msgstr "Perfil y suscripción | NuviaMy"
 
 msgid "Profile actions"
 msgstr "Acciones de perfil"
@@ -8207,7 +8207,7 @@ msgid "Record payment"
 msgstr "Pago de registro"
 
 msgid "Record payment | NuviaMy"
-msgstr "Pago récord latitud NuviaMy"
+msgstr "Registrar pago | NuviaMy"
 
 msgid ""
 "Record this patient's diagnosis and select it in their treatment plans."
@@ -8332,7 +8332,7 @@ msgid "Remaining"
 msgstr "Permaneciendo"
 
 msgid "Remind me later"
-msgstr "Recuérdame más tarde."
+msgstr "Recordármelo más tarde"
 
 msgid "Reminder enabled"
 msgstr "Recordatorio habilitado"
@@ -8447,7 +8447,7 @@ msgid "Request a setup call →"
 msgstr "Solicitar una llamada de configuración →"
 
 msgid "Request an appointment |"
-msgstr "Solicitar una cita domiciliaria"
+msgstr "Solicitar una cita |"
 
 msgid "Request an invitation"
 msgstr "Solicita una invitación"
@@ -8527,7 +8527,7 @@ msgid "Requests stay under your control"
 msgstr "Las solicitudes permanecen bajo su control"
 
 msgid "Requests | NuviaMy"
-msgstr "Solicitudes de información NuviaMy"
+msgstr "Solicitudes | NuviaMy"
 
 msgid "Require the client’s electronic signature when submitting"
 msgstr "Requiere la firma electrónica del cliente al enviar"
@@ -8560,7 +8560,7 @@ msgid "Reset email sent"
 msgstr "Reiniciar correo electrónico enviado"
 
 msgid "Reset password | NuviaMy"
-msgstr "Reiniciar la contraseña ANTE NuviaMy"
+msgstr "Restablecer contraseña | NuviaMy"
 
 msgid "Reset your password"
 msgstr "Reinicia tu contraseña"
@@ -8635,7 +8635,7 @@ msgid "Return to guide"
 msgstr "Volver a la guía"
 
 msgid "Reusable question sets for new clients."
-msgstr "Juego de preguntas reutilizables para nuevos clientes."
+msgstr "Conjuntos de preguntas reutilizables para nuevos clientes."
 
 msgid "Revenue trend"
 msgstr "Tendencia de ingresos"
@@ -8644,22 +8644,22 @@ msgid "Review"
 msgstr "Revisar"
 
 msgid "Review & continue"
-msgstr "Examen y examen"
+msgstr "Revisar y continuar"
 
 msgid "Review & sign"
-msgstr "Revisión \" signo \""
+msgstr "Revisar y firmar"
 
 msgid "Review & sign | NuviaMy"
-msgstr "Comentario & confidencialidad NuviaMy"
+msgstr "Revisar y firmar | NuviaMy"
 
 msgid "Review &amp; continue"
-msgstr "Examen y examen"
+msgstr "Revisar y continuar"
 
 msgid "Review &amp; sign"
-msgstr "Revisión \" signo \""
+msgstr "Revisar y firmar"
 
 msgid "Review &amp; sign | NuviaMy"
-msgstr "Comentario & confidencialidad NuviaMy"
+msgstr "Revisar y firmar | NuviaMy"
 
 msgid "Review Due"
 msgstr "Examen previsto"
@@ -8708,7 +8708,7 @@ msgid "Review client information"
 msgstr "Revisar la información del cliente"
 
 msgid "Review client information | NuviaMy"
-msgstr "Información del cliente de revisión Silencio NuviaMy"
+msgstr "Revisar los datos del cliente | NuviaMy"
 
 msgid "Review date"
 msgstr "Fecha de revisión"
@@ -8751,10 +8751,10 @@ msgid "Review note"
 msgstr "Nota de revisión"
 
 msgid "Review note & signature"
-msgstr "Nota de revisión \" firma \""
+msgstr "Revisar nota y firma"
 
 msgid "Review note &amp; signature"
-msgstr "Nota de revisión \" firma \""
+msgstr "Revisar nota y firma"
 
 msgid "Review notes"
 msgstr "Notas de examen"
@@ -8779,7 +8779,7 @@ msgid "Review session note"
 msgstr "Nota del período de sesiones de examen"
 
 msgid "Review session note | NuviaMy"
-msgstr "Nota de la sesión de examen Silencio NuviaMy"
+msgstr "Revisar nota de sesión | NuviaMy"
 
 msgid "Review setup"
 msgstr "Configuración de revisión"
@@ -8871,7 +8871,7 @@ msgid "Room"
 msgstr "13 horas reunión privada Sala 5"
 
 msgid "Rose & cream"
-msgstr "Rose & cream"
+msgstr "Rosa y crema"
 
 msgid "Rotate"
 msgstr "Rotación"
@@ -9080,7 +9080,7 @@ msgid "Search"
 msgstr "Buscar"
 
 msgid "Search appointments"
-msgstr "citas de búsqueda"
+msgstr "Buscar citas"
 
 msgid "Search by name"
 msgstr "Búsqueda por nombre"
@@ -9350,10 +9350,10 @@ msgid "Session notes"
 msgstr "Notas de sesión"
 
 msgid "Session notes & billing"
-msgstr "Notas de sesión"
+msgstr "Notas de sesión y facturación"
 
 msgid "Session notes &amp; billing"
-msgstr "Notas de sesión"
+msgstr "Notas de sesión y facturación"
 
 msgid "Session outcomes"
 msgstr "Resultados del período de sesiones"
@@ -9469,7 +9469,7 @@ msgid "Set up your account"
 msgstr "Configura tu cuenta"
 
 msgid "Set up your account | NuviaMy"
-msgstr "Configura tu cuenta Silencioso NuviaMy"
+msgstr "Configura tu cuenta | NuviaMy"
 
 msgid "Set up your authenticator"
 msgstr "Configura tu autenticador"
@@ -9508,7 +9508,7 @@ msgstr ""
 "revisarlas dentro de Solicitudes, luego aprobar crear el cliente y la cita."
 
 msgid "Share client forms | NuviaMy"
-msgstr "Formularios de clientes compartidos NuviaMy"
+msgstr "Compartir formularios del cliente | NuviaMy"
 
 msgid "Share forms"
 msgstr "Formularios de participación"
@@ -9574,10 +9574,10 @@ msgstr ""
 "seguridad."
 
 msgid "Sign & submit"
-msgstr "Firme \" presente"
+msgstr "Firmar y enviar"
 
 msgid "Sign &amp; submit"
-msgstr "Firme \" presente"
+msgstr "Firmar y enviar"
 
 msgid "Sign addendum"
 msgstr "Sign addendum"
@@ -9804,7 +9804,7 @@ msgstr ""
 "tareas existentes guardan su versión original."
 
 msgid "Standard measures | NuviaMy"
-msgstr "Medidas estándar Ø NuviaMy"
+msgstr "Escalas estandarizadas | NuviaMy"
 
 msgid "Standard session"
 msgstr "Período de sesiones normal"
@@ -9833,7 +9833,7 @@ msgid "Start date"
 msgstr "Fecha de inicio"
 
 msgid "Start free trial"
-msgstr "Prueba gratuita"
+msgstr "Iniciar prueba gratuita"
 
 msgid "Start guided tour"
 msgstr "Iniciar visita guiada"
@@ -10104,7 +10104,7 @@ msgid "Submitted form"
 msgstr "Formulario presentado"
 
 msgid "Submitted form | NuviaMy"
-msgstr "Formulario presentado ← NuviaMy"
+msgstr "Formulario enviado | NuviaMy"
 
 msgid "Submitted forms"
 msgstr "Formularios presentados"
@@ -10148,7 +10148,7 @@ msgid "Subscription required"
 msgstr "Suscripción necesaria"
 
 msgid "Subscription started | NuviaMy"
-msgstr "Suscripción iniciada Ø NuviaMy"
+msgstr "Suscripción activada | NuviaMy"
 
 msgid "Subscription status"
 msgstr "Estado de suscripción"
@@ -10262,7 +10262,7 @@ msgid "Team"
 msgstr "Equipo"
 
 msgid "Team Management | NuviaMy"
-msgstr "Gestión de equipos Ø NuviaMy"
+msgstr "Gestión del equipo | NuviaMy"
 
 msgid "Team actions"
 msgstr "Acciones de equipo"
@@ -10331,10 +10331,10 @@ msgid "Terms of use"
 msgstr "Condiciones de uso"
 
 msgid "Test camera & microphone"
-msgstr "Micrófono de cámara de ensayo"
+msgstr "Probar cámara y micrófono"
 
 msgid "Test camera &amp; microphone"
-msgstr "Micrófono de cámara de ensayo"
+msgstr "Probar cámara y micrófono"
 
 msgid "Test checkout — no real payment. Use fictional billing details."
 msgstr ""
@@ -11076,7 +11076,7 @@ msgid "Today"
 msgstr "Hoy"
 
 msgid "Today's appointments"
-msgstr "Hoy citas"
+msgstr "Citas de hoy"
 
 msgid "Today's sessions"
 msgstr "Hoy en día las sesiones"
@@ -11100,10 +11100,10 @@ msgid "Tool"
 msgstr "Herencia"
 
 msgid "Tools & allowance"
-msgstr "Herramientas y prestaciones"
+msgstr "Herramientas y cuota de uso"
 
 msgid "Tools &amp; allowance"
-msgstr "Herramientas y prestaciones"
+msgstr "Herramientas y cuota de uso"
 
 msgid "Topic"
 msgstr "Tema"
@@ -11143,7 +11143,7 @@ msgid "Treatment Plans"
 msgstr "Planes de tratamiento"
 
 msgid "Treatment Plans | NuviaMy"
-msgstr "Planes de Tratamiento Silencioso NuviaMy"
+msgstr "Planes de tratamiento | NuviaMy"
 
 msgid "Treatment plan"
 msgstr "Plan de tratamiento"
@@ -11315,7 +11315,7 @@ msgid "Upload Document"
 msgstr "Subir el documento"
 
 msgid "Upload Document | NuviaMy"
-msgstr "Subir el documento Silencio NuviaMy"
+msgstr "Subir documento | NuviaMy"
 
 msgid "Upload a non-empty document up to 10 MB."
 msgstr "Cargue un documento no vacío hasta 10 MB."
@@ -11588,7 +11588,7 @@ msgid "Video preview and call"
 msgstr "Vista previa del vídeo y llamada"
 
 msgid "Video session | NuviaMy"
-msgstr "Sesión de video latitud NuviaMy"
+msgstr "Videollamada | NuviaMy"
 
 msgid "Video sessions"
 msgstr "Sesiones de vídeo"
@@ -12076,7 +12076,7 @@ msgid "Your changes have not been saved."
 msgstr "Tus cambios no han sido salvados."
 
 msgid "Your client is waiting"
-msgstr "Su cliente está esperando."
+msgstr "Tu cliente está esperando"
 
 msgid "Your conversation"
 msgstr "Tu conversación"
@@ -12725,10 +12725,10 @@ msgid "your portal"
 msgstr "tu portal"
 
 msgid "| Client workspace | NuviaMy"
-msgstr "espacio de trabajo para clientes Silencio NuviaMy"
+msgstr "| Ficha del cliente | NuviaMy"
 
 msgid "| NuviaMy"
-msgstr "NuviaMy"
+msgstr "| NuviaMy"
 
 msgid "· Access through"
 msgstr "· Acceso a través"
@@ -12737,10 +12737,10 @@ msgid "· Check Stripe for the end date"
 msgstr "· Check Stripe para la fecha final"
 
 msgid "· Client balance:"
-msgstr "· Equilibrio del cliente:"
+msgstr "· Saldo del cliente:"
 
 msgid "· Client balance: $"
-msgstr "· Equilibrio del cliente: $"
+msgstr "· Saldo del cliente: $"
 
 msgid "· Due"
 msgstr "· Duelos"

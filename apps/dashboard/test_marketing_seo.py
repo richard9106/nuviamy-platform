@@ -85,6 +85,33 @@ class MarketingSEOTests(SimpleTestCase):
         self.assertNotContains(response, 'keyword-cloud')
         self.assertNotContains(response, 'aggregateRating')
 
+    def test_home_brand_identity_matches_canonical_and_visible_profiles(self):
+        from django.utils.translation import override
+
+        for language in ('en', 'es'):
+            with self.subTest(language=language), override(language):
+                response = self.client.get(reverse('home'))
+                parser = MetadataParser()
+                parser.feed(response.content.decode())
+                graph = next(schema['@graph'] for schema in parser.schemas if '@graph' in schema)
+                entities = {entity['@type']: entity for entity in graph}
+                website, organization = entities['WebSite'], entities['Organization']
+                self.assertEqual(website['url'], parser.canonicals[0])
+                self.assertEqual(organization['url'], website['url'])
+                self.assertEqual(website['name'], parser.meta['og:site_name'])
+                self.assertEqual(organization['name'], website['name'])
+                reference = {'@id': organization['@id']}
+                self.assertEqual(website['publisher'], reference)
+                software = next(s for s in parser.schemas if s.get('@type') == 'SoftwareApplication')
+                self.assertEqual(software['publisher'], reference)
+                self.assertEqual(organization['logo']['url'], 'https://nuviamy.com/static/favicon.png')
+                self.assertEqual(organization['sameAs'], [
+                    'https://www.instagram.com/nuviamyapp/',
+                    'https://www.tiktok.com/@nuviamy',
+                ])
+                for profile in organization['sameAs']:
+                    self.assertContains(response, f'href="{profile}" rel="me"')
+
     def test_search_variants_are_not_indexed(self):
         for path in (reverse('help_center') + '?q=calendar', reverse('support_contact') + '?sent=1'):
             parser = MetadataParser(); parser.feed(self.client.get(path).content.decode())

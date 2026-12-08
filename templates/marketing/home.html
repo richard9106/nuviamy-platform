@@ -12,15 +12,18 @@
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": "https://nuviamy.com/#software",
     "name": "NuviaMy",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
     "url": "https://nuviamy.com/",
+    "publisher": { "@id": "https://nuviamy.com/#organization" },
     "description": "Electronic health record (EHR) and practice management software for therapists, counselors, psychologists and mental health practices.",
     "offers": { "@type": "Offer", "price": "39", "priceCurrency": "USD", "url": "https://nuviamy.com/pricing/", "description": "$39 per active user per month, excluding applicable taxes. Optional annual billing: $421 per active user per year." },
     "audience": { "@type": "Audience", "audienceType": "Therapists, counselors, psychologists, and mental health practices" }
   }
   </script>
+  {% include "marketing/partials/brand_schema.html" %}
 </head>
 {% load static %}<body id="top" class="marketing-page website-home">
   {% include 'marketing/partials/nav.html' %}

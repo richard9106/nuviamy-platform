@@ -12,10 +12,9 @@ class CloudStorageTests(SimpleTestCase):
         self.assertIsNone(settings['AWS_S3_ENDPOINT_URL'])
         self.assertEqual(settings['AWS_S3_ADDRESSING_STYLE'],'virtual')
 
-    def test_r2_configuration_is_preserved(self):
-        settings=cloud_storage_settings({'DJANGO_STORAGE_BACKEND':'r2','AWS_STORAGE_BUCKET_NAME':'fictional','AWS_S3_ENDPOINT_URL':'https://fictional.r2.cloudflarestorage.com','AWS_ACCESS_KEY_ID':'synthetic','AWS_SECRET_ACCESS_KEY':'synthetic-secret'})
-        self.assertEqual(settings['AWS_S3_REGION_NAME'],'auto')
-        self.assertEqual(settings['AWS_S3_ADDRESSING_STYLE'],'path')
+    def test_removed_backend_is_rejected(self):
+        with self.assertRaises(ImproperlyConfigured):
+            cloud_storage_settings({'DJANGO_STORAGE_BACKEND': 'r2'})
 
     def test_migration_rejects_leftover_source_endpoint_or_partial_credentials(self):
         base={'DJANGO_STORAGE_BACKEND':'s3','AWS_STORAGE_BUCKET_NAME':'fictional'}
@@ -28,10 +27,12 @@ class CloudStorageTests(SimpleTestCase):
         self.assertNotIn('aws_access_key_id',options)
         self.assertNotIn('endpoint_url',options)
 
-    def test_legacy_backup_destination_remains_compatible(self):
-        bucket, options=destination({'AWS_STORAGE_BUCKET_NAME':'fictional-r2','AWS_S3_ENDPOINT_URL':'https://source.invalid','AWS_S3_REGION_NAME':'auto','AWS_ACCESS_KEY_ID':'synthetic','AWS_SECRET_ACCESS_KEY':'synthetic-secret'})
-        self.assertEqual(bucket,'fictional-r2')
-        self.assertEqual(options['endpoint_url'],'https://source.invalid')
+    def test_backup_requires_dedicated_bucket(self):
+        documents = {'AWS_STORAGE_BUCKET_NAME': 'fictional-documents'}
+        with self.assertRaises(ValueError):
+            destination(documents)
+        with self.assertRaises(ValueError):
+            destination({**documents, 'BACKUP_S3_BUCKET': 'fictional-documents'})
 
     def test_backup_does_not_silently_send_to_r2_after_bucket_migration(self):
         with self.assertRaises(ValueError):destination({'BACKUP_S3_BUCKET':'fictional-backups','AWS_S3_ENDPOINT_URL':'https://source.invalid','AWS_S3_REGION_NAME':'us-east-1'})

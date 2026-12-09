@@ -151,7 +151,7 @@ STORAGES = {
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
 
-if DJANGO_STORAGE_BACKEND in {'r2', 's3'}:
+if DJANGO_STORAGE_BACKEND:
     from apps.documents.storage_config import cloud_storage_settings
     globals().update(cloud_storage_settings(os.environ))
     STORAGES['default'] = {'BACKEND': 'storages.backends.s3.S3Storage'}

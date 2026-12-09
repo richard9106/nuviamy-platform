@@ -171,7 +171,7 @@ python manage.py issue_early_access_invitation SLOT EMAIL
 
 ### Documents, portal and integrations
 
-- Authorized client document upload, download, portal visibility; Google Drive export is currently unavailable pending separate approval. Supported storage includes local filesystem, Cloudflare R2 and native AWS S3 storage backends. Production uses native S3 with instance-role credentials; R2 is a legacy backend.
+- Authorized client document upload, download, portal visibility; Google Drive export is currently unavailable pending separate approval. Storage supports the local filesystem for development and Amazon S3 with instance-role credentials for production.
 - Portal accounts are restricted to client-facing routes and activated through emailed setup links; legacy temporary passwords still require a change. Clients can view their sessions/documents, submit requests/forms, message the practice and pay eligible invoices.
 - Google OAuth is enabled for the primary Google Calendar using `calendar.events.owned`, plus `openid` and `userinfo.email` identity scopes. Gmail and Drive capabilities are unavailable pending separate approval; encrypted tokens use `FIELD_ENCRYPTION_KEY`. NuviaMy remains the source of truth.
 - Optional client/team photos, team invitations and granular therapist permissions are implemented.
@@ -313,7 +313,7 @@ customer.subscription.deleted
 invoice.payment_failed
 ```
 
-Storage uses local `MEDIA_ROOT` by default. For R2, configure `DJANGO_STORAGE_BACKEND=r2` and the `AWS_*` variables documented in `.env.example` and `DEPLOYMENT.md`. Production uses `DJANGO_STORAGE_BACKEND=s3`, `AWS_S3_REGION_NAME=us-east-1` and the private documents bucket, with no static S3 credentials or custom endpoint so the instance role is used. `BACKUP_S3_BUCKET` selects the separate backups bucket. R2 settings remain for legacy compatibility, not the active production destination.
+Storage uses local `MEDIA_ROOT` by default. Production uses `DJANGO_STORAGE_BACKEND=s3`, `AWS_S3_REGION_NAME=us-east-1` and the private documents bucket, with no static S3 credentials or custom endpoint so the instance role is used. `BACKUP_S3_BUCKET` selects the separate backups bucket.
 
 ## Design system
 

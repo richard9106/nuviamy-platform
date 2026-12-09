@@ -369,6 +369,7 @@ class DashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Platform monitoring')
         self.assertContains(response, 'Service health')
+        self.assertContains(response, 'Amazon S3')
 
     def test_public_health_check_returns_ok(self):
         response = self.client.get(reverse('health'))

@@ -4,7 +4,6 @@ set -Eeuo pipefail
 APP_DIR="${APP_DIR:-/home/deploy/apps/django-analytics-dashboard}"
 BACKUP_DIR="${BACKUP_DIR:-/home/deploy/backups/nuviamy/postgres}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"
-R2_PREFIX="${BACKUP_R2_PREFIX:-backups/postgres}"
 
 umask 077
 mkdir -p "$BACKUP_DIR"
@@ -26,7 +25,7 @@ export BACKUP_ENCRYPTION_PASSPHRASE="${BACKUP_ENCRYPTION_PASSPHRASE:-$(env_value
 export POSTGRES_USER="${POSTGRES_USER:-$(env_value POSTGRES_USER)}"
 export POSTGRES_DB="${POSTGRES_DB:-$(env_value POSTGRES_DB)}"
 
-if [[ -n "$BACKUP_S3_BUCKET" ]]; then R2_PREFIX="${BACKUP_S3_PREFIX:-postgres}"; fi
+backup_prefix="${BACKUP_S3_PREFIX:-postgres}"
 
 docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$temporary_path"
 test -s "$temporary_path"
@@ -35,7 +34,7 @@ find "$BACKUP_DIR" -type f -name 'nuviamy-*.dump' -mtime "+$RETENTION_DAYS" -del
 
 encrypted_path="$backup_path.gpg"
 gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 --output "$encrypted_path" "$backup_path" 3<<< "${BACKUP_ENCRYPTION_PASSPHRASE:?BACKUP_ENCRYPTION_PASSPHRASE is required}"
-python3 -m ops.backup_storage "$encrypted_path" "$R2_PREFIX/$(basename "$encrypted_path")"
+python3 -m ops.backup_storage "$encrypted_path" "${backup_prefix%/}/$(basename "$encrypted_path")"
 
 rm -f "$encrypted_path"
 

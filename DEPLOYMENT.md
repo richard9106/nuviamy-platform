@@ -1,12 +1,12 @@
 # Deployment
 
-Production runs on a VPS with Docker Compose for Django and PostgreSQL. Nginx stays installed on the host and proxies traffic to Gunicorn on `127.0.0.1:8000`.
+Production runs on AWS EC2 in us-east-1 with Docker Compose for Django and PostgreSQL. Nginx stays installed on the host and proxies traffic to Gunicorn on `127.0.0.1:8000`.
 
 Production domain: `nuviamy.com`.
 
-## VPS Setup
+## AWS EC2 setup
 
-Clone the repository on the VPS and create a production `.env` file in the project root:
+See [AWS infrastructure and deployment](ops/aws/README.md) for the release workflow. Provision the protected production `.env` file on the EC2 host:
 
 ```env
 DJANGO_ENVIRONMENT=production
@@ -37,12 +37,9 @@ SECURE_HSTS_SECONDS=31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS=true
 SECURE_HSTS_PRELOAD=true
 
-DJANGO_STORAGE_BACKEND=
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-AWS_STORAGE_BUCKET_NAME=nuviamy
-AWS_S3_ENDPOINT_URL=https://<account-id>.us.r2.cloudflarestorage.com
-AWS_S3_REGION_NAME=auto
+DJANGO_STORAGE_BACKEND=s3
+AWS_STORAGE_BUCKET_NAME=your-private-documents-bucket
+AWS_S3_REGION_NAME=us-east-1
 
 GOOGLE_OAUTH_CLIENT_ID=
 GOOGLE_OAUTH_CLIENT_SECRET=
@@ -58,7 +55,8 @@ EMAIL_USE_SSL=false
 DEFAULT_FROM_EMAIL=NuviaMy <noreply@nuviamy.com>
 SUPPORT_EMAIL=support@nuviamy.com
 BACKUP_ENCRYPTION_PASSPHRASE=
-BACKUP_R2_PREFIX=backups/postgres
+BACKUP_S3_BUCKET=your-private-backups-bucket
+BACKUP_S3_PREFIX=postgres
 
 STRIPE_SECRET_KEY=
 STRIPE_PUBLISHABLE_KEY=
@@ -99,7 +97,7 @@ docker compose exec web python manage.py createsuperuser
 Routine releases use `.github/workflows/deploy.yml`. Pull requests run the full
 suite against an isolated PostgreSQL 16 database, dependency consistency checks,
 migration consistency checks, and production checks that fail on warnings.
-Deployment runs only after the test job succeeds on `main`. The VPS checks out
+Deployment runs only after the test job succeeds on `main`. The EC2 host checks out
 the exact tested commit, builds the candidate, and validates the real production
 configuration before migrations and service replacement. Running workflows are
 not canceled midway through deployment. A failed candidate preflight leaves the
@@ -133,23 +131,15 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-## GitHub Secrets
+## GitHub deployment variables
 
-The deploy workflow requires these repository secrets:
-
-```text
-VPS_HOST=YOUR_SERVER_IP
-VPS_USER=your-vps-user
-VPS_SSH_KEY=private-key-with-access-to-the-vps
-VPS_APP_DIR=/absolute/path/to/django-analytics-dashboard
-VPS_PORT=22
-```
-
-After setup, every push to `main` deploys the latest code, rebuilds containers, runs migrations, and collects static files.
+Production deployment uses GitHub OIDC and AWS Systems Manager. Configure
+`AWS_DEPLOY_ROLE_ARN`, `AWS_DEPLOY_INSTANCE`, and `AWS_DEPLOY_DOCUMENT`, with
+`AWS_DEPLOY_ENABLED=true`. See the [AWS deployment setup](ops/aws/README.md).
 
 ## Capacity Baseline
 
-The current VPS baseline is approximately:
+The former Contabo VPS baseline was approximately:
 
 - 6 vCPU.
 - 11 GiB RAM and 4 GiB swap.
@@ -179,12 +169,12 @@ Sentry is disabled when `SENTRY_DSN` is empty and is configured with `send_defau
 The repository includes:
 
 - `ops/backup_postgres.sh`: creates a restricted PostgreSQL custom-format dump and keeps the last 14 days by default.
-- The same script encrypts the dump with GPG AES-256 and uploads it to the configured private R2 bucket under `BACKUP_R2_PREFIX`.
+- The same script encrypts the dump with GPG AES-256 and uploads it to the configured private S3 backups bucket under `BACKUP_S3_PREFIX`.
 - `ops/verify_postgres_backup.sh`: restores a dump into a temporary database, checks migrations, and removes the temporary database.
-- `ops/restore_r2_backup_check.sh`: downloads, decrypts, and verifies an encrypted R2 backup without modifying production data.
+- `ops/verify_s3_recovery.py`: verifies encrypted S3 backups through an isolated recovery rehearsal.
 - `ops/systemd/nuviamy-postgres-backup.service` and `.timer`: daily backup at 03:30 UTC with persistence after reboot.
 
-Install the timer on the VPS after the repository is deployed:
+The timer runs on the production EC2 host. For initial host setup:
 
 ```bash
 sudo cp ops/systemd/nuviamy-postgres-backup.service /etc/systemd/system/
@@ -202,7 +192,7 @@ LATEST_BACKUP=$(ls -t /home/deploy/backups/nuviamy/postgres/nuviamy-*.dump | hea
 /home/deploy/apps/django-analytics-dashboard/ops/verify_postgres_backup.sh "$LATEST_BACKUP"
 ```
 
-The local dump is retained for fast recovery and the encrypted R2 object is the offsite copy. Keep `BACKUP_ENCRYPTION_PASSPHRASE` outside Git and back it up separately; without it, encrypted R2 backups cannot be restored.
+The local dump is retained for fast recovery and the encrypted S3 object is the offsite copy. Keep `BACKUP_ENCRYPTION_PASSPHRASE` outside Git and back it up separately; without it, encrypted S3 backups cannot be restored.
 
 ## Brevo SMTP
 

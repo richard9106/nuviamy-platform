@@ -311,7 +311,15 @@ class StaffMonitoringView(LoginRequiredMixin, TemplateView):
             {'label': 'Email delivery', 'ok': bool(settings.EMAIL_HOST and settings.DEFAULT_FROM_EMAIL), 'detail': 'SMTP configuration present.' if settings.EMAIL_HOST else 'SMTP host is missing.'},
             {'label': 'Stripe', 'ok': bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET), 'detail': 'Secret and webhook configuration present.' if settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET else 'Stripe configuration is incomplete.'},
             {'label': 'Google OAuth', 'ok': bool(settings.GOOGLE_OAUTH_CLIENT_ID and settings.GOOGLE_OAUTH_CLIENT_SECRET), 'detail': 'OAuth credentials present.' if settings.GOOGLE_OAUTH_CLIENT_ID and settings.GOOGLE_OAUTH_CLIENT_SECRET else 'OAuth credentials are missing.'},
-            {'label': 'Cloudflare R2', 'ok': settings.DJANGO_STORAGE_BACKEND == 'r2' and bool(getattr(settings, 'AWS_ACCESS_KEY_ID', '')), 'detail': 'R2 storage is configured.' if settings.DJANGO_STORAGE_BACKEND == 'r2' and getattr(settings, 'AWS_ACCESS_KEY_ID', '') else 'Local media storage is active.'},
+            {
+                'label': 'Amazon S3',
+                'ok': settings.DJANGO_STORAGE_BACKEND == 's3',
+                'detail': (
+                    'Amazon S3 document storage is configured.'
+                    if settings.DJANGO_STORAGE_BACKEND == 's3'
+                    else 'Local media storage is active.'
+                ),
+            },
         ])
         context['health_checks'] = health_checks
         context['monitoring_metrics'] = [
